@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cine3 สัญญาณ SOS</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap">
+<style>
+:root{--page:#eef3fb;--ink:#1d2b4a;--btn:#2f5fd0;--btnink:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0b1226;--ink:#e8edff;--btn:#8fb0ff;--btnink:#0b1226}}
+:root[data-theme="dark"]{--page:#0b1226;--ink:#e8edff;--btn:#8fb0ff;--btnink:#0b1226}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--page);color:var(--ink);font-family:"Mali","Sarabun","Noto Sans Thai",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px 0 20px;text-align:center}
+svg{display:block;width:100%;max-width:960px;height:auto}
+p{margin:0 12px;font-size:17px;font-weight:600}
+button{min-height:48px;padding:10px 24px;border:0;border-radius:999px;background:var(--btn);color:var(--btnink);font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#rain line{stroke:#cfe0ff;stroke-width:1.5;opacity:.45}
+.mark{fill:#ff4d4d;opacity:.2}
+.sos{opacity:.85}
+.ripple{fill:none;stroke:#fff;stroke-width:1.5}
+.armR{transform-origin:0 0}.armL{transform-origin:0 0}.head{transform-origin:0 0;transform:rotate(-28deg)}.shout{transform-origin:0 0}
+@media (prefers-reduced-motion:no-preference){
+#rain line{animation:fall .7s linear infinite}
+.star{animation:tw 2.6s ease-in-out infinite alternate}
+.cloud{animation:drift 14s ease-in-out infinite alternate}
+.armR{animation:waveR .9s ease-in-out infinite alternate}
+.armL{animation:waveL .65s ease-in-out infinite alternate}
+.bob{animation:bob .35s ease-in-out infinite alternate}
+.shout{animation:shout .6s ease-in-out infinite alternate}
+.mark{animation:lit 4.2s infinite}
+.sos{animation:pulse 1.4s ease-in-out infinite alternate}
+.shiver{animation:shiver .22s linear infinite alternate}
+.head{animation:look 2.8s ease-in-out infinite alternate}
+.eye{animation:blink 4.5s infinite;transform-box:fill-box;transform-origin:center}
+.drop{animation:drop 2.4s ease-in infinite}
+}
+@keyframes fall{to{transform:translate(-200px,500px)}}
+@keyframes tw{from{opacity:.25}to{opacity:1}}
+@keyframes drift{from{transform:translateX(-24px)}to{transform:translateX(24px)}}
+@keyframes waveR{from{transform:rotate(-10deg)}to{transform:rotate(26deg)}}
+@keyframes waveL{from{transform:rotate(-26deg)}to{transform:rotate(10deg)}}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@keyframes shout{from{transform:scale(1)}to{transform:scale(1.12)}}
+@keyframes lit{0%,3%{opacity:1;fill:#fff1a8}12%{opacity:1;fill:#ff5a5a}22%,100%{opacity:.2;fill:#ff4d4d}}
+@keyframes pulse{from{opacity:.6}to{opacity:1}}
+@keyframes shiver{from{transform:translateX(-1.5px)}to{transform:translateX(1.5px)}}
+@keyframes look{from{transform:rotate(-31deg)}to{transform:rotate(-23deg)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+@keyframes drop{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}100%{opacity:0;transform:translate(4px,34px)}}
+</style></head>
+<body>
+<svg id="s" viewBox="0 0 800 450" role="img" aria-label="กลางคืน เจ้าของฟาร์มใส่เสื้อกันฝนสีเหลืองยืนบนหลังคาโรงนา โบกไฟฉายสีแดงและส่งสัญญาณ SOS ขึ้นฟ้า Ollie ยืนอยู่ในน้ำที่กำลังขึ้นสูง">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#090e24"/><stop offset="1" stop-color="#26356a"/></linearGradient>
+<linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff6b6b" stop-opacity=".75"/><stop offset="1" stop-color="#ff6b6b" stop-opacity="0"/></linearGradient>
+<linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a74c4" stop-opacity=".7"/><stop offset="1" stop-color="#14397a" stop-opacity=".88"/></linearGradient>
+<radialGradient id="bodyG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#6a6a70"/><stop offset="1" stop-color="#2a2a2d"/></radialGradient>
+<radialGradient id="headG" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#eef2f5"/><stop offset="1" stop-color="#b3bec8"/></radialGradient>
+<radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="800" height="450" fill="url(#sky)"/>
+<g id="stars" fill="#fff"></g>
+<circle cx="86" cy="64" r="26" fill="#fff6d0" opacity=".9"/>
+<g class="cloud" fill="#1b2347"><ellipse cx="80" cy="70" rx="110" ry="26"/><ellipse cx="300" cy="30" rx="150" ry="32"/><ellipse cx="560" cy="24" rx="160" ry="30"/><ellipse cx="760" cy="40" rx="100" ry="28"/></g>
+<ellipse cx="200" cy="420" rx="330" ry="60" fill="#14283a"/><ellipse cx="660" cy="425" rx="260" ry="50" fill="#16303c"/>
+<!-- โรงนา -->
+<rect x="160" y="236" width="380" height="214" fill="#b83a38"/>
+<polygon points="136,240 350,112 564,240" fill="#7f2626"/><rect x="324" y="104" width="52" height="10" rx="3" fill="#5f1c1c"/>
+<rect x="330" y="166" width="40" height="34" fill="#ffd68a"/><path d="M330 166h40v34h-40zM350 166v34M330 183h40" fill="none" stroke="#6a4a2a" stroke-width="3"/>
+<rect x="300" y="360" width="100" height="90" fill="#9a2f2d" stroke="#f3e8d2" stroke-width="4"/>
+<!-- เจ้าของฟาร์ม -->
+<g transform="translate(350 104)"><g class="bob">
+<path d="M-14 -20V0M14 -20V0" stroke="#2b3a67" stroke-width="12" stroke-linecap="round"/><ellipse cx="-14" cy="0" rx="10" ry="5" fill="#222"/><ellipse cx="14" cy="0" rx="10" ry="5" fill="#222"/>
+<path d="M-17 -62Q-24 -38 -22 -14L22 -14Q24 -38 17 -62Z" fill="#ffcf1f"/><path d="M-22 -14L22 -14" stroke="#d9a800" stroke-width="3"/><path d="M0 -60V-18" stroke="#d9a800" stroke-width="2"/>
+<g transform="translate(-14 -56)"><g class="armL"><path d="M0 0L-14 -40" stroke="#ffcf1f" stroke-width="9" stroke-linecap="round"/><circle cx="-14" cy="-40" r="5" fill="#f5c9a0"/></g></g>
+<circle cy="-75" r="13" fill="#f5c9a0"/><circle cx="-5" cy="-77" r="2.6" fill="#222"/><circle cx="5" cy="-77" r="2.6" fill="#222"/><path d="M-9 -83L-2 -81M9 -83L2 -81" stroke="#6a4a2a" stroke-width="2" stroke-linecap="round"/><ellipse cy="-68" rx="4" ry="5" fill="#9b2c2c"/>
+<path d="M-17 -78Q-16 -98 0 -98Q16 -98 17 -78Z" fill="#ffcf1f"/><path d="M-22 -77Q0 -70 22 -77L26 -72Q0 -63 -26 -72Z" fill="#e8b800"/>
+<g transform="translate(14 -56)"><g class="armR"><polygon points="14,-74 22,-74 72,-346 -38,-346" fill="url(#beam)" transform="translate(-8 28)"/><path d="M0 0L14 -46" stroke="#ffcf1f" stroke-width="9" stroke-linecap="round"/><circle cx="14" cy="-46" r="5" fill="#f5c9a0"/><g transform="translate(14 -46)"><rect x="-4" y="-20" width="8" height="22" rx="2" fill="#e11d2e"/><polygon points="-6,-20 6,-20 10,-30 -10,-30" fill="#b31220"/><ellipse cy="-30" rx="9" ry="3.5" fill="#fff2b0" filter="url(#glow)"/></g></g></g>
+<g transform="translate(-118 -92)"><g class="shout"><rect x="-52" y="-22" width="104" height="38" rx="14" fill="#fff"/><path d="M40 12L58 24L34 6Z" fill="#fff"/><text x="0" y="6" text-anchor="middle" font-size="20" font-weight="700" fill="#b3261e" font-family="Mali,Sarabun,sans-serif">ช่วยด้วย!</text></g></g>
+</g></g>
+<!-- สัญญาณ SOS -->
+<g filter="url(#glow)"><circle class="mark" cx="520" cy="58" r="6" style="animation-delay:0s"/><circle class="mark" cx="542" cy="58" r="6" style="animation-delay:.28s"/><circle class="mark" cx="564" cy="58" r="6" style="animation-delay:.56s"/>
+<ellipse class="mark" cx="606" cy="58" rx="15" ry="6" style="animation-delay:.9s"/><ellipse class="mark" cx="650" cy="58" rx="15" ry="6" style="animation-delay:1.3s"/><ellipse class="mark" cx="694" cy="58" rx="15" ry="6" style="animation-delay:1.7s"/>
+<circle class="mark" cx="734" cy="58" r="6" style="animation-delay:2.1s"/><circle class="mark" cx="756" cy="58" r="6" style="animation-delay:2.4s"/><circle class="mark" cx="778" cy="58" r="6" style="animation-delay:2.7s"/>
+<text class="sos" x="650" y="112" text-anchor="middle" font-size="40" font-weight="800" fill="#fff4b0" font-family="Mali,Sarabun,sans-serif">SOS</text></g>
+<!-- Ollie -->
+<g transform="translate(620 438) scale(-.85 .85)"><g class="shiver">
+<g transform="translate(-42 -92)"><ellipse cx="-22" cy="-12" rx="30" ry="10" fill="#38383a" transform="rotate(-35)"/><ellipse cx="-26" cy="0" rx="32" ry="10" fill="#2f2f31"/><ellipse cx="-40" cy="0" rx="14" ry="8" fill="#f3f3f3"/><ellipse cx="-20" cy="10" rx="30" ry="9" fill="#38383a" transform="rotate(25)"/></g>
+<path d="M-10 -62L-14 -6M12 -62L16 -6" stroke="#f090a8" stroke-width="9" stroke-linecap="round"/><ellipse cx="-6" cy="-2" rx="16" ry="6" fill="#f090a8"/><ellipse cx="24" cy="-2" rx="16" ry="6" fill="#d9708b"/>
+<ellipse cy="-92" rx="50" ry="40" fill="url(#bodyG)"/><path d="M-44 -108Q-20 -132 10 -128Q0 -112 -20 -110Q-30 -100 -44 -108Z" fill="#f2f2f2"/>
+<path d="M36 -120C48 -146 54 -168 58 -188" stroke="#b4bcc6" stroke-width="20" fill="none" stroke-linecap="round"/><ellipse cx="36" cy="-118" rx="17" ry="11" fill="#f5f5f5" transform="rotate(-25 36 -118)"/>
+<g transform="translate(60 -196)"><g class="head">
+<ellipse cx="-4" cy="-19" rx="6" ry="10" fill="#e9eef2" transform="rotate(-25 -4 -19)"/><ellipse cx="4" cy="-22" rx="6" ry="11" fill="#f4f7f9"/><ellipse cx="12" cy="-18" rx="5" ry="9" fill="#e9eef2" transform="rotate(18 12 -18)"/>
+<ellipse rx="25" ry="21" fill="url(#headG)"/>
+<path d="M21 0Q44 -4 47 6Q44 17 22 14Z" fill="#f4829b"/><path d="M22 9q12 6 24 0" fill="none" stroke="#c6667f" stroke-width="2" stroke-linecap="round"/>
+<ellipse cx="10" cy="12" rx="7" ry="4.5" fill="#ff9fb4" opacity=".7"/>
+<g class="eye"><circle cx="4" cy="-3" r="11" fill="#fff"/><circle cx="6" cy="-7" r="6.6" fill="#1b1b1b"/><circle cx="8.5" cy="-10" r="2.4" fill="#fff"/></g>
+<path d="M-11 -5L-27 -10" stroke="#2d3a5a" stroke-width="2.4" stroke-linecap="round"/><circle cx="3" cy="-3" r="15" fill="#fff" fill-opacity=".15" stroke="#2d3a5a" stroke-width="3"/>
+<path d="M-9 -12Q-5 -17 1 -17" stroke="#fff" stroke-width="2" fill="none" opacity=".8" stroke-linecap="round"/><path d="M-8 -17L14 -29" stroke="#6a7480" stroke-width="3.2" stroke-linecap="round"/>
+</g></g>
+<path class="drop" d="M30 -232Q35 -244 40 -232A5.5 5.5 0 1 1 30 -232Z" fill="#8fd3ff"/>
+</g></g>
+<!-- น้ำ -->
+<path id="wBody" fill="url(#wg)"/><path id="wTop" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linejoin="round"/>
+<g id="rip"><ellipse class="ripple" cx="582" cy="400" rx="8" ry="2"/><ellipse class="ripple" cx="582" cy="400" rx="8" ry="2"/><ellipse class="ripple" cx="582" cy="400" rx="8" ry="2"/></g>
+<g id="rain"></g>
+<rect width="800" height="450" fill="url(#vig)"/>
+</svg>
+<p>Cine3 เจ้าของฟาร์มโบกไฟฉายส่งสัญญาณ SOS น้ำสูงขึ้นรอบตัว Ollie</p>
+<button id="re">เล่นใหม่</button>
+<script>
+var NS="http://www.w3.org/2000/svg",$=function(i){return document.getElementById(i)};
+var st=$("stars");for(var i=0;i<46;i++){var c=document.createElementNS(NS,"circle");c.setAttribute("class","star");c.setAttribute("cx",Math.random()*800);c.setAttribute("cy",Math.random()*210);c.setAttribute("r",(Math.random()*1.3+.5).toFixed(1));c.style.animationDelay=(-Math.random()*2.6)+"s";st.appendChild(c);}
+var r=$("rain");for(var j=0;j<120;j++){var l=document.createElementNS(NS,"line"),x=Math.random()*1000-100;l.setAttribute("x1",x);l.setAttribute("y1",-30);l.setAttribute("x2",x-9);l.setAttribute("y2",-8);l.style.animationDelay=(-Math.random()*.8)+"s";l.style.animationDuration=(.55+Math.random()*.3)+"s";r.appendChild(l);}
+function sm(v){v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)}
+var rp=document.querySelectorAll(".ripple");
+function render(t){var L=415-83*sm(t/18),top="";
+for(var x=-20;x<=820;x+=20){var y=L+3*Math.sin(x*.05+t*2.4)+1.8*Math.sin(x*.02-t*1.6);top+=(x==-20?"M":"L")+x+" "+y.toFixed(1);}
+$("wTop").setAttribute("d",top);$("wBody").setAttribute("d",top+"L820 460L-20 460Z");
+for(var k=0;k<rp.length;k++){var a=((t+k*.5)%1.5)/1.5;rp[k].setAttribute("cy",(L+2).toFixed(1));rp[k].setAttribute("rx",(6+a*26).toFixed(1));rp[k].setAttribute("ry",(1.5+a*5).toFixed(1));rp[k].setAttribute("opacity",((1-a)*.8).toFixed(2));}}
+var t0=performance.now();
+if(matchMedia("(prefers-reduced-motion: reduce)").matches){render(18)}
+else{(function loop(n){render((n-t0)/1000);requestAnimationFrame(loop)})(t0)}
+$("re").onclick=function(){t0=performance.now()};
+</script>
+</body></html>

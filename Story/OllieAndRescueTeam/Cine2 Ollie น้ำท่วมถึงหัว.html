@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cine2 Ollie น้ำท่วมถึงหัว</title>
+<style>
+:root{--bg1:#8fd3ff;--bg2:#e9f7ff;--ground:#7fc95a;--ground2:#6bb64c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#16213a;--bg2:#2e2a4d;--ground:#2f5a3a;--ground2:#264c31}}
+:root[data-theme="dark"]{--bg1:#16213a;--bg2:#2e2a4d;--ground:#2f5a3a;--ground2:#264c31}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(var(--bg1),var(--bg2));display:flex;align-items:center;justify-content:center;overflow:hidden;-webkit-tap-highlight-color:transparent}
+svg{width:min(100vw,900px);height:auto;max-height:100%;display:block;cursor:pointer}
+.g1{fill:var(--ground)} .g2{fill:var(--ground2)}
+</style></head>
+<body>
+<svg id="s" viewBox="105 0 570 500" role="img" aria-label="Ollie นกกระจอกเทศใส่แว่น น้ำท่วมถึงคอ ตกใจจนแว่นขึ้นฝ้า มีเป็ดยางลอยบนหัว และแม่ไก่นั่งบนถังลอยผ่าน (แตะเพื่อเล่นใหม่)">
+  <defs><radialGradient id="bodyG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#6a6a70"/><stop offset="1" stop-color="#2a2a2d"/></radialGradient>
+    <clipPath id="clipG"><rect x="-600" y="-600" width="2400" height="1040"/></clipPath>
+    <clipPath id="rainClip"><rect id="rainRect" x="-400" y="-100" width="1600" height="540"/></clipPath>
+    <linearGradient id="wg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5fb0e6" stop-opacity=".50"/><stop offset="1" stop-color="#2b6db0" stop-opacity=".66"/>
+    </linearGradient>
+  </defs>
+  <rect class="g1" x="-400" y="432" width="1600" height="100"/>
+  <rect class="g2" x="-400" y="470" width="1600" height="60"/>
+  <ellipse cx="250" cy="425" rx="330" ry="55" fill="#93d66f"/><ellipse cx="620" cy="430" rx="260" ry="45" fill="#86cc63"/>
+  <g><rect x="130" y="124" width="140" height="308" fill="#d64541"/><polygon points="112,128 200,80 288,128" fill="#a82f2f"/><rect x="182" y="96" width="36" height="22" fill="#fff6e8"/><path d="M200 80v-16M190 68h20" stroke="#5a3b2a" stroke-width="3"/></g>
+  <rect id="dark" x="-400" y="-100" width="1600" height="700" fill="#1d2a47" opacity="0"/>
+  <g id="clouds" opacity="0">
+    <g fill="#7d8aa0"><ellipse cx="190" cy="14" rx="70" ry="26"/><ellipse cx="240" cy="2" rx="52" ry="30"/><ellipse cx="150" cy="6" rx="46" ry="24"/></g>
+    <g fill="#6c7a92"><ellipse cx="410" cy="6" rx="84" ry="28"/><ellipse cx="466" cy="-6" rx="56" ry="32"/><ellipse cx="360" cy="2" rx="50" ry="26"/></g>
+    <g fill="#7d8aa0"><ellipse cx="600" cy="16" rx="72" ry="26"/><ellipse cx="648" cy="4" rx="50" ry="28"/><ellipse cx="560" cy="8" rx="44" ry="22"/></g>
+  </g>
+  <ellipse id="shadow" cx="410" cy="440" rx="120" ry="9" fill="#000" opacity=".16"/>
+
+  <g id="legB"></g>
+
+  <!-- คอ + หัว (ถูกตัดที่ระดับพื้น) -->
+  <g clip-path="url(#clipG)">
+    <g id="neckG">
+      <path id="neck" fill="none" stroke="#b4bcc6" stroke-width="24" stroke-linecap="round"/>
+      <path id="neckHi" fill="none" stroke="#c7ced6" stroke-width="7" stroke-linecap="round" opacity=".7"/>
+      <g id="head">
+        <ellipse cx="0" cy="0" rx="19" ry="15" fill="#cfd6dc"/>
+        <path id="mouthIn" fill="#b84d68"/>
+        <path id="upper" d="M14 -4 Q 34 -4 36 3 L 15 3 Z" fill="#f0889f"/>
+        <path id="lower" d="M15 3 L 36 3 Q 34 12 16 10 Z" fill="#e87c95"/>
+        <path id="mline" d="M16 3 L 35 3" stroke="#c6667f" stroke-width="1.6" stroke-linecap="round"/>
+        <g id="eye" transform="translate(5 -6)">
+          <circle id="eSc" r="0" fill="#fff"/>
+          <circle id="eIr" r="7.5" fill="#ffffff"/>
+          <circle id="ePu" cx="1.5" r="4.2" fill="#1b1b1b"/>
+          <circle id="eHi" cx="3" cy="-1.8" r="1.4" fill="#fff"/>
+        </g>
+        <path id="eShut" d="M-5 -6 Q 5 -1 15 -6" fill="none" stroke="#2a2a2a" stroke-width="2.4" stroke-linecap="round" opacity="0"/>
+        <path id="brow" d="M-12 -12 Q -4 -20 8 -18" fill="none" stroke="#aeb6bf" stroke-width="3" stroke-linecap="round"/><g id="gl"><path d="M-7 -8 L-18 -12" stroke="#2d3a5a" stroke-width="2.2" stroke-linecap="round"/><circle cx="5" cy="-6" r="12.5" fill="#fff" fill-opacity=".12" stroke="#2d3a5a" stroke-width="2.6"/><circle id="fogS" cx="5" cy="-6" r="11.5" fill="#fff" opacity="0"/></g>
+      </g>
+      <g id="headF" opacity="0">
+        <g id="hfIn">
+          <path d="M-9 -15 Q -13 -26 -6 -27 Q -6 -20 -3 -15 Z M-1 -17 Q -3 -29 4 -30 Q 3 -22 4 -16 Z M7 -15 Q 9 -25 15 -24 Q 12 -19 12 -13 Z" fill="#b9c1ca"/>
+          <ellipse cx="0" cy="0" rx="21" ry="18" fill="#cfd6dc"/>
+          <g id="eL" transform="translate(-10 -4)">
+            <circle r="9" fill="#fff"/><circle id="irL" r="6" fill="#ffffff"/><circle id="puL" r="3.2" fill="#1b1b1b"/><circle cx="1.5" cy="-1.6" r="1.2" fill="#fff"/>
+            <path id="lidL" fill="#cfd6dc"/><path id="lidLn" fill="none" stroke="#7d868f" stroke-width="1.8" stroke-linecap="round"/>
+          </g>
+          <g id="eR" transform="translate(10 -4)">
+            <circle r="9" fill="#fff"/><circle id="irR" r="6" fill="#ffffff"/><circle id="puR" r="3.2" fill="#1b1b1b"/><circle cx="1.5" cy="-1.6" r="1.2" fill="#fff"/>
+            <path id="lidR" fill="#cfd6dc"/><path id="lidRn" fill="none" stroke="#7d868f" stroke-width="1.8" stroke-linecap="round"/>
+          </g>
+          <path id="browL" fill="none" stroke="#98a1ab" stroke-width="3" stroke-linecap="round"/>
+          <path id="browR" fill="none" stroke="#98a1ab" stroke-width="3" stroke-linecap="round"/>
+          <path id="bagL" d="M-17 6 Q -10 10 -4 6" fill="none" stroke="#9aa3ad" stroke-width="1.6" stroke-linecap="round" opacity="0"/>
+          <path id="bagR" d="M4 6 Q 10 10 17 6" fill="none" stroke="#9aa3ad" stroke-width="1.6" stroke-linecap="round" opacity="0"/>
+          <g id="glF"><path d="M-22 -6L-30 -10M22 -6L30 -10M-2 -4Q0 -7 2 -4" stroke="#2d3a5a" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="-10" cy="-4" r="12.5" fill="#fff" fill-opacity=".12" stroke="#2d3a5a" stroke-width="2.6"/><circle cx="10" cy="-4" r="12.5" fill="#fff" fill-opacity=".12" stroke="#2d3a5a" stroke-width="2.6"/><circle id="fogL" cx="-10" cy="-4" r="11.5" fill="#fff" opacity="0"/><circle id="fogR" cx="10" cy="-4" r="11.5" fill="#fff" opacity="0"/></g><path d="M-10 6 Q 0 1 10 6 Q 13 15 0 18 Q -13 15 -10 6 Z" fill="#f0889f"/>
+          <circle cx="-3.4" cy="9" r="1.1" fill="#b84d68"/><circle cx="3.4" cy="9" r="1.1" fill="#b84d68"/>
+          <path id="fmouth" d="M-5 14.5 Q 0 12.5 5 14.5" fill="none" stroke="#b84d68" stroke-width="1.5" stroke-linecap="round"/>
+        </g>
+      </g>
+    </g>
+  </g>
+
+  <!-- ลำตัว -->
+  <g id="rig">
+    <g id="tail" transform="translate(300 205)">
+      <g transform="rotate(-62)"><ellipse cx="-34" cy="0" rx="46" ry="15" fill="#2f2f31"/><ellipse cx="-62" cy="0" rx="24" ry="13" fill="#f3f3f3"/></g>
+      <g transform="rotate(-38)"><ellipse cx="-40" cy="0" rx="52" ry="16" fill="#38383a"/><ellipse cx="-72" cy="0" rx="26" ry="14" fill="#f7f7f7"/></g>
+      <g transform="rotate(-14)"><ellipse cx="-38" cy="0" rx="50" ry="15" fill="#2f2f31"/><ellipse cx="-68" cy="0" rx="24" ry="13" fill="#f0f0f0"/></g>
+    </g>
+    <g id="body">
+      <path d="M290 215 C 298 166, 360 148, 420 158 C 466 166, 488 196, 481 228 C 473 264, 424 288, 362 283 C 320 279, 286 258, 290 215 Z" fill="url(#bodyG)"/>
+      <path d="M300 238 C 330 268, 400 278, 450 252" fill="none" stroke="#2e2e30" stroke-width="6" stroke-linecap="round" opacity=".6"/>
+      <path d="M296 196 C 306 170, 346 160, 392 166 C 396 176, 384 184, 372 182 C 372 194, 360 200, 346 196 C 344 208, 328 212, 318 206 C 312 214, 298 212, 296 196 Z" fill="#f2f2f2"/>
+      <ellipse cx="452" cy="215" rx="26" ry="11" fill="#2f2f31" transform="rotate(-8 452 215)" opacity=".5"/>
+      <ellipse cx="470" cy="209" rx="19" ry="12" fill="#f5f5f5" transform="rotate(-18 470 209)"/>
+    </g>
+    <g id="wing" transform="translate(405 195)">
+      <path d="M0 0 C -30 -6, -78 4, -96 32 C -78 48, -30 40, 8 22 C 18 14, 14 4, 0 0 Z" fill="#2c2c2e"/>
+      <path d="M-40 6 C -62 8, -84 18, -92 32 C -76 40, -52 36, -34 24 Z" fill="#f4f4f4"/>
+      <path d="M-52 14 q 6 10 -2 16 M-68 18 q 6 8 -2 14" fill="none" stroke="#d8d8d8" stroke-width="2"/>
+    </g>
+  </g>
+
+  <g id="legA"></g>
+
+  <g id="mud"></g>
+
+  <!-- น้ำท่วม -->
+  <g id="water"><path id="wBody" fill="url(#wg)"/><path id="wTop2" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/><path id="wTop" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="3" stroke-linejoin="round"/></g>
+  <g id="bubbles"></g>
+  <g id="ripples"></g>
+  <g id="rainG" clip-path="url(#rainClip)"></g>
+  <rect id="dim2" x="-400" y="-100" width="1600" height="700" fill="#0b1630" opacity="0" pointer-events="none"/>
+  <g id="spray"></g>
+
+  <!-- เครื่องหมายตกใจ -->
+  <g id="bang" opacity="0">
+    <g stroke="#e8663c" stroke-width="4" stroke-linecap="round">
+      <line x1="-30" y1="-8" x2="-44" y2="-14"/><line x1="-30" y1="6" x2="-46" y2="8"/><line x1="26" y1="-8" x2="40" y2="-16"/><line x1="28" y1="6" x2="44" y2="6"/>
+    </g>
+    <text x="0" y="14" text-anchor="middle" font-size="46" font-weight="800" fill="#e8442c" font-family="system-ui,-apple-system,'Noto Sans Thai',sans-serif">!</text>
+  </g>
+</svg>
+<script>
+(() => {
+  const NS='http://www.w3.org/2000/svg';
+  const $=id=>document.getElementById(id);
+  const G=432, L1=92, L2=104, HX=420, HY0=262;
+  const LOOP=24, W_END=118;                 /* ระดับน้ำสุดท้าย (ถึงหลัง) */
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const ramp=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+  const ease=v=>v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2;
+  const smooth=v=>v*v*(3-2*v);
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  const f1=n=>n.toFixed(1);
+  const rot=(x,y,a)=>{const c=Math.cos(a),s=Math.sin(a);return [x*c-y*s,x*s+y*c];};
+  const D2R=Math.PI/180;
+  const mk=(parent,tag,attrs)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e;};
+
+  /* ---- ขา ---- */
+  function mkLeg(group,color,shade,footColor){
+    const leg={
+      thigh:mk(group,'path',{fill:'none',stroke:color,'stroke-width':26,'stroke-linecap':'round'}),
+      shin :mk(group,'path',{fill:'none',stroke:color,'stroke-width':14,'stroke-linecap':'round'}),
+      shade:mk(group,'path',{fill:'none',stroke:shade,'stroke-width':4,'stroke-linecap':'round',opacity:.7}),
+      foot :mk(group,'g',{})};
+    leg.foot.innerHTML='<path d="M-8 -7 C 6 -9, 30 -8, 40 -2 C 44 3, 38 8, 28 8 L -6 8 C -12 8, -14 -4, -8 -7 Z" fill="'+footColor+'"/>'
+      +'<path d="M30 -6 L 44 -2 L 31 2 Z" fill="#232323"/><path d="M18 8 L 36 9 L 22 3 Z" fill="#232323" opacity=".9"/>';
+    return leg;
+  }
+  const legA=mkLeg($('legA'),'#f090a8','#d96d88','#f090a8'), legB=mkLeg($('legB'),'#d9708b','#bd5a74','#d9708b');
+  function ik(hx,hy,tx,ty){
+    let dx=tx-hx,dy=ty-hy,d=Math.hypot(dx,dy);
+    d=clamp(d,122,L1+L2-.5);
+    const base=Math.atan2(dy,dx),A=Math.acos(clamp((L1*L1+d*d-L2*L2)/(2*L1*d),-1,1));
+    const k1={x:hx+L1*Math.cos(base+A),y:hy+L1*Math.sin(base+A)},k2={x:hx+L1*Math.cos(base-A),y:hy+L1*Math.sin(base-A)};
+    return {k:k1.x<k2.x?k1:k2,f:{x:hx+d*Math.cos(base),y:hy+d*Math.sin(base)}};
+  }
+  function setLeg(leg,hx,hy,fx,fy){
+    const {k,f}=ik(hx,hy,fx,fy);
+    leg.thigh.setAttribute('d','M'+f1(hx)+' '+f1(hy)+' L'+f1(k.x)+' '+f1(k.y));
+    leg.shin.setAttribute('d','M'+f1(k.x)+' '+f1(k.y)+' L'+f1(f.x)+' '+f1(f.y));
+    leg.shade.setAttribute('d','M'+f1(hx+5)+' '+f1(hy+14)+' L'+f1(k.x+4)+' '+f1(k.y));
+    leg.foot.setAttribute('transform','translate('+f1(f.x)+' '+f1(f.y+4)+')');
+  }
+
+  /* ---- ฝน ---- */
+  const rainG=$('rainG'),DROPS=[];
+  for(let i=0;i<90;i++){
+    const l=mk(rainG,'line',{stroke:'rgba(200,222,248,.8)','stroke-width':1.7,'stroke-linecap':'round'});
+    DROPS.push({l,x:80+((i*97)%620),ph:(i*131)%520,sp:520+(i*53)%220,len:14+(i*7)%12,i});
+  }
+  function updRain(t,r){
+    const n=Math.round(DROPS.length*r);
+    DROPS.forEach((d,i)=>{
+      if(i>=n){d.l.setAttribute('opacity',0);return;}
+      const y=((d.ph+t*d.sp)%520)-40,x=d.x-(y+40)*.16;
+      d.l.setAttribute('opacity',.85);
+      d.l.setAttribute('x1',f1(x));d.l.setAttribute('y1',f1(y));
+      d.l.setAttribute('x2',f1(x-d.len*.16));d.l.setAttribute('y2',f1(y+d.len));
+    });
+  }
+  /* ---- วงน้ำกระเพื่อมจากฝน ---- */
+  const rippG=$('ripples'),RIP=[];
+  for(let i=0;i<14;i++)RIP.push({e:mk(rippG,'ellipse',{fill:'none',stroke:'rgba(255,255,255,.8)','stroke-width':1.6}),x:140+((i*83)%520),ph:(i*0.37)%1.2});
+  function updRip(t,L,r){
+    RIP.forEach(p=>{
+      if(L>428||r<.3){p.e.setAttribute('opacity',0);return;}
+      const a=((t+p.ph)%1.2)/1.2;
+      p.e.setAttribute('cx',f1(p.x));p.e.setAttribute('cy',f1(L+2));
+      p.e.setAttribute('rx',f1(3+a*20));p.e.setAttribute('ry',f1(1+a*4.5));
+      p.e.setAttribute('opacity',(1-a).toFixed(2));
+    });
+  }
+  /* ---- ฟองอากาศ ---- */
+  const bubG=$('bubbles'),BUB=[];
+  for(let i=0;i<16;i++)BUB.push({
+    c:mk(bubG,'circle',{fill:'rgba(255,255,255,.22)',stroke:'rgba(255,255,255,.95)','stroke-width':1.6}),
+    h:mk(bubG,'circle',{fill:'#fff'}),
+    ring:mk(bubG,'ellipse',{fill:'none',stroke:'rgba(255,255,255,.9)','stroke-width':1.5}),
+    ts:12.0+i*.21,r:3.2+((i*7)%5)*1.1,sp:78+((i*11)%5)*6,i});
+  function updBub(t,L){
+    BUB.forEach(b=>{
+      const age=t-b.ts;
+      const hide=()=>{b.c.setAttribute('opacity',0);b.h.setAttribute('opacity',0);b.ring.setAttribute('opacity',0);};
+      if(age<0||t>19){hide();return;}
+      let y=428-b.sp*age-8*age*age;
+      const x=556+9*Math.sin(age*4.6+b.i)+((b.i%5)-2)*3+age*4;
+      if(y<=L+3){                                   /* ถึงผิวน้ำ: แตก */
+        const tp=(L+3-y)/b.sp;                      /* เวลาที่ผ่านไปหลังแตก (ประมาณ) */
+        const pa=clamp((age-(428-L-3)/b.sp)/.35,0,1);
+        b.c.setAttribute('opacity',0);b.h.setAttribute('opacity',0);
+        if(pa>=1){b.ring.setAttribute('opacity',0);return;}
+        b.ring.setAttribute('cx',f1(x));b.ring.setAttribute('cy',f1(L+2));
+        b.ring.setAttribute('rx',f1(b.r+pa*16));b.ring.setAttribute('ry',f1(2+pa*4));
+        b.ring.setAttribute('opacity',(1-pa).toFixed(2));return;
+      }
+      const r=b.r+age*.35;
+      b.ring.setAttribute('opacity',0);
+      b.c.setAttribute('opacity',1);b.c.setAttribute('cx',f1(x));b.c.setAttribute('cy',f1(y));b.c.setAttribute('r',f1(r));
+      b.h.setAttribute('opacity',.9);b.h.setAttribute('cx',f1(x-r*.35));b.h.setAttribute('cy',f1(y-r*.35));b.h.setAttribute('r',f1(Math.max(.9,r*.25)));
+    });
+  }
+  /* ---- โคลนฟุ้งตอนหัวมุด ---- */
+  const mudG=$('mud'),MUD=[];
+  for(let i=0;i<7;i++)MUD.push(mk(mudG,'circle',{fill:'#7d5a3c'}));
+  function updMud(t){
+    const age=t-11.55;
+    MUD.forEach((c,i)=>{
+      if(age<0||age>1.6){c.setAttribute('opacity',0);return;}
+      c.setAttribute('cx',f1(556+(i-3)*13+Math.sin(age*3+i)*4));
+      c.setAttribute('cy',f1(434-age*34-(i%3)*3));
+      c.setAttribute('r',f1(7+age*20+(i%3)*3));
+      c.setAttribute('opacity',(.5*(1-age/1.6)).toFixed(2));
+    });
+  }
+  /* ---- น้ำกระเด็นตอนสลัดหัว ---- */
+  const sprG=$('spray'),SPR=[];
+  for(let i=0;i<22;i++)SPR.push({c:mk(sprG,'circle',{fill:'rgba(160,208,244,.95)'}),
+    ts:16.4+i*.075,vx:(i%2?1:-1)*(110+(i*29)%110),vy:-70-(i*17)%90,r:2.2+(i%3)*.8,ox:515+((i*5)%14)-7});
+  function updSpr(t,hy){
+    SPR.forEach(p=>{
+      const a=t-p.ts;
+      if(a<0||a>.8){p.c.setAttribute('opacity',0);return;}
+      p.c.setAttribute('cx',f1(p.ox+p.vx*a));p.c.setAttribute('cy',f1(hy-6+p.vy*a+560*a*a));
+      p.c.setAttribute('r',f1(p.r*(1-a*.4)));p.c.setAttribute('opacity',(1-a/.8).toFixed(2));
+    });
+  }
+  /* ---- น้ำ ---- */
+  const wB=$('wBody'),wT=$('wTop'),wT2=$('wTop2');
+  function updWater(t,L,r){
+    if(L>=516){wB.setAttribute('d','');wT.setAttribute('d','');wT2.setAttribute('d','');return;}
+    const amp=3+1.6*r;let top='',top2='';
+    for(let x=-400;x<=1200;x+=20){
+      const y=L+amp*Math.sin(x*.045+t*2.6)+amp*.55*Math.sin(x*.021-t*1.7);
+      top+=(x===-400?'M':'L')+x+' '+f1(y);
+      top2+=(x===-400?'M':'L')+x+' '+f1(y+9+amp*.4*Math.sin(x*.03+t*2));
+    }
+    wT.setAttribute('d',top);wT2.setAttribute('d',top2);
+    wB.setAttribute('d',top+' L1200 700 L-400 700 Z');
+  }
+
+  /* ---- ตาและปาก (หัวด้านข้าง) ---- */
+  const E={sc:$('eSc'),ir:$('eIr'),pu:$('ePu'),hi:$('eHi'),eye:$('eye'),shut:$('eShut'),brow:$('brow'),up:$('upper'),lo:$('lower'),mi:$('mouthIn'),ml:$('mline')};
+  function face(o,closed,blink){
+    E.sc.setAttribute('r',f1(12.5*o));
+    E.ir.setAttribute('r',f1(lerp(7.5,9.6,o)));
+    E.pu.setAttribute('r',f1(lerp(4.2,2.1,o)));
+    E.pu.setAttribute('cx',f1(lerp(1.5,0.5,o)));
+    E.hi.setAttribute('r',f1(lerp(1.4,2,o)));
+    const sy=Math.max(.04,1-Math.max(closed,blink));
+    E.eye.setAttribute('transform','translate(5 -6) scale(1 '+sy.toFixed(3)+')');
+    E.eye.setAttribute('opacity',closed>.9?0:1);
+    E.shut.setAttribute('opacity',closed>.6?1:0);
+    E.brow.setAttribute('transform','translate(0 '+f1(-6*o)+')');
+    const au=-15*o*D2R, al=19*o*D2R;
+    E.up.setAttribute('transform','rotate('+f1(-15*o)+' 14 3)');
+    E.lo.setAttribute('transform','rotate('+f1(19*o)+' 14 3)');
+    E.ml.setAttribute('opacity',o>.15?0:1);
+    if(o>.03){
+      const [ux,uy]=rot(22,0,au),[lx,ly]=rot(22,0,al);
+      E.mi.setAttribute('d','M14 3 L'+f1(14+ux)+' '+f1(3+uy-1)+' L'+f1(14+lx)+' '+f1(3+ly+4)+' Z');
+      E.mi.setAttribute('opacity',1);
+    }else E.mi.setAttribute('opacity',0);
+  }
+  /* ---- หน้าตรง (หันมาหาคนดู) : เศร้า/แย่จัง ---- */
+  const F={irL:$('irL'),irR:$('irR'),puL:$('puL'),puR:$('puR'),lidL:$('lidL'),lidR:$('lidR'),lidLn:$('lidLn'),lidRn:$('lidRn'),
+           browL:$('browL'),browR:$('browR'),bagL:$('bagL'),bagR:$('bagR'),fm:$('fmouth')};
+  function faceF(sad,wide,blink){
+    /* sad 0..1 = เปลือกตาตก คิ้วตก ; wide 0..1 = ตาเบิกกว้าง ; blink 0..1 */
+    const k=Math.max(sad*.9,blink);
+    const yo=lerp(-11,2.5,k),yi=lerp(-11,-3.2,sad*.9+0*blink)*(1-blink)+lerp(-11,2.5,blink)*blink;
+    /* เปลือกตาซ้าย: นอก=ซ้าย(x -10), ใน=ขวา(x 10) */
+    F.lidL.setAttribute('d','M-10 -11 L10 -11 L10 '+f1(yi)+' L-10 '+f1(yo)+' Z');
+    F.lidLn.setAttribute('d','M-9.5 '+f1(yo)+' L9.5 '+f1(yi));
+    F.lidR.setAttribute('d','M-10 -11 L10 -11 L10 '+f1(yo)+' L-10 '+f1(yi)+' Z');
+    F.lidRn.setAttribute('d','M-9.5 '+f1(yi)+' L9.5 '+f1(yo));
+    const pr=lerp(3.2,2.2,wide)+0*sad;
+    F.puL.setAttribute('r',f1(pr));F.puR.setAttribute('r',f1(pr));
+    const ir=lerp(6,7.4,wide);F.irL.setAttribute('r',f1(ir));F.irR.setAttribute('r',f1(ir));
+    const ly=lerp(0,-1.5,sad)+0;
+    F.puL.setAttribute('cy',f1(ly+1.5*sad));F.puR.setAttribute('cy',f1(ly+1.5*sad));
+    /* คิ้ว: เศร้า = ด้านในยกสูง ด้านนอกตก */
+    const bo=lerp(-14,-8,sad)-wide*4, bi=lerp(-15,-18.5,sad)-wide*4;
+    F.browL.setAttribute('d','M-20 '+f1(bo)+' Q -11 '+f1((bo+bi)/2-3)+' -3 '+f1(bi));
+    F.browR.setAttribute('d','M3 '+f1(bi)+' Q 11 '+f1((bo+bi)/2-3)+' 20 '+f1(bo));
+    F.bagL.setAttribute('opacity',(sad*.8).toFixed(2));F.bagR.setAttribute('opacity',(sad*.8).toFixed(2));
+    F.fm.setAttribute('d','M-5.5 13 Q 0 '+f1(13+8*wide)+' 5.5 13 Z');F.fm.setAttribute('fill',wide>.3?'#b84d68':'none');
+  }
+
+  const duck=mk($('dim2').parentNode,'g',{});
+  duck.innerHTML='<ellipse cx="0" cy="-9" rx="13" ry="9" fill="#ffd23c"/><circle cx="8" cy="-18" r="7.5" fill="#ffd23c"/><path d="M14 -19L22 -17L14 -14Z" fill="#ff8a1c"/><circle cx="10" cy="-20" r="1.7" fill="#222"/><path d="M-12 -11q-8 -4 -9 -9q7 0 11 5Z" fill="#ffd23c"/><ellipse cx="-2" cy="-6" rx="7" ry="4" fill="#ffb800" opacity=".5"/>';
+  $('dim2').parentNode.insertBefore(duck,$('dim2'));
+  const bucket=mk($('dim2').parentNode,'g',{opacity:0});
+  const hen=(c,sx,sy,x,y)=>'<g transform="translate('+x+' '+y+') scale('+sx+' '+sy+')"><ellipse rx="17" ry="14" fill="'+c+'"/><g class="hw"><ellipse cx="-3" cy="2" rx="11" ry="7" fill="#fff" opacity=".75"/></g><circle cx="11" cy="-14" r="8.5" fill="'+c+'"/><path d="M7 -22q2 -7 5 -2q3 -6 5 1Z" fill="#e8442c"/><path d="M18 -15L26 -12L18 -9Z" fill="#f2a43a"/><circle cx="12" cy="-16" r="3.8" fill="#fff" stroke="#333" stroke-width=".8"/><circle cx="12.8" cy="-16" r="1.4" fill="#111"/><path d="M-17 -2q-9 -4 -8 -12q8 3 11 8Z" fill="'+c+'"/></g>';
+  bucket.innerHTML=hen('#fffaf0',1,1,-12,-34)+hen('#f0c890',-.85,.85,16,-32)+'<path d="M-30 -26L30 -26L24 6L-24 6Z" fill="#f2b632"/><ellipse cy="-26" rx="30" ry="6" fill="#d99a1c"/><path d="M-30 -26Q0 -52 30 -26" fill="none" stroke="#7a8794" stroke-width="3"/>';
+  $('dim2').parentNode.insertBefore(bucket,$('dim2'));
+  const HW=[].slice.call(bucket.querySelectorAll('.hw'));
+  const rig=$('rig'),wing=$('wing'),tail=$('tail'),neck=$('neck'),neckHi=$('neckHi'),head=$('head'),headF=$('headF'),
+        shadow=$('shadow'),bang=$('bang'),dark=$('dark'),clouds=$('clouds'),dim2=$('dim2'),rainRect=$('rainRect'),svgEl=$('s');
+
+  function render(t){
+    t=((t%LOOP)+LOOP)%LOOP;
+    /* ---- ไทม์ไลน์ ---- */
+    const r=ramp(t,2.0,4.6);                                   /* ความแรงของฝน */
+    const L=lerp(520,W_END,smooth(ramp(t,4.2,9.2)));           /* ระดับน้ำ */
+    const startle=ramp(t,8.8,8.95);
+    const shockOn=startle*(1-ramp(t,11.35,11.5));
+    const gasp=.7*ramp(t,15.9,16.05)*(1-ramp(t,16.7,16.9));
+    const o=Math.max(shockOn,gasp);
+    const closedUnder=ramp(t,11.4,11.5)*(1-ramp(t,15.9,16.05));
+    const shakeEyes=.95*ramp(t,16.4,16.5)*(1-ramp(t,17.1,17.2));
+    const closed=Math.max(closedUnder,shakeEyes);
+    const hu=ramp(t,8.8,9.25),hop=(hu>0&&hu<1)?9*Math.sin(Math.PI*hu):0;
+    const p=t<14?ease(ramp(t,10.6,11.8)):1-ease(ramp(t,15.2,16.4));
+    const e=smooth(p);
+    const back=-4*ramp(t,8.85,9.0)*(1-ramp(t,10.4,10.62));
+    const wingS=startle*(1-ramp(t,10.2,10.8));
+    const hold=ramp(t,9.0,9.1)*(1-ramp(t,10.5,10.6));
+    const buriedHold=ramp(t,12.0,12.1)*(1-ramp(t,15.0,15.1));
+    const cold=ramp(t,5.5,6.5)*(1-ramp(t,8.6,8.8));            /* ตัวสั่นเพราะหนาว */
+    const breath=1.4*Math.sin(t*2.4);
+    const slump=5*ramp(t,18.0,19.2);                           /* ท่าทางห่อเหี่ยว */
+    const look=ramp(t,6.3,7.1)*(1-ramp(t,8.7,8.85));           /* ก้มมองน้ำ */
+    const shakeX=1.2*Math.sin(t*2*Math.PI*28)*hold+0.9*Math.sin(t*2*Math.PI*9)*buriedHold+0.7*Math.sin(t*2*Math.PI*14)*cold;
+    /* ---- ท่าทางลำตัว ---- */
+    const crouch=30*e+slump;
+    const dy=breath-hop;
+    const th=20*e+back;
+    const hipY=HY0+crouch+dy;
+    rig.setAttribute('transform','translate('+f1(shakeX)+' '+f1(crouch+dy)+') rotate('+f1(th)+' 420 262)');
+    wing.setAttribute('transform','translate(405 195) rotate('+f1(-4+20*wingS+3*Math.sin(t*14)*wingS)+')');
+    const tailWig=5*Math.sin(t*2*Math.PI*6)*buriedHold+3*Math.sin(t*2*Math.PI*20)*hold;
+    tail.setAttribute('transform','translate(300 205) rotate('+f1(10*wingS+tailWig-4*ramp(t,18,19.2))+')');
+    /* ---- ขา ---- */
+    const lift=hop*.9;
+    setLeg(legB,HX-10+shakeX,hipY-4,HX-18,G-7-lift);
+    setLeg(legA,HX+4+shakeX,hipY,HX+18,G-7-lift);
+    shadow.setAttribute('rx',f1(120-hop*1.2));shadow.setAttribute('opacity',(.16*(1-ramp(t,5,6))-hop*.003).toFixed(3));
+    /* ---- คอ + หัว ---- */
+    const sh=(()=>{const a=ramp(t,16.4,16.5)*(1-ramp(t,17.0,18.0));return 24*a*Math.sin((t-16.4)*2*Math.PI*8.5)*(1-ramp(t,17.3,18.0)*.4);})();
+    const phi=(70*e+24*look)*D2R;
+    const a=[lerp(lerp(-7,-8,look),-18,e),lerp(lerp(18,17,look),0,e)];
+    const P0=[515+shakeX*1.2+11*look,74+dy+9*look], P1=[625,140], P2=[556,486];
+    const bz=i=>(1-e)*(1-e)*P0[i]+2*(1-e)*e*P1[i]+e*e*P2[i];
+    const hc=[bz(0),bz(1)];
+    const ra=rot(a[0],a[1],phi);
+    const N=[hc[0]+ra[0],hc[1]+ra[1]];
+    const bl=rot(470-420,212-262,th*D2R);
+    const B=[420+bl[0]+shakeX,262+bl[1]+crouch+dy];
+    const taL=lerp(.52,.9,e),taY=lerp(-.85,-.45,e),tn=Math.hypot(taL,taY);
+    const ta=rot(taL/tn,taY/tn,th*D2R);
+    const lt=[e,lerp(-1,0,e)],ln=Math.hypot(lt[0],lt[1]);
+    const tb=rot(lt[0]/ln,lt[1]/ln,phi);
+    const chord=Math.hypot(N[0]-B[0],N[1]-B[1]);
+    const k1=.30*chord,k2=.34*chord;
+    const C1=[B[0]+ta[0]*k1,B[1]+ta[1]*k1],C2=[N[0]-tb[0]*k2,N[1]-tb[1]*k2];
+    const d='M'+f1(B[0])+' '+f1(B[1])+' C'+f1(C1[0])+' '+f1(C1[1])+', '+f1(C2[0])+' '+f1(C2[1])+', '+f1(N[0])+' '+f1(N[1]);
+    neck.setAttribute('d',d);neckHi.setAttribute('d',d);neckHi.setAttribute('transform','translate(5 -2)');
+    /* หันหน้าเข้าหาคนดู */
+    const turn=ramp(t,17.15,17.6);
+    const sxS=1-smooth(clamp(turn*2,0,1)),sxF=smooth(clamp(turn*2-1,0,1));
+    const tilt=3*Math.sin(t*1.3)*ramp(t,18,18.6);
+    head.setAttribute('transform','rotate('+f1(sh)+' '+f1(N[0])+' '+f1(N[1])+') translate('+f1(hc[0])+' '+f1(hc[1])+') rotate('+f1(phi/D2R)+') scale('+Math.max(.001,sxS).toFixed(3)+' 1)');
+    head.setAttribute('opacity',sxS>.01?1:0);
+    headF.setAttribute('transform','rotate('+f1(sh+tilt)+' '+f1(N[0])+' '+f1(N[1])+') translate('+f1(hc[0]-4)+' '+f1(hc[1])+') scale('+Math.max(.001,sxF).toFixed(3)+' 1)');
+    headF.setAttribute('opacity',sxF>.01?1:0);
+    const blink=((t>.9&&t<1.02)||(t>3.4&&t<3.52)||(t>20.5&&t<20.9)?1:0)*(t>20?(1-Math.abs((t-20.7)/.2)):1);
+    face(o,closed,(t<3.6||t>23)?((t>.9&&t<1.02)?1:0):0);
+    const sad=.12*smooth(ramp(t,17.65,18.4));
+    const wideF=smooth(ramp(t,17.45,17.65));
+    faceF(sad,wideF,t>20.3&&t<21.1?clamp(1-Math.abs((t-20.7)/.4),0,1)*.9:0);
+    /* ---- ฉาก: ฝน เมฆ น้ำ ---- */
+    dark.setAttribute('opacity',(.14*r).toFixed(3));
+    dim2.setAttribute('opacity',(.03*r).toFixed(3));
+    clouds.setAttribute('opacity',r.toFixed(3));
+    clouds.setAttribute('transform','translate('+f1(Math.sin(t*.25)*14)+' 0)');
+    rainRect.setAttribute('height',f1(Math.min(L,432)+100));
+    updRain(t,r);updWater(t,L,r);updRip(t,L,r);updBub(t,L);updMud(t);updSpr(t,hc[1]);
+    /* เครื่องหมายตกใจ */
+    const bv=ramp(t,8.85,9.0)*(1-ramp(t,10.8,11.0));
+    const pop=bv<1?1.35*smooth(bv):1;
+    bang.setAttribute('opacity',bv.toFixed(2));
+    bang.setAttribute('transform','translate('+f1(500+shakeX)+' '+f1(30+dy+Math.sin(t*40)*1.5*hold)+') scale('+(bv>0?pop:.01).toFixed(2)+')');
+    /* จางเมื่อขึ้นรอบใหม่ */
+    const fg=.55*ramp(t,8.9,9.6)*(1-ramp(t,11.4,11.9))+.6*ramp(t,16.6,17.4);
+    ['fogS','fogL','fogR'].forEach(i=>$(i).setAttribute('opacity',fg.toFixed(2)));
+    const amp=3+1.6*r,sf=x=>L+amp*Math.sin(x*.045+t*2.6)+amp*.55*Math.sin(x*.021-t*1.7);
+    const ddx=hc[0]+3,ddy=Math.min(hc[1]-15,sf(ddx)+3);
+    duck.setAttribute('transform','translate('+f1(ddx)+' '+f1(ddy)+') rotate('+f1(5*Math.sin(t*3.1))+') scale(1.15)');
+    const bx=720-(t-14)*55;
+    if(t>14&&bx>60){const ang=Math.atan2(sf(bx+8)-sf(bx-8),16)/D2R;bucket.setAttribute('opacity',1);bucket.setAttribute('transform','translate('+f1(bx)+' '+f1(sf(bx)+5)+') rotate('+f1(ang)+')');HW.forEach((w,i)=>w.setAttribute('transform','rotate('+f1(25*Math.sin(t*(18+i*3)+i))+' 0 -4)'));}else bucket.setAttribute('opacity',0);
+    svgEl.style.opacity=(t>23.3?1-ramp(t,23.3,24):ramp(t,0,.5)).toFixed(2);
+  }
+  window.__render=render;
+
+  let t0=performance.now();
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(still){render(1.0)}
+  else{(function loop(now){if(window.__stop)return;render((now-t0)/1000);requestAnimationFrame(loop);})(t0);
+    $('s').addEventListener('click',()=>{t0=performance.now();});}
+})();
+</script>
+</body></html>
