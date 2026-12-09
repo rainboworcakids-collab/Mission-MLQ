@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cine1 พายุเข้าฟาร์ม</title>
+<style>
+:root{--page:#eef3fb;--ink:#1d2b4a;--btn:#2f5fd0;--btnink:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0b1226;--ink:#e8edff;--btn:#8fb0ff;--btnink:#0b1226}}
+:root[data-theme="dark"]{--page:#0b1226;--ink:#e8edff;--btn:#8fb0ff;--btnink:#0b1226}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--page);color:var(--ink);font-family:"Mali","Sarabun","Noto Sans Thai",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px 0 20px;text-align:center}
+svg{display:block;width:100%;max-width:960px;height:auto}
+p{margin:0 12px;font-size:17px;font-weight:600}
+button{min-height:48px;padding:10px 24px;border:0;border-radius:999px;background:var(--btn);color:var(--btnink);font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#rain line{stroke:#d6e8ff;stroke-width:1.6;opacity:.5}
+.puddle{fill:#5f84b8;opacity:.75;transform-box:fill-box;transform-origin:center;transform:scale(.6)}
+.go .puddle{animation:grow 30s ease-out forwards}
+.ripple{fill:none;stroke:#fff;stroke-width:1.5;opacity:0;transform-box:fill-box;transform-origin:center}
+.sway{transform-origin:0 0}
+.bolt,.flash{opacity:0}
+@media (prefers-reduced-motion:no-preference){
+#rain line{animation:fall .7s linear infinite}
+.sway{animation:sway 1.4s ease-in-out infinite alternate}
+.cloud{animation:drift 12s ease-in-out infinite alternate}
+.ripple{animation:ripple 1.5s ease-out infinite}
+.bolt{animation:bolt 9s ease-out infinite}
+.flash{animation:flash 9s ease-out infinite}
+.shiver{animation:shiver .22s linear infinite alternate}
+.head{animation:look 2.8s ease-in-out infinite alternate}
+.eye{animation:blink 4.5s infinite;transform-box:fill-box;transform-origin:center}
+.drop{animation:drop 2.4s ease-in infinite}
+}
+.head{transform-origin:0 0}
+@keyframes fall{to{transform:translate(-200px,500px)}}
+@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(10deg)}}
+@keyframes drift{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
+@keyframes grow{to{transform:scale(1.25)}}
+@keyframes ripple{0%{opacity:.8;transform:scale(.2)}100%{opacity:0;transform:scale(1)}}
+@keyframes bolt{0%,38%,48%,100%{opacity:0}40%{opacity:.95}44%{opacity:.5}}
+@keyframes flash{0%,38%,52%,100%{opacity:0}41%{opacity:.2}}
+@keyframes shiver{from{transform:translateX(-1.5px)}to{transform:translateX(1.5px)}}
+@keyframes look{from{transform:rotate(-31deg)}to{transform:rotate(-23deg)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+@keyframes drop{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}100%{opacity:0;transform:translate(4px,34px)}}
+</style></head>
+<body>
+<svg id="s" class="go" viewBox="0 0 800 450" role="img" aria-label="ฟาร์มตอนพายุฝนหนัก Ollie นกกระจอกเทศใส่แว่นมองฟ้าอย่างกังวลที่ประตูโรงนา">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151b33"/><stop offset="1" stop-color="#3b4568"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".7" r=".8"><stop offset="0" stop-color="#ffd68a"/><stop offset="1" stop-color="#3d2619"/></radialGradient>
+<radialGradient id="bodyG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#6a6a70"/><stop offset="1" stop-color="#2a2a2d"/></radialGradient>
+<radialGradient id="headG" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#eef2f5"/><stop offset="1" stop-color="#b3bec8"/></radialGradient>
+<radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient>
+</defs>
+<rect width="800" height="450" fill="url(#sky)"/>
+<g class="cloud" fill="#262d4a"><ellipse cx="120" cy="40" rx="150" ry="42"/><ellipse cx="360" cy="30" rx="170" ry="46"/><ellipse cx="620" cy="42" rx="170" ry="44"/><ellipse cx="780" cy="70" rx="120" ry="40"/></g>
+<g class="cloud" fill="#353e5f" opacity=".85"><ellipse cx="60" cy="100" rx="120" ry="30"/><ellipse cx="300" cy="96" rx="130" ry="28"/><ellipse cx="540" cy="104" rx="140" ry="30"/></g>
+<polyline class="bolt" points="250,120 232,190 252,190 226,262" fill="none" stroke="#fffbd0" stroke-width="5" stroke-linejoin="round"/>
+<ellipse cx="200" cy="330" rx="330" ry="80" fill="#1d3a34"/><ellipse cx="640" cy="335" rx="280" ry="70" fill="#1f3d36"/>
+<rect x="0" y="322" width="800" height="128" fill="#2a4a3a"/><rect x="0" y="372" width="800" height="78" fill="#243f33"/>
+<!-- ต้นไม้ -->
+<g transform="translate(95 340)"><g class="sway"><rect x="-9" y="-85" width="18" height="85" fill="#5a3b2a"/><circle cx="0" cy="-110" r="44" fill="#2f5d3f"/><circle cx="-30" cy="-90" r="30" fill="#2a5237"/><circle cx="30" cy="-92" r="30" fill="#356946"/></g></g>
+<g transform="translate(300 336)"><g class="sway" style="animation-delay:-.6s"><rect x="-7" y="-65" width="14" height="65" fill="#5a3b2a"/><circle cx="0" cy="-88" r="34" fill="#2f5d3f"/><circle cx="-24" cy="-72" r="24" fill="#2a5237"/><circle cx="24" cy="-74" r="24" fill="#356946"/></g></g>
+<!-- รั้ว -->
+<rect x="0" y="322" width="420" height="6" fill="#6a4b34"/><rect x="0" y="336" width="420" height="6" fill="#6a4b34"/>
+<g fill="#7a563b"><rect x="14" y="310" width="11" height="44" rx="3"/><rect x="74" y="310" width="11" height="44" rx="3"/><rect x="134" y="310" width="11" height="44" rx="3"/><rect x="194" y="310" width="11" height="44" rx="3"/><rect x="254" y="310" width="11" height="44" rx="3"/><rect x="354" y="310" width="11" height="44" rx="3"/></g>
+<!-- โรงนา -->
+<rect x="430" y="170" width="320" height="170" fill="#b83a38"/><polygon points="408,176 590,92 772,176" fill="#7f2626"/>
+<rect x="570" y="128" width="40" height="34" fill="#f3e8d2"/><path d="M570 128h40v34h-40z M590 128v34 M570 145h40" fill="none" stroke="#8a6a4a" stroke-width="3"/>
+<rect x="500" y="190" width="160" height="150" fill="url(#glow)"/>
+<!-- Ollie -->
+<g transform="translate(580 338) scale(.7)"><g class="shiver">
+<g transform="translate(-42 -92)"><ellipse cx="-22" cy="-12" rx="30" ry="10" fill="#38383a" transform="rotate(-35)"/><ellipse cx="-26" cy="0" rx="32" ry="10" fill="#2f2f31"/><ellipse cx="-40" cy="0" rx="14" ry="8" fill="#f3f3f3"/><ellipse cx="-20" cy="10" rx="30" ry="9" fill="#38383a" transform="rotate(25)"/></g>
+<path d="M-10 -62L-14 -6M12 -62L16 -6" stroke="#f090a8" stroke-width="9" stroke-linecap="round"/><ellipse cx="-6" cy="-2" rx="16" ry="6" fill="#f090a8"/><ellipse cx="24" cy="-2" rx="16" ry="6" fill="#d9708b"/>
+<ellipse cx="0" cy="-92" rx="50" ry="40" fill="url(#bodyG)"/><ellipse cx="-6" cy="-112" rx="30" ry="9" fill="#fff" opacity=".13"/>
+<path d="M-44 -108Q-20 -132 10 -128Q0 -112 -20 -110Q-30 -100 -44 -108Z" fill="#f2f2f2"/>
+<path d="M36 -120C48 -146 54 -168 58 -188" stroke="#b4bcc6" stroke-width="20" fill="none" stroke-linecap="round"/>
+<ellipse cx="36" cy="-118" rx="17" ry="11" fill="#f5f5f5" transform="rotate(-25 36 -118)"/>
+<g transform="translate(60 -196)"><g class="head" style="transform:rotate(-28deg)">
+<ellipse cx="-4" cy="-19" rx="6" ry="10" fill="#e9eef2" transform="rotate(-25 -4 -19)"/><ellipse cx="4" cy="-22" rx="6" ry="11" fill="#f4f7f9"/><ellipse cx="12" cy="-18" rx="5" ry="9" fill="#e9eef2" transform="rotate(18 12 -18)"/>
+<ellipse rx="25" ry="21" fill="url(#headG)"/>
+<path d="M21 0Q44 -4 47 6Q44 17 22 14Z" fill="#f4829b"/><path d="M22 9q6 -4 12 0t12 0" fill="none" stroke="#c6667f" stroke-width="2" stroke-linecap="round"/>
+<ellipse cx="10" cy="12" rx="7" ry="4.5" fill="#ff9fb4" opacity=".7"/>
+<g class="eye"><circle cx="4" cy="-3" r="11" fill="#fff"/><circle cx="6" cy="-7" r="6.6" fill="#1b1b1b"/><circle cx="8.5" cy="-10" r="2.4" fill="#fff"/></g>
+<path d="M-11 -5L-27 -10" stroke="#2d3a5a" stroke-width="2.4" stroke-linecap="round"/>
+<circle cx="3" cy="-3" r="15" fill="#fff" fill-opacity=".15" stroke="#2d3a5a" stroke-width="3"/>
+<path d="M-9 -12Q-5 -17 1 -17" stroke="#fff" stroke-width="2" fill="none" opacity=".8" stroke-linecap="round"/>
+<path d="M-8 -17L14 -29" stroke="#6a7480" stroke-width="3.2" stroke-linecap="round"/>
+</g></g>
+<path class="drop" d="M30 -232Q35 -244 40 -232A5.5 5.5 0 1 1 30 -232Z" fill="#8fd3ff"/>
+</g></g>
+<!-- บานประตู -->
+<polygon points="500,190 466,206 466,340 500,340" fill="#a23230" stroke="#f3e8d2" stroke-width="3"/><polygon points="660,190 694,206 694,340 660,340" fill="#a23230" stroke="#f3e8d2" stroke-width="3"/>
+<rect x="500" y="190" width="160" height="150" fill="none" stroke="#f3e8d2" stroke-width="5"/>
+<!-- แอ่งน้ำ -->
+<g><ellipse class="puddle" cx="150" cy="405" rx="52" ry="11"/><ellipse class="puddle" cx="330" cy="425" rx="62" ry="12"/><ellipse class="puddle" cx="560" cy="372" rx="70" ry="11"/><ellipse class="puddle" cx="720" cy="415" rx="56" ry="11"/><ellipse class="puddle" cx="470" cy="430" rx="48" ry="9"/></g>
+<g><ellipse class="ripple" cx="150" cy="405" rx="40" ry="8"/><ellipse class="ripple" cx="330" cy="425" rx="48" ry="9" style="animation-delay:-.5s"/><ellipse class="ripple" cx="560" cy="372" rx="52" ry="8" style="animation-delay:-1s"/><ellipse class="ripple" cx="720" cy="415" rx="42" ry="8" style="animation-delay:-.3s"/></g>
+<g id="rain"></g>
+<rect class="flash" width="800" height="450" fill="#fff"/>
+<rect width="800" height="450" fill="url(#vig)"/>
+</svg>
+<p>Cine1 พายุเข้าฟาร์ม Ollie มองฟ้าอย่างกังวล น้ำเริ่มขังที่พื้น</p>
+<button id="re">เล่นใหม่</button>
+<script>
+var r=document.getElementById("rain"),NS="http://www.w3.org/2000/svg";
+for(var i=0;i<110;i++){var l=document.createElementNS(NS,"line"),x=Math.random()*1000-100;
+l.setAttribute("x1",x);l.setAttribute("y1",-30);l.setAttribute("x2",x-9);l.setAttribute("y2",-8);
+l.style.animationDelay=(-Math.random()*.8)+"s";l.style.animationDuration=(.55+Math.random()*.3)+"s";r.appendChild(l);}
+var s=document.getElementById("s");
+document.getElementById("re").onclick=function(){s.classList.remove("go");void s.getBoundingClientRect();s.classList.add("go")};
+</script>
+</body></html>
