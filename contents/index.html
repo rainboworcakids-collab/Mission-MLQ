@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<!--
+  FILE    : mlq-create/contents/gonogo/index.html
+  SAVE IN : mlq-create/contents/gonogo/
+  VERSION : 2.1.0 · 2026-11-29   (ก่อนหน้า: 2.0.0)
+  CHANGES : 2.1.0 · ปุ่ม "เริ่มเล่น" เปิดเกมในหน้าเดิม (ไม่ใช้ target=_blank/noopener) เพื่อให้เกมอ่าน roc_child_session ใน sessionStorage ได้
+                  · แก้ลิงก์ "เล่นอีกครั้ง" จาก gonogo_runtime.html (v1.14 เก่า) เป็น gonogo_day1_catfish_runtime.html
+                  · แก้ข้อความ hint ให้ตรงกับการเปิดในหน้าเดิม · ส่วนอื่นไม่เปลี่ยน · ยังไม่ได้ทดสอบ
+            2.0.0 · ปรับปรุงจาก mlq-create/contents/gonogo-student/  โดย Student
+-->
+    
+<!--
+  mlq-create/gonogo/index.html — "ลองเล่นก่อน" (Play First)
+  - ไม่มีคำถามก่อนเล่น ไม่มีทฤษฎี ปุ่มเดียวคือ เริ่มเล่น -> gonogo_day1_catfish_runtime.html (ตัวจริง ไม่ต้องแก้ไฟล์ runtime)
+  - หลังเล่นถามสั้น ๆ 2 ข้อ (ข้ามได้) แล้วชวนไป explore.html หรือ "พักก่อน"
+  - เก็บคำตอบใน localStorage เท่านั้น (key เดียวกับ explore.html) ยังไม่เขียน Supabase
+-->    
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GoNoGo — ลองเล่นก่อน — RainbowOrcaKids</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --navy-deep:#4A5A72; --navy-mid:#7C8FAE; --cream:#FFF9F1;
+  --coral:#FFB49E; --coral-deep:#FF9C82; --gold:#FFE3A3;
+  --teal:#B7E4DA; --teal-deep:#8FD4C4; --violet:#D9CFF7; --violet-deep:#C0AEF2;
+  --ink:#4A4038; --muted:#8A7D70; --line:#ECE2CE;
+  --shadow:0 20px 55px -30px rgba(74,64,56,.25);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:'IBM Plex Sans Thai',sans-serif;line-height:1.7;font-size:16px}
+h1,h2,h3{font-family:'Prompt',sans-serif;line-height:1.3}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--navy-deep);outline-offset:2px}
+.wrap{width:min(680px,calc(100% - 32px));margin:auto}
+.topbar{background:rgba(255,249,241,.92);border-bottom:1px solid var(--line)}
+.topbar .wrap{height:52px;display:flex;align-items:center}
+.back{font-size:14px;font-weight:600;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:#fff}
+.hero{padding:34px 0 26px;text-align:center;background:radial-gradient(120% 90% at 50% -10%,#FDEBDD 0%,#F6E9FB 45%,#E8F3F3 100%)}
+.cat{font-size:72px;line-height:1}
+.hero h1{font-size:clamp(28px,7vw,42px);margin:6px 0 10px;letter-spacing:-.02em}
+.hero p{margin:0 auto 8px;max-width:440px;font-size:17px}
+.hero .soft{color:var(--muted);font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:999px;border:2px solid var(--ink);background:#fff;font-family:'Prompt',sans-serif;font-weight:600;font-size:16px}
+.btn.play{background:var(--coral);border-color:var(--coral-deep);color:#4A2418;font-size:22px;min-height:64px;padding:12px 40px;margin-top:14px;box-shadow:0 14px 30px -14px rgba(255,156,130,.9)}
+.hint{font-size:13px;color:var(--muted);margin:10px 0 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow);margin:18px 0;position:relative;overflow:hidden}
+.card:before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--teal-deep)}
+.card h2{font-size:clamp(20px,4.6vw,24px);margin:2px 0 4px}
+.q{margin-top:14px}
+.q b{display:block;font-weight:600;margin-bottom:6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;min-height:44px;font-size:15px}
+.opt[aria-pressed="true"]{background:var(--coral);border-color:var(--coral-deep);font-weight:600}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.actions .btn{flex:1 1 180px}
+.btn.primary{background:var(--ink);color:var(--cream)}
+.later{display:block;text-align:center;margin-top:12px;color:var(--muted);font-size:14px;text-decoration:underline}
+footer{padding:22px;text-align:center;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap"><a class="back" href="../index.html">← กลับหน้าหลัก</a></div></header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="cat" aria-hidden="true">🐱</div>
+    <h1>GoNoGo</h1>
+    <p>เกมนี้มีทั้งจังหวะที่เราต้องทำ<br>และจังหวะที่เราต้องหยุด</p>
+    <p class="soft">ไม่ต้องรู้คำตอบก่อน ลองเล่นดูเลย</p>
+    <a class="btn play" id="playBtn" href="gonogo_day1_catfish_runtime.html">▶ เริ่มเล่น</a>
+    <p class="hint">เกมจะเปิดในหน้านี้ เล่นเสร็จแล้วกดย้อนกลับมาที่นี่ได้</p>
+  </div>
+</section>
+
+<main class="wrap">
+  <section class="card" id="after" hidden aria-live="polite">
+    <h2>🎉 กลับมาแล้ว!</h2>
+    <p style="margin:0">เมื่อกี้เป็นอย่างไรบ้าง (ตอบหรือข้ามก็ได้)</p>
+    <div class="q"><b>😄 สนุกไหม</b><div class="opts" role="group" aria-label="สนุกไหม" id="gFun"></div></div>
+    <div class="q"><b>🔁 อยากเล่นอีกไหม</b><div class="opts" role="group" aria-label="อยากเล่นอีกไหม" id="gAgain"></div></div>
+    <div class="actions">
+      <a class="btn" href="gonogo_day1_catfish_runtime.html" id="again">🔁 เล่นอีกครั้ง</a>
+      <a class="btn primary" href="explore.html" id="explore">🧭 กลับมาสำรวจ</a>
+    </div>
+    <a class="later" href="../index.html">พักก่อน ไว้ทีหลังก็ได้</a>
+  </section>
+</main>
+
+<footer>© 2026 RainbowOrcaKids · mlq-create</footer>
+
+<script>
+(function(){
+'use strict';
+var KEY='mlq-explore-gonogo-v2';
+function $(id){return document.getElementById(id)}
+function load(){try{var v=localStorage.getItem(KEY);if(v){var o=JSON.parse(v);if(o&&typeof o==='object')return o}}catch(e){}return {a:{},chips:[]}}
+var S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var FUN=[['fun','สนุก'],['meh','เฉย ๆ'],['no','ไม่สนุก']];
+var AGAIN=[['yes','อยาก'],['no','ไม่อยาก'],['unsure','ไม่แน่ใจ']];
+function opts(el,key,list){
+  el.innerHTML=list.map(function(o){return '<button type="button" class="opt" data-v="'+o[0]+'" aria-pressed="'+(S.a[key]===o[0])+'">'+o[1]+'</button>'}).join('');
+  Array.prototype.forEach.call(el.querySelectorAll('.opt'),function(b){
+    b.addEventListener('click',function(){var v=b.getAttribute('data-v');S.a[key]=(S.a[key]===v)?'':v;save();opts(el,key,list)});
+  });
+}
+function showAfter(scroll){
+  $('after').hidden=false;
+  opts($('gFun'),'fun',FUN);opts($('gAgain'),'again',AGAIN);
+  if(scroll)$('after').scrollIntoView({behavior:'smooth',block:'center'});
+}
+$('playBtn').addEventListener('click',function(){S.played=true;save();$('after').hidden=false;opts($('gFun'),'fun',FUN);opts($('gAgain'),'again',AGAIN);waiting=true});
+var waiting=false;
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='visible'&&waiting){waiting=false;showAfter(true)}
+});
+if(S.played)showAfter(false);
+})();
+</script>
+</body>
+</html>

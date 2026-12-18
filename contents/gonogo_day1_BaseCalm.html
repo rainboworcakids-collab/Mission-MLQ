@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<!--
+  FILE             : gonogo_day1_BaseCalm.html
+  SAVE IN          : mlq-create/contents/gonogo/
+  VERSION          : 1.4 · 2026-12-17
+  PREVIOUS VERSION : 1.3 · 2026-12-17
+  CHANGES          : 1.4 — ปรับหน้าแนะนำ Day 1 ให้ใช้โครงสร้างและความสวยงาม
+                     แบบเดียวกับ Day 4:
+                     · เพิ่ม <header class="hero"> พร้อม eyebrow / h1 / subtitle
+                       และ hero-scene เป็นภาพประกอบ HTML/CSS
+                     · เปลี่ยนปุ่มเปิดเกมเป็น ▶ เริ่มภารกิจ + <small> ตาม Day 4
+                     · ย้ายเนื้อหาเข้าสู่การ์ดแบบ Day 4 (rules / remember /
+                       tips / design / footer)
+                     · คงเนื้อหาเรื่องราวและหลักการออกแบบเดิมของ Day 1
+                     · ยังคง popup งานวิจัยแบบ modal จาก v1.3
+                     · ไม่แก้ Runtime, Config, Report, Mapper, DB
+                       หรือระบบบันทึกผล
+  SOURCE           : Owner-provided Day 1 BaseCalm v1.3 + Day 4 BaseCalm v0.4.0
+                     + Runtime 2.7.4.
+  STATUS           : Design draft · not browser/device tested.
+-->
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff3e8">
+<title>Day 1 · แมวจับปลา | Base Calm</title>
+
+<style>
+:root{
+  --ink:#4a4038;
+  --muted:#8f8479;
+  --warm:#e8765a;
+  --warm-dark:#c9654d;
+  --cream:#fff8ef;
+  --line:#e9dfd0;
+  --white:#fff;
+  --shadow:0 9px 26px rgba(91,73,48,.10);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;padding:0 0 32px;color:var(--ink);
+  background:linear-gradient(180deg,#fcebdd 0%,#f7edf8 55%,#eaf5f2 100%);
+  font:17px/1.55 system-ui,"Noto Sans Thai","Leelawadee UI",sans-serif;
+}
+.wrap{width:min(100% - 28px,700px);margin:auto}
+
+/* ---------- HERO ---------- */
+.hero{
+  position:relative;margin:18px 0 14px;padding:22px 20px 18px;
+  overflow:hidden;border:1px solid var(--line);border-radius:26px;
+  background:linear-gradient(145deg,#fff8df,#ffe9d8 68%,#ffefe3);
+  box-shadow:var(--shadow);text-align:center;
+}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.hero:before{width:150px;height:150px;right:-60px;top:-70px;background:#ffd8b866}
+.hero:after{width:100px;height:100px;left:-45px;bottom:-50px;background:#f8b7a566}
+.eyebrow{position:relative;color:#a86850;font-size:13px;font-weight:800;letter-spacing:.04em}
+h1{position:relative;margin:5px 0 4px;font-size:clamp(25px,6vw,34px);line-height:1.25}
+.subtitle{position:relative;margin:0;color:#8b7360;font-size:15px}
+
+.hero-scene{
+  position:relative;height:142px;max-width:440px;margin:12px auto 0;
+  overflow:hidden;border-radius:19px;
+  background:linear-gradient(#c8edf3 0 58%,#80c7d0 58% 100%);
+}
+.sun{position:absolute;right:12%;top:13px;width:43px;height:43px;border-radius:50%;background:#ffe17a;box-shadow:0 0 0 10px #ffe17a35}
+.cloud{position:absolute;left:12%;top:14px;font-size:30px}
+.cat{position:absolute;left:18%;bottom:56px;font-size:50px;filter:drop-shadow(0 3px 2px #40504430);animation:bob 2.4s ease-in-out infinite}
+.fish{position:absolute;right:20%;bottom:26px;font-size:34px;animation:bob 2s ease-in-out infinite;animation-delay:.3s}
+.fish2{position:absolute;right:42%;bottom:10px;font-size:26px;animation:bob 2.2s ease-in-out infinite;animation-delay:.6s}
+.spark{position:absolute;left:48%;top:34px;font-size:19px}
+@keyframes bob{50%{transform:translateY(-6px)}}
+
+/* ---------- CARDS ---------- */
+.card{
+  margin-top:13px;padding:17px 17px 16px;background:var(--white);
+  border:1px solid var(--line);border-radius:21px;box-shadow:var(--shadow);
+}
+h2{margin:0 0 10px;font-size:19px;line-height:1.35}
+.intro{margin:0;font-size:16px}
+
+.card ul{padding-left:22px;margin:8px 0}
+.card ul li{margin:6px 0}
+
+/* ---------- RULES ---------- */
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:12px}
+.rule{
+  min-width:0;padding:13px 10px 12px;border-radius:17px;text-align:center;
+  border:2px solid transparent;
+}
+.rule.go{background:#eff9e9;border-color:#c9e8c5}
+.rule.stop{background:#fff5e8;border-color:#f5dfb9}
+.rule img{display:block;height:66px;max-width:100%;margin:0 auto 8px;object-fit:contain}
+.rule .symbol{display:block;height:66px;font-size:45px;line-height:66px;text-align:center}
+.rule strong{display:block;font-size:18px}
+.rule p{margin:3px 0 0;font-size:15px;line-height:1.4}
+.rule .action{display:inline-block;margin-top:8px;padding:5px 12px;border-radius:99px;font-weight:800;font-size:15px}
+.go .action{background:#d7f0d0;color:#286747}
+.stop .action{background:#ffe6c6;color:#8a5426}
+
+.remember{
+  margin:12px 0 0;padding:11px 13px;border-radius:13px;
+  background:#fff4e8;color:#8a5426;text-align:center;font-weight:700;
+}
+
+/* ---------- PLAY BUTTON ---------- */
+.play{
+  display:block;margin-top:15px;padding:16px 18px;border-radius:16px;
+  background:linear-gradient(135deg,#f09579,#d96545);color:#fff;
+  text-align:center;text-decoration:none;font-size:19px;font-weight:850;
+  box-shadow:0 4px 0 #b8512f;touch-action:manipulation;
+}
+.play:active{transform:translateY(2px);box-shadow:0 2px 0 #b8512f}
+.play small{display:block;font-size:13px;font-weight:500;opacity:.94}
+
+.design-note{margin:0;color:var(--muted);font-size:14px}
+.footer{text-align:center;margin:14px 0 0;color:var(--muted);font-size:13px}
+.tag{display:inline-block;padding:3px 10px;border-radius:99px;background:#fde5d5;color:#a05a3e;font-weight:800}
+
+/* ---------- POPUP research ---------- */
+body.modal-open{overflow:hidden}
+
+.refbtn{
+  display:block;width:100%;margin-top:14px;padding:12px 14px;
+  border:1px solid var(--line);border-radius:14px;
+  background:#fffdf9;color:#9a624e;
+  font:inherit;font-weight:750;text-align:left;cursor:pointer;
+}
+.refbtn:hover{background:#fff8f0}
+.refbtn:focus-visible{outline:3px solid #f2b49f;outline-offset:4px;border-radius:5px}
+
+.modal[hidden]{display:none}
+.modal{
+  position:fixed;inset:0;z-index:1000;
+  display:flex;align-items:center;justify-content:center;padding:16px;
+}
+.modal-backdrop{position:absolute;inset:0;background:rgba(40,32,24,.45)}
+.modal-panel{
+  position:relative;z-index:1;width:min(100%,720px);
+  max-height:88vh;max-height:min(88vh,calc(100dvh - 32px));
+  display:flex;flex-direction:column;
+  background:#fffdf9;border:1px solid var(--line);border-radius:18px;
+  box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden;
+}
+.modal-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 16px;border-bottom:1px solid var(--line);
+  background:#fff4e8;flex:0 0 auto;
+}
+.modal-head h2{margin:0;font-size:17px;line-height:1.35}
+.modal-close{
+  flex:0 0 auto;width:40px;height:40px;border:1px solid var(--line);
+  border-radius:50%;background:#fff;color:var(--ink);font-size:20px;line-height:1;cursor:pointer;
+}
+.modal-close:focus-visible{outline:3px solid #f2b49f;outline-offset:2px}
+.modal-body{
+  overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding:14px 16px 20px;
+}
+.modal-body .refcontent{font-size:14px;line-height:1.6}
+.modal-body .refcontent h3{font-size:15px;margin:14px 0 5px}
+.modal-body .refcontent p{margin:5px 0}
+.modal-body .refcontent a{color:#9a624e;overflow-wrap:anywhere}
+
+@media(max-width:360px){
+  .wrap{width:min(100% - 20px,700px)}
+  .card{padding:14px}
+  .rule{padding:11px 7px}
+  .rule .symbol{font-size:39px}
+  .modal{padding:10px}
+  .modal-panel{max-height:calc(100dvh - 20px)}
+  .modal-head{padding:12px 13px}
+  .modal-body{padding:12px 13px 18px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">DAY 1 · BASE CALM · LEVEL 1</div>
+    <h1>🐱 ภารกิจแมวจับปลา</h1>
+    <p class="subtitle">ดูปลาให้ดีก่อนตัดสินใจแตะ!</p>
+    <div class="hero-scene" role="img"
+         aria-label="แมวส้มกำลังนั่งริมคลองและสังเกตปลาที่ลอยมา">
+      <span class="sun"></span>
+      <span class="cloud">☁️</span>
+      <span class="cat">🐱</span>
+      <span class="fish">🐟</span>
+      <span class="fish2">🐠</span>
+      <span class="spark">✨</span>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>🎯 ช่วยส้มจี๊ดด้วยนะ!</h2>
+    <p class="intro">
+      แมวส้มชื่อ “ส้มจี๊ด” กำลังนั่งอยู่ริมคลอง มีปลาลอยผ่านมาให้เห็นทีละตัว<br>
+      <strong>ดูให้ชัดว่าเป็นปลาชนิดไหน แล้วค่อยตัดสินใจ</strong>
+    </p>
+
+    <div class="rules">
+      <div class="rule go">
+        <img src="assets/cat_fish/go/cat_catch_fish_go_01.png"
+             alt="ปลาสด Go"
+             onerror="this.outerHTML='<span class=symbol>🐟</span>'">
+        <strong>ปลาสด · Go</strong>
+        <p>เห็นแล้วรีบจับ!</p>
+        <span class="action">✅ แตะที่ตัวปลา</span>
+      </div>
+      <div class="rule stop">
+        <img src="assets/cat_fish/nogo/fish_nogo_01.png"
+             alt="ปลาเน่า No-Go"
+             onerror="this.outerHTML='<span class=symbol>🪤</span>'">
+        <strong>ปลาเน่า · No-Go</strong>
+        <p>เห็นแล้วอย่าเผลอแตะ</p>
+        <span class="action">✋ ไม่ต้องแตะ</span>
+      </div>
+    </div>
+
+    <p class="remember">จำไว้: ปลาสด = แตะ · ปลาเน่า = ไม่แตะ</p>
+
+    <a class="play" href="gonogo_day1_runtime.html?v=2.7.4">
+      <img src="assets/cat_fish/cat_catch_fish.png" alt="ภารกิจแมวจับปลา">
+      ▶ เริ่มภารกิจ
+      <small>พร้อมแล้ว เริ่มภารกิจช่วยแมวส้มจับปลา!</small>
+    </a>
+  </section>
+
+  <section class="card">
+    <h2>🌿 เคล็ดลับของนักสังเกต</h2>
+    <p class="intro">ช่วงแรกจะมีข้อซ้อมก่อนเริ่มเล่นจริง</p>
+    <p class="intro">ไม่จำเป็นต้องรีบแตะให้เร็วที่สุด<br><strong>ดูให้ชัดก่อน แล้วค่อยเลือก</strong></p>
+  </section>
+
+  <section class="card">
+    <h2>🔬 หลักการออกแบบ</h2>
+    <p class="design-note">Day 1 เป็นจุดเริ่มต้นของ Level 1 · Base Calm</p>
+    <p class="intro">เน้นให้เด็กเรียนรู้กติกา Go/No-Go จากภาพที่แยกประเภทได้ชัดเจน</p>
+    <ul>
+      <li><strong>Go — การตอบสนอง:</strong> เมื่อเห็นปลาสด เด็กแตะที่ตัวปลา</li>
+      <li><strong>No-Go — การงดตอบสนอง:</strong> เมื่อเห็นปลาเน่า เด็กไม่แตะ</li>
+      <li><strong>การจำแนกสิ่งเร้า:</strong> ต้องดูว่าภาพที่ปรากฏเป็นปลาชนิดใด ก่อนเลือกตอบสนอง</li>
+      <li><strong>การฝึกเป็นขั้น:</strong> มีข้อซ้อมก่อนเข้าสู่ข้อเล่นจริง เพื่อให้เด็กทำความเข้าใจกติกา</li>
+    </ul>
+    <p class="design-note">เป้าหมายของหน้าแนะนำคือทำให้เด็กเข้าใจกติกา ไม่ใช่เพิ่มสิ่งรบกวนหรือทำให้เด็กต้องจำรายละเอียดหลายอย่างพร้อมกัน</p>
+
+    <button type="button" class="refbtn" id="refOpenDay1"
+            aria-haspopup="dialog" aria-controls="refModalDay1" aria-expanded="false">
+      ดูงานวิจัยและข้อมูลอ้างอิง
+    </button>
+  </section>
+
+  <p class="footer">
+    <span class="tag">Base Calm · Level 1</span><br>
+    เริ่มจากการจำแนกภาพและฝึกตอบสนองตามกติกา ไม่เน้นการแข่งขันหรือการทำเวลา
+  </p>
+
+</main>
+
+<!-- POPUP: RESEARCH -->
+<div class="modal" id="refModalDay1" role="dialog" aria-modal="true"
+     aria-labelledby="refModalTitleDay1" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel" role="document">
+    <div class="modal-head">
+      <h2 id="refModalTitleDay1">งานวิจัยและข้อมูลอ้างอิง</h2>
+      <button type="button" class="modal-close" data-close aria-label="ปิด">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="refcontent">
+
+        <h3>1. Lewis et al. (2017) — Go/No-Go และพัฒนาการในเด็ก</h3>
+        <p>
+          <strong>
+            Evidence of substantial development of inhibitory control
+            and sustained attention between 6 and 8 years of age
+            on an unpredictable Go/No-Go task.
+          </strong>
+        </p>
+        <p>
+          Frances C. Lewis, Robert A. Reeve, Simon P. Kelly
+          &amp; Katherine A. Johnson.
+          <em>Journal of Experimental Child Psychology</em>,
+          157, 66–80 (2017).
+        </p>
+        <p>DOI: 10.1016/j.jecp.2016.12.008</p>
+        <p>
+          งานวิจัยศึกษาการตอบสนองต่อสิ่งเร้า Go
+          และการงดตอบสนองต่อสิ่งเร้า No-Go ในเด็กหลายช่วงอายุ
+          โดยรายงานพัฒนาการด้าน response inhibition
+          และ sustained attention ในกลุ่มอายุที่ศึกษา
+        </p>
+        <p>
+          <a href="https://pubmed.ncbi.nlm.nih.gov/28119117/"
+             target="_blank" rel="noopener noreferrer">อ่านบทคัดย่อบน PubMed</a>
+          ·
+          <a href="https://doi.org/10.1016/j.jecp.2016.12.008"
+             target="_blank" rel="noopener noreferrer">เปิด DOI</a>
+        </p>
+
+        <h3>2. Simpson &amp; Riggs (2006) — เงื่อนไขที่มีผลต่อการวัดการยับยั้ง</h3>
+        <p>
+          <strong>
+            Conditions under which children experience inhibitory
+            difficulty with a “button-press” go/no-go task.
+          </strong>
+        </p>
+        <p>
+          Andrew Simpson &amp; Kevin J. Riggs.
+          <em>Journal of Experimental Child Psychology</em>,
+          94(1), 18–26 (2006).
+        </p>
+        <p>DOI: 10.1016/j.jecp.2005.10.003</p>
+        <p>
+          งานวิจัยชี้ว่า Go/No-Go แบบกดปุ่มไม่ได้แสดงความสามารถ
+          ด้านการยับยั้งเสมอไป เงื่อนไขการนำเสนอสิ่งเร้า
+          รวมถึงความเร็วในการนำเสนอ มีความสำคัญต่อการตีความผล
+        </p>
+        <p>
+          <a href="https://pubmed.ncbi.nlm.nih.gov/16325846/"
+             target="_blank" rel="noopener noreferrer">อ่านบทคัดย่อบน PubMed</a>
+          ·
+          <a href="https://doi.org/10.1016/j.jecp.2005.10.003"
+             target="_blank" rel="noopener noreferrer">เปิด DOI</a>
+        </p>
+
+        <h3>ขอบเขตของหลักฐาน</h3>
+        <p>
+          งานวิจัยข้างต้นใช้ประกอบความเข้าใจเกี่ยวกับ Go/No-Go
+          และการศึกษาการยับยั้งการตอบสนองในเด็ก
+          ไม่ได้เป็นการทดสอบเกมแมวจับปลานี้โดยตรง
+        </p>
+        <p>
+          จึงยังสรุปไม่ได้ว่าเกมนี้จะเพิ่มความสามารถในการควบคุมตนเอง
+          หรือทำให้เด็กยับยั้งพฤติกรรมในชีวิตจริงได้ดีขึ้น
+        </p>
+        <p>
+          การยืนยันคุณภาพของเกมต้องพิจารณารูปแบบสิ่งเร้า
+          เวลาในการแสดงภาพ การตอบสนองจริง
+          ความเหมาะสมตามวัย และผลจากการทดสอบการใช้งานแยกต่างหาก
+        </p>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var openBtn = document.getElementById('refOpenDay1');
+  var modal = document.getElementById('refModalDay1');
+  if(!openBtn || !modal) return;
+
+  var closeBtn = modal.querySelector('.modal-close');
+  var lastFocus = null;
+
+  function open(){
+    lastFocus = document.activeElement;
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    openBtn.setAttribute('aria-expanded','true');
+    if(closeBtn) closeBtn.focus();
+  }
+
+  function close(){
+    modal.hidden = true;
+    document.body.classList.remove('modal-open');
+    openBtn.setAttribute('aria-expanded','false');
+    if(lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+  }
+
+  openBtn.addEventListener('click', open);
+
+  modal.addEventListener('click', function(e){
+    if(e.target.closest && e.target.closest('[data-close]')) close();
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(!modal.hidden && e.key === 'Escape') close();
+  });
+})();
+</script>
+
+</body>
+</html>

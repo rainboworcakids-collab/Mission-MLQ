@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<!--
+  FILE             : mlq-create/contents/gonogo/gonogo_day3_stopsignal.html
+  SOURCE FILE      : gonogo_day3_BaseCalm.html (ชื่อไฟล์ที่ได้รับจาก Owner)
+  SAVE IN          : mlq-create/contents/gonogo/
+  VERSION          : 1.1.0 · 2026-12-17
+  PREVIOUS VERSION : 1.0 · 2026-12-09
+  CHANGES          : 1.1.0 — ปรับหน้าแนะนำ Day3 ให้ตรงกับ runtime v1.2.1 และ config v2.3.0
+                     · ใช้ Hero Header และรูปแบบการ์ดตาม gonogo_day4_BaseCalm.html
+                     · แก้กติกา: งูจริง/งูเชือกเคลื่อนไหวและมีเสียงเหมือนกัน
+                       ต้องจำแนกชนิดจากภาพ และรอสัญญาณก่อนแตะงูจริง
+                     · เพิ่มคำอธิบายสัญญาณกระดิ่ง + วงสีเหลือง
+                     · เปลี่ยนส่วนอ้างอิงงานวิจัยเป็น Popup (Modal)
+                       เลื่อนอ่านภายในหน้าต่างได้
+                     · เพิ่มงานวิจัยด้าน Go/No-Go, response inhibition
+                       และ temporal preparation พร้อมข้อจำกัดของหลักฐาน
+                     · ลบ cine-player.js, CINE_LIST และ Ollie & Rescue Team
+                     · ไม่แก้ Runtime, Config, Report, Mapper, DB หรือระบบบันทึกผล
+  SOURCE           : Existing Day3 BaseCalm v1.0 + gonogo_day3_runtime.html v1.2.1
+                     + gonogo_day_config.js v2.3.0 + Day4 BaseCalm Popup UI pattern
+  STATUS           : Content/UI revision · not browser/device tested
+                     · not approved as research protocol
+  NOTE             : ตรวจ GoNoGo.json ให้แน่ใจว่า path ที่ใช้งานจริงตรงกับ FILE
+                     เพราะชื่อไฟล์ต้นฉบับที่ได้รับคือ gonogo_day3_BaseCalm.html
+-->
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e9f8ed">
+<title>Day 3 · ภารกิจนกฮูกจับงู</title>
+
+<style>
+:root{
+  --ink:#29463b;
+  --muted:#668074;
+  --green:#39845d;
+  --green-dark:#286747;
+  --mint:#e9f7eb;
+  --cream:#fff8df;
+  --gold:#ffd45c;
+  --line:#dcebdd;
+  --white:#fff;
+  --shadow:0 9px 26px rgba(45,91,61,.10);
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  padding:0 0 32px;
+  color:var(--ink);
+  background:linear-gradient(
+    180deg,
+    #e8f7ef 0%,
+    #f8f8e9 55%,
+    #e9f4fa 100%
+  );
+  font:17px/1.55 system-ui,"Noto Sans Thai","Leelawadee UI",sans-serif;
+}
+
+.wrap{
+  width:min(100% - 28px,700px);
+  margin:auto;
+}
+
+.hero{
+  position:relative;
+  margin:18px 0 14px;
+  padding:22px 20px 18px;
+  overflow:hidden;
+  border:1px solid #d5ead9;
+  border-radius:26px;
+  background:linear-gradient(
+    145deg,
+    #fff9df,
+    #e9f8e9 68%,
+    #dff2ed
+  );
+  box-shadow:var(--shadow);
+  text-align:center;
+}
+
+.hero:before,
+.hero:after{
+  content:"";
+  position:absolute;
+  border-radius:50%;
+  pointer-events:none;
+}
+
+.hero:before{
+  width:150px;
+  height:150px;
+  right:-60px;
+  top:-70px;
+  background:#ffe58b66;
+}
+
+.hero:after{
+  width:100px;
+  height:100px;
+  left:-45px;
+  bottom:-50px;
+  background:#8ed5b866;
+}
+
+.eyebrow{
+  position:relative;
+  color:#548367;
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:.04em;
+}
+
+h1{
+  position:relative;
+  margin:5px 0 4px;
+  font-size:clamp(25px,6vw,34px);
+  line-height:1.25;
+}
+
+.subtitle{
+  position:relative;
+  margin:0;
+  color:#597568;
+  font-size:15px;
+}
+
+.hero-scene{
+  position:relative;
+  height:142px;
+  max-width:440px;
+  margin:12px auto 0;
+  overflow:hidden;
+  border-radius:19px;
+  background:linear-gradient(
+    #c8edf3 0 65%,
+    #9bd18e 65% 100%
+  );
+}
+
+.sun{
+  position:absolute;
+  right:12%;
+  top:13px;
+  width:43px;
+  height:43px;
+  border-radius:50%;
+  background:#ffe17a;
+  box-shadow:0 0 0 10px #ffe17a35;
+}
+
+.cloud{
+  position:absolute;
+  left:12%;
+  top:14px;
+  font-size:30px;
+}
+
+.tree-branch{
+  position:absolute;
+  left:12%;
+  right:12%;
+  bottom:28px;
+  height:12px;
+  border-radius:20px;
+  background:#79583e;
+  transform:rotate(-2deg);
+}
+
+.owl{
+  position:absolute;
+  left:25%;
+  bottom:32px;
+  font-size:62px;
+  animation:owlBob 2.2s ease-in-out infinite;
+}
+
+.snake{
+  position:absolute;
+  right:23%;
+  bottom:20px;
+  font-size:45px;
+  animation:snakeSway 1.2s ease-in-out infinite alternate;
+}
+
+.signal{
+  position:absolute;
+  right:12%;
+  top:18px;
+  font-size:25px;
+  animation:signalPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes owlBob{
+  50%{transform:translateY(-5px)}
+}
+
+@keyframes snakeSway{
+  from{transform:translateX(-5px) rotate(-3deg)}
+  to{transform:translateX(5px) rotate(3deg)}
+}
+
+@keyframes signalPulse{
+  50%{transform:scale(1.12);opacity:.7}
+}
+
+.card{
+  margin-top:13px;
+  padding:17px 17px 16px;
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:21px;
+  box-shadow:var(--shadow);
+}
+
+h2{
+  margin:0 0 10px;
+  font-size:19px;
+  line-height:1.35;
+}
+
+.intro{
+  margin:0;
+  font-size:16px;
+}
+
+.rules{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:11px;
+  margin-top:12px;
+}
+
+.rule{
+  min-width:0;
+  padding:13px 10px 12px;
+  border-radius:17px;
+  text-align:center;
+  border:2px solid transparent;
+}
+
+.rule.go{
+  background:#eff9e9;
+  border-color:#c9e8c5;
+}
+
+.rule.stop{
+  background:#fff5e8;
+  border-color:#f5dfb9;
+}
+
+.rule .symbol{
+  display:block;
+  min-height:66px;
+  font-size:45px;
+  line-height:1.25;
+}
+
+.rule strong{
+  display:block;
+  font-size:18px;
+}
+
+.rule p{
+  margin:3px 0 0;
+  font-size:15px;
+  line-height:1.4;
+}
+
+.rule .action{
+  display:inline-block;
+  margin-top:8px;
+  padding:5px 12px;
+  border-radius:99px;
+  font-weight:800;
+  font-size:15px;
+}
+
+.go .action{
+  background:#d7f0d0;
+  color:#286747;
+}
+
+.stop .action{
+  background:#ffe6c6;
+  color:#8a5426;
+}
+
+.remember{
+  margin:12px 0 0;
+  padding:11px 13px;
+  border-radius:13px;
+  background:#f2f7ff;
+  color:#405d76;
+  text-align:center;
+  font-weight:700;
+}
+
+.signal-note{
+  margin:12px 0 0;
+  padding:12px 13px;
+  border-radius:13px;
+  background:#fff9df;
+  border:1px solid #f1e4ae;
+  color:#6e5a26;
+  font-size:15px;
+}
+
+.steps{
+  margin:10px 0 0;
+  padding-left:23px;
+}
+
+.steps li{
+  margin:7px 0;
+}
+
+.play{
+  display:block;
+  margin-top:15px;
+  padding:16px 18px;
+  border-radius:16px;
+  background:linear-gradient(135deg,#55aa75,#327b56);
+  color:white;
+  text-align:center;
+  text-decoration:none;
+  font-size:19px;
+  font-weight:850;
+  box-shadow:0 4px 0 #286747;
+  touch-action:manipulation;
+}
+
+.play:active{
+  transform:translateY(2px);
+  box-shadow:0 2px 0 #286747;
+}
+
+.play img{
+  display:block;
+  width:80px;
+  height:auto;
+  max-height:80px;
+  object-fit:contain;
+  margin:0 auto 5px;
+}
+
+.play small{
+  display:block;
+  font-size:13px;
+  font-weight:500;
+  opacity:.94;
+}
+
+.design-note{
+  margin:0;
+  color:var(--muted);
+  font-size:14px;
+}
+
+.footer{
+  text-align:center;
+  margin:14px 0 0;
+  color:#668074;
+  font-size:13px;
+}
+
+.tag{
+  display:inline-block;
+  padding:3px 10px;
+  border-radius:99px;
+  background:#e3f2e4;
+  color:#39724e;
+  font-weight:800;
+}
+
+/* ---------- Popup research: same pattern as Day 4 ---------- */
+
+body.modal-open{
+  overflow:hidden;
+}
+
+.refbtn{
+  display:block;
+  width:100%;
+  min-height:48px;
+  margin-top:12px;
+  padding:12px 14px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:#f9fcf8;
+  color:#386d4d;
+  font:inherit;
+  font-weight:800;
+  text-align:left;
+  cursor:pointer;
+}
+
+.refbtn:hover{
+  background:#f0f8f1;
+}
+
+.refbtn:focus-visible{
+  outline:3px solid #9ac9a5;
+  outline-offset:4px;
+  border-radius:5px;
+}
+
+.modal[hidden]{
+  display:none;
+}
+
+.modal{
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+}
+
+.modal-backdrop{
+  position:absolute;
+  inset:0;
+  background:rgba(30,55,43,.45);
+}
+
+.modal-panel{
+  position:relative;
+  z-index:1;
+  width:min(100%,700px);
+  max-height:88vh;
+  max-height:min(88vh,calc(100dvh - 32px));
+  display:flex;
+  flex-direction:column;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:20px;
+  box-shadow:0 20px 60px rgba(0,0,0,.25);
+  overflow:hidden;
+}
+
+.modal-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:14px 16px;
+  border-bottom:1px solid var(--line);
+  background:#f3faf4;
+  flex:0 0 auto;
+}
+
+.modal-head h2{
+  margin:0;
+  font-size:17px;
+  line-height:1.35;
+}
+
+.modal-close{
+  flex:0 0 auto;
+  width:44px;
+  height:44px;
+  border:1px solid var(--line);
+  border-radius:50%;
+  background:#fff;
+  color:var(--ink);
+  font-size:20px;
+  line-height:1;
+  cursor:pointer;
+}
+
+.modal-close:focus-visible{
+  outline:3px solid #9ac9a5;
+  outline-offset:2px;
+}
+
+.modal-body{
+  min-height:0;
+  overflow:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  padding:14px 16px 20px;
+}
+
+.modal-body .refcontent{
+  font-size:14px;
+  line-height:1.65;
+}
+
+.modal-body .refcontent h3{
+  font-size:15px;
+  margin:15px 0 4px;
+  line-height:1.45;
+}
+
+.modal-body .refcontent p{
+  margin:5px 0;
+}
+
+.modal-body .refcontent a{
+  color:#28724a;
+  overflow-wrap:anywhere;
+}
+
+.modal-body .refcontent .limit{
+  margin-top:14px;
+  padding:12px 13px;
+  border-radius:13px;
+  background:#fff9df;
+  border:1px solid #f1e4ae;
+}
+
+@media(max-width:360px){
+  .wrap{
+    width:min(100% - 20px,700px);
+  }
+
+  .card{
+    padding:14px;
+  }
+
+  .rule{
+    padding:11px 7px;
+  }
+
+  .rule .symbol{
+    font-size:39px;
+  }
+
+  .modal{
+    padding:10px;
+  }
+
+  .modal-panel{
+    max-height:calc(100dvh - 20px);
+  }
+
+  .modal-head{
+    padding:12px 13px;
+  }
+
+  .modal-body{
+    padding:12px 13px 18px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,
+  *::before,
+  *::after{
+    animation:none!important;
+    scroll-behavior:auto!important;
+  }
+}
+</style>
+</head>
+
+<body>
+<main class="wrap">
+
+  <!-- HERO HEADER -->
+  <header class="hero">
+    <div class="eyebrow">DAY 3 · BASE CALM · LEVEL 1</div>
+    <h1>🦉 ภารกิจนกฮูกจับงู</h1>
+    <p class="subtitle">รอสัญญาณให้พร้อม แล้วค่อยแตะงูจริง</p>
+
+    <div class="hero-scene" role="img"
+         aria-label="นกฮูกเกาะกิ่งไม้ มองงูที่กำลังเลื้อย พร้อมสัญญาณกระดิ่ง">
+      <span class="sun"></span>
+      <span class="cloud">☁️</span>
+      <span class="tree-branch"></span>
+      <span class="owl">🦉</span>
+      <span class="snake">🐍</span>
+      <span class="signal">🔔</span>
+    </div>
+  </header>
+
+  <!-- STORY -->
+  <section class="card">
+    <h2>🌙 เรื่องเล่าของนกฮูกตาโต</h2>
+
+    <p class="intro">
+      คืนนี้นกฮูกตาโตออกมาสังเกตงูที่เลื้อยผ่านกิ่งไม้
+      แต่มีทั้งงูจริงและงูเชือกที่ทำท่าทางคล้ายกัน
+    </p>
+
+    <p class="intro" style="margin-top:9px">
+      ทั้งสองแบบเคลื่อนไหวและมีเสียงเหมือนกัน
+      ตาโตจึงต้องมองให้ชัดว่าเป็นงูชนิดไหน
+      และต้องรอสัญญาณก่อนลงมือเสมอ
+    </p>
+  </section>
+
+  <!-- MISSION RULES -->
+  <section class="card">
+    <h2>🎯 กติกาภารกิจวันนี้</h2>
+
+    <div class="rules">
+      <div class="rule go">
+        <img src="assets/owl_snake/go/owl_snake_go_01.png"
+             alt="งูจริง Go"
+             onerror="this.outerHTML='<span class=symbol>🐍</span>'">
+
+        <strong>งูจริง</strong>
+        <p>รอสัญญาณก่อน</p>
+        <span class="action">🔔 แล้วจึงแตะ</span>
+      </div>
+
+      <div class="rule stop">
+        <img src="assets/owl_snake/nogo/owl_snake_nogo_01.png"
+             alt="งูเชือก Go"
+             onerror="this.outerHTML='<span class=symbol>🪢</span>'">
+
+        <strong>งูเชือก</strong>
+        <p>เป็นตัวหลอก</p>
+        <span class="action">✋ ห้ามแตะ</span>
+      </div>
+    </div>
+
+    <p class="remember">
+      งูจริง = รอสัญญาณแล้วแตะ · งูเชือก = ไม่แตะ
+    </p>
+
+    <div class="signal-note">
+      <strong>🔔 สัญญาณสำคัญ</strong><br>
+      เมื่อเห็นงู อย่าเพิ่งรีบแตะ
+      ให้รอจนได้ยินเสียงกระดิ่งและเห็นวงสีเหลืองก่อน
+      สัญญาณนี้เป็นจังหวะอนุญาตให้แตะงูจริง
+    </div>
+  </section>
+
+  <!-- HOW TO PLAY -->
+  <section class="card">
+    <h2>📋 วิธีเล่น</h2>
+
+    <ol class="steps">
+      <li>กดปุ่มเพื่อเปิดเกมนกฮูกจับงู</li>
+      <li>สังเกตภาพว่าเป็นงูจริงหรืองูเชือก</li>
+      <li>อย่าใช้การเลื้อยหรือเสียงเป็นตัวตัดสิน เพราะทั้งสองแบบเหมือนกัน</li>
+      <li>ถ้าเป็นงูจริง ให้รอเสียงกระดิ่งและวงสีเหลืองก่อน แล้วจึงแตะ</li>
+      <li>ถ้าเป็นงูเชือก ไม่ต้องแตะ ปล่อยให้ผ่านไป</li>
+      <li>เล่นจนจบรอบ โดยค่อย ๆ สังเกตและทำตามกติกา</li>
+    </ol>
+
+    <a class="play" href="gonogo_day3_runtime.html?v=1.2.1">
+      <img src="assets/owl_snake/owl_snake.png" alt="นกฮูกประจำภารกิจ">
+      ▶ เปิดเกมนกฮูกจับงู
+      <small>พร้อมแล้ว ไปช่วยตาโตทำภารกิจกัน!</small>
+    </a>
+  </section>
+
+  <!-- DESIGN EXPLANATION -->
+  <section class="card">
+    <h2>🌿 เคล็ดลับของนักสังเกต</h2>
+
+    <p class="intro">
+      วันนี้เราไม่ได้ฝึกแค่ดูว่างูเป็นชนิดไหน
+      แต่ฝึกให้มือรอจังหวะที่ถูกต้องด้วย
+    </p>
+
+    <ul>
+      <li><strong>สังเกต:</strong> แยกงูจริงออกจากงูเชือกด้วยภาพ</li>
+      <li><strong>รอ:</strong> ไม่แตะทันทีที่เห็นงู ต้องรอสัญญาณ</li>
+      <li><strong>เลือก:</strong> แตะเฉพาะงูจริง และไม่แตะงูเชือก</li>
+    </ul>
+
+    <p class="design-note">
+      จุดสำคัญคือ “เห็นแล้วไม่จำเป็นต้องรีบทำทันที”
+      ให้ข้อมูลและสัญญาณครบก่อน แล้วค่อยเลือกการกระทำ
+    </p>
+  </section>
+
+  <!-- RESEARCH INTRO -->
+  <section class="card">
+    <h2>🔬 เบื้องหลังการฝึก</h2>
+
+    <p class="design-note">
+      Day 3 ใช้แนวคิด Go/No-Go ร่วมกับการรอช่วงสัญญาณ
+      เพื่อให้เด็กฝึกแยกสิ่งที่ควรแตะออกจากสิ่งที่ไม่ควรแตะ
+      และฝึกไม่เริ่มตอบสนองก่อนถึงจังหวะที่กำหนด
+    </p>
+
+    <button type="button"
+            class="refbtn"
+            id="refOpenDay3"
+            aria-haspopup="dialog"
+            aria-controls="refModalDay3"
+            aria-expanded="false">
+      📚 ดูงานวิจัยและขอบเขตของหลักฐาน
+    </button>
+  </section>
+
+  <p class="footer">
+    <span class="tag">Base Calm · Level 1</span><br>
+    ไม่ต้องรีบ ไม่ต้องแข่งกับใคร<br>
+    สังเกตให้ชัด รอสัญญาณ แล้วค่อยเลือก
+  </p>
+
+</main>
+
+<!-- RESEARCH POPUP -->
+<div class="modal"
+     id="refModalDay3"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="refModalTitleDay3"
+     hidden>
+
+  <div class="modal-backdrop" data-close></div>
+
+  <div class="modal-panel" role="document">
+
+    <div class="modal-head">
+      <h2 id="refModalTitleDay3">
+        งานวิจัยและขอบเขตของหลักฐาน
+      </h2>
+
+      <button type="button"
+              class="modal-close"
+              data-close
+              aria-label="ปิดหน้าต่าง">
+        ✕
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="refcontent">
+
+        <h3>1. งานวิจัยเกี่ยวกับการยับยั้งการตอบสนองในเด็ก — Simpson &amp; Riggs (2007)</h3>
+
+        <p>
+          <strong>
+            Under what conditions do young children have difficulty inhibiting manual actions?
+          </strong>
+        </p>
+
+        <p>
+          Andrew Simpson &amp; Kevin J. Riggs ·
+          <em>Developmental Psychology</em>, 43(2), 417–428 (2007).
+        </p>
+
+        <p>
+          DOI: 10.1037/0012-1649.43.2.417
+        </p>
+
+        <p>
+          งานวิจัยศึกษาว่าเงื่อนไขแบบใดทำให้เด็กเล็กยับยั้งการกระทำด้วยมือได้ยาก
+          ในงาน Go/No-Go ที่เด็กต้องเปิดกล่องเมื่อมีสิ่งที่ต้องการ
+          และไม่เปิดกล่องเมื่อกล่องว่าง
+        </p>
+
+        <p>
+          ผลการทดลองหนึ่งพบว่า การหน่วงช่วงเวลาหลังจากเห็นกล่อง
+          ก่อนเปิดโอกาสให้ตอบสนอง ช่วยลดความผิดพลาดในเงื่อนไข No-Go ได้
+          เป็นข้อมูลประกอบแนวคิดเรื่องการเว้นจังหวะก่อนลงมือ
+        </p>
+
+        <p>
+          <a href="https://pubmed.ncbi.nlm.nih.gov/17352549/"
+             target="_blank"
+             rel="noopener noreferrer">
+            อ่านบทคัดย่อบน PubMed
+          </a>
+          ·
+          <a href="https://doi.org/10.1037/0012-1649.43.2.417"
+             target="_blank"
+             rel="noopener noreferrer">
+            เปิด DOI
+          </a>
+        </p>
+
+        <h3>2. การยับยั้งการตอบสนองร่วมกับการเตรียมพร้อมตามเวลา — Los (2013)</h3>
+
+        <p>
+          <strong>
+            The role of response inhibition in temporal preparation:
+            Evidence from a go/no-go task.
+          </strong>
+        </p>
+
+        <p>
+          Sander A. Los · <em>Cognition</em>, 129(2), 328–344 (2013).
+        </p>
+
+        <p>
+          DOI: 10.1016/j.cognition.2013.07.013
+        </p>
+
+        <p>
+          งานนี้นำ Variable Foreperiod Paradigm มารวมกับ Go/No-Go Task
+          เพื่อศึกษาความสัมพันธ์ระหว่างการเตรียมพร้อมตามเวลา
+          กับการยับยั้งการตอบสนอง
+        </p>
+
+        <p>
+          ผู้วิจัยรายงานผลของช่วงเวลารอและข้อกำหนด Go/No-Go
+          ที่สัมพันธ์กันในลำดับของการทดลอง
+          จึงเป็นข้อมูลประกอบแนวคิดการออกแบบที่มีทั้งช่วงรอและสัญญาณให้ตอบสนอง
+        </p>
+
+        <p>
+          <a href="https://pubmed.ncbi.nlm.nih.gov/23969298/"
+             target="_blank"
+             rel="noopener noreferrer">
+            อ่านบทคัดย่อบน PubMed
+          </a>
+          ·
+          <a href="https://doi.org/10.1016/j.cognition.2013.07.013"
+             target="_blank"
+             rel="noopener noreferrer">
+            เปิด DOI
+          </a>
+        </p>
+
+        <h3>3. พลวัตของการยับยั้งการตอบสนองในเด็กปฐมวัย — Chevalier et al. (2014)</h3>
+
+        <p>
+          <strong>
+            The Temporal Dynamic of Response Inhibition in Early Childhood:
+            An ERP Study of Partial and Successful Inhibition.
+          </strong>
+        </p>
+
+        <p>
+          Nicolas Chevalier, Kathleen M. Kelsey,
+          Sandra A. Wiebe &amp; Kimberly Andrews Espy ·
+          <em>Developmental Neuropsychology</em>, 39(8), 585–599 (2014).
+        </p>
+
+        <p>
+          งานวิจัยศึกษาการทำ Go/No-Go ในเด็กอายุ 5 ปี
+          และแยกการยับยั้งที่สำเร็จออกจากกรณีที่เริ่มเคลื่อนไหวแล้ว
+          แต่หยุดการตอบสนองก่อนทำจนเสร็จ
+        </p>
+
+        <p>
+          ผลการศึกษาชี้ให้เห็นว่าเวลาเริ่มต้นการตอบสนอง
+          มีความสัมพันธ์กับความสำเร็จในการยับยั้ง
+          การรีบเริ่มตอบสนองมากเกินไปอาจสัมพันธ์กับความผิดพลาดใน No-Go
+        </p>
+
+        <p>
+          <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4255588/"
+             target="_blank"
+             rel="noopener noreferrer">
+            อ่านบทความฉบับเต็มบน PubMed Central
+          </a>
+          ·
+          <a href="https://doi.org/10.1080/87565641.2014.973497"
+             target="_blank"
+             rel="noopener noreferrer">
+            เปิด DOI
+          </a>
+        </p>
+
+        <div class="limit">
+          <h3>ขอบเขตของหลักฐานและสิ่งที่ยังไม่ยืนยัน</h3>
+
+          <p>
+            งานวิจัยเหล่านี้ช่วยอธิบายแนวคิดเรื่องการยับยั้งการตอบสนอง
+            การหน่วงจังหวะ และการเตรียมพร้อมตามเวลา
+            แต่ไม่ได้ทดสอบเกมนกฮูกจับงูนี้โดยตรง
+          </p>
+
+          <p>
+            ค่าใน Runtime Day 3 ที่กำหนดให้สัญญาณปรากฏหลังงูโผล่ 1,000 ms
+            และเปิดช่วงตอบสนอง 1,500 ms หลังสัญญาณ
+            เป็นค่าที่อยู่ใน implementation ปัจจุบัน
+            ไม่ใช่ค่าที่งานวิจัยทั้งสามชิ้นรับรองว่าเหมาะสมกับเกมนี้
+          </p>
+
+          <p>
+            ยังไม่มีหลักฐานจากข้อมูลชุดนี้ที่ยืนยันว่า
+            การเล่นเกมจะทำให้เด็กควบคุมตนเองในชีวิตจริงดีขึ้น
+            หรือใช้แทนการประเมินทางคลินิกได้
+          </p>
+
+          <p>
+            การยืนยันผลของเกมต้องทดสอบการทำงานจริง
+            ความเข้าใจในกติกา ความชัดเจนของภาพและเสียง
+            และผลการเล่นกับเด็กในบริบทที่กำหนดแยกต่างหาก
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var openBtn = document.getElementById('refOpenDay3');
+  var modal = document.getElementById('refModalDay3');
+
+  if(!openBtn || !modal) return;
+
+  var closeBtn = modal.querySelector('.modal-close');
+  var lastFocus = null;
+
+  function openModal(){
+    lastFocus = document.activeElement;
+
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+
+    openBtn.setAttribute('aria-expanded','true');
+
+    if(closeBtn) closeBtn.focus();
+  }
+
+  function closeModal(){
+    modal.hidden = true;
+    document.body.classList.remove('modal-open');
+
+    openBtn.setAttribute('aria-expanded','false');
+
+    if(lastFocus && typeof lastFocus.focus === 'function'){
+      lastFocus.focus();
+    }
+  }
+
+  openBtn.addEventListener('click',openModal);
+
+  modal.addEventListener('click',function(event){
+    if(event.target.closest && event.target.closest('[data-close]')){
+      closeModal();
+    }
+  });
+
+  document.addEventListener('keydown',function(event){
+    if(!modal.hidden && event.key === 'Escape'){
+      closeModal();
+    }
+  });
+
+})();
+</script>
+
+</body>
+</html>
