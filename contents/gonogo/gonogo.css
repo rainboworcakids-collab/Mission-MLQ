@@ -1,0 +1,784 @@
+/**
+ * FILE    : mlq-create/contents/gonogo/css/gonogo.css
+ * SAVE IN : mlq-create/contents/gonogo/css/
+ * VERSION : 2.1.2 · 2026-12-14   (ก่อนหน้า: 2.1.1)
+ * CHANGES : 2.1.2 — ปรับเปลี่ยนสีสันให้สดใสสมวัยเด็ก (Light Pastel Theme)
+ *                   · เปลี่ยนพื้นหลังสีเข้มทึมเป็นสีฟ้าพาสเทลสดใสพร้อมขอบการ์ดขาวเหลืองสว่าง
+ *                   · ปรับเปลี่ยนสีตัวอักษรทั้งหมดเป็นสีน้ำเงินเข้มละมุนและสีเทาอ่านง่ายถนอมสายตา
+ *           2.1.0 — แทนที่ js/gonogo_ui.js (เอาออกแล้ว) ด้วย CSS ล้วน · ไม่ได้ทดสอบบนแท็บเล็ตจริง (ทดสอบเรนเดอร์ใน Chromium headless เท่านั้น)
+ *                   (1) ปุ่มเพลง DNA เป็นไอคอนมุมซ้ายบน #gg-music (ตัวปุ่มสร้างโดย js/gonogo_dna.js >= 1.1.0) · ซ่อนแถวสถานะ/ช่องติ๊ก DNA เดิม (ช่อง #enableDna ยังอยู่ใน DOM)
+ *                   (2) ปุ่ม "ดูรายงาน" (#btn-view-report, #btn-view-report-summary) เป็นไอคอนกราฟ อยู่แถวเดียวกันต่อจากไอคอนเพลง (ตำแหน่ง fixed) · โหมดเด็กยังซ่อนด้วย display:none จาก gonogo_session.js เหมือนเดิม
+ *                   (3) ซ่อนปุ่มสำรวจ/ฝึกหายใจ เหมือนที่ gonogo_ui.js เคยทำ (ลบกฎในหัวข้อ 16 ถ้าต้องการนำกลับ)
+ *                   (4) หน้าสรุป: ปรับขนาดแมว/ตัวอักษร/สถิติตามความสูงจอ (svh) · เว้นที่ด้านบนไม่ให้ชนไอคอน · ปุ่ม "เล่นอีกครั้ง" อยู่กึ่งกลาง ไม่ล้น · เพิ่มสไตล์ .stat-sub (เดิมไม่มีใน CSS นี้)
+ *                   (5) keyframes fadeIn เหลือ opacity อย่างเดียว (เดิมมี translateY ทำให้ปุ่ม fixed ในหน้าจอกระโดดตำแหน่ง 0.4 วินาที)
+ *                   · ไม่แตะหน้าเล่นเกม (#screen-game, .stimulus-container, .tap-button) และสีธีมเดิม
+ *                   · ⚠ ใน Project มี gonogo.css v2.0.0 (161 บรรทัด, รวมจาก gonogo_ui.js) ซึ่งเป็นคนละสาย ไม่ได้นำมา merge ในรอบนี้ — ฐานคือไฟล์ที่ Owner อัปโหลด
+ *           1.13.2 และก่อนหน้า — HISTORY UNVERIFIED (หัวเดิมเขียนแค่ "Style Sheet v1.13.2 · Path: css/style.css")
+ *
+ * ต้องใช้ร่วมกับ js/gonogo_dna.js >= 1.1.0 (สร้าง #gg-music)
+ */
+
+/* ============================================================
+   1. RESET
+   ============================================================ */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+}
+
+/* ============================================================
+   2. BODY & VIEWPORT
+   ============================================================ */
+body {
+    font-family: -apple-system, 'Sukhumvit Set', 'Prompt', sans-serif;
+    background: #CDEEFF;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+}
+
+/* ============================================================
+   3. APP CONTAINER
+   ============================================================ */
+.app {
+    max-width: 600px;
+    width: 100%;
+    background: #FFFFFF;
+    border: 5px solid #FFC93C;
+    box-shadow: 0 12px 32px rgba(35, 57, 91, 0.12);
+    border-radius: 48px;
+    padding: 24px 20px 32px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6),
+                inset 0 1px 2px rgba(255, 255, 255, 0.08);
+    /* ✅ ความสูงพอดี viewport (ไม่ล้นจอ) */
+    height: calc(100vh - 32px);
+    height: calc(100svh - 32px);
+    max-height: calc(100vh - 32px);
+    max-height: calc(100svh - 32px);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+}
+
+/* ============================================================
+   4. HEADER
+   ============================================================ */
+.app-header {
+    text-align: center;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    flex-shrink: 0;
+}
+
+.app-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #23395B;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.app-header .subtitle {
+    font-size: 15px;
+    color: #475569;
+    margin-top: 2px;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+}
+
+.version-badge {
+    display: inline-block;
+    font-size: 10px;
+    color: #94a3b8;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 2px 10px;
+    border-radius: 20px;
+    margin-top: 2px;
+}
+
+/* ============================================================
+   5. DNA COMBINED STATUS
+   ============================================================ */
+.dna-combined-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    padding: 8px 16px;
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 40px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #475569;
+    transition: all 0.3s;
+    border: 1px solid #E2E8F0;
+    min-height: 40px;
+    margin-bottom: 8px;
+}
+
+.dna-combined-status .dna-icon {
+    font-size: 1.1rem;
+    margin-right: 2px;
+}
+
+.dna-combined-status .owner-name {
+    font-weight: 700;
+    color: #23395B;
+    background: #F1F5F9;
+    padding: 0 6px;
+    border-radius: 12px;
+}
+
+.dna-combined-status .status-text {
+    font-weight: 600;
+    padding: 0 4px;
+    border-radius: 12px;
+}
+
+.dna-combined-status .status-text.active {
+    color: #4ecdc4;
+    background: rgba(78, 205, 196, 0.15);
+}
+
+.dna-combined-status .status-text.inactive {
+    color: #94a3b8;
+    background: rgba(148, 163, 184, 0.08);
+}
+
+.dna-combined-status .status-text.error {
+    color: #ff6b6b;
+    background: rgba(255, 107, 107, 0.15);
+}
+
+.dna-combined-status .status-text.ready {
+    color: #60a5fa;
+    background: rgba(96, 165, 250, 0.15);
+}
+
+/* ============================================================
+   6. DNA TOGGLE
+   ============================================================ */
+.dna-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 4px 0 10px;
+    font-size: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    padding: 6px 16px;
+    border-radius: 40px;
+    width: fit-content;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.dna-toggle input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: #4ecdc4;
+    margin: 0;
+}
+
+.dna-toggle label {
+    cursor: pointer;
+    font-weight: 500;
+    color: #334155;
+}
+
+/* ============================================================
+   7. SCREENS
+   ============================================================ */
+.screen {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px 0 10px;
+    animation: fadeIn 0.4s ease;
+    min-height: 0;          /* ✅ ให้ flex ลูกหดได้ */
+    overflow-y: auto;       /* ✅ safety scroll ถ้ายังไม่พอ */
+    overflow-x: hidden;
+}
+
+.screen.active {
+    display: flex;
+}
+
+@keyframes fadeIn {
+    0%   { opacity: 0; }
+    100% { opacity: 1; }
+}
+
+/* ============================================================
+   8. INSTRUCTION SCREEN
+   ============================================================ */
+.instruction-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    width: 100%;
+    margin: 12px 0 24px;
+}
+
+.instruction-item {
+    background: #F8FAFC;
+    border: 4px solid #E2E8F0;
+    border-radius: 24px;
+    padding: 20px 12px;
+    text-align: center;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+}
+
+.instruction-item.go {
+    border-color: #4ecdc4;
+}
+
+.instruction-item.nogo {
+    border-color: #ff6b6b;
+}
+
+.instruction-item .emoji-big {
+    font-size: 48px;
+    display: block;
+    margin-bottom: 6px;
+}
+
+.instruction-item .label {
+    font-size: 18px;
+    font-weight: 600;
+    color: #23395B;
+}
+
+.instruction-item .detail {
+    font-size: 14px;
+    color: #475569;
+    margin-top: 4px;
+}
+
+/* ✅ รองรับ img ใน .emoji-big */
+.instruction-item .emoji-big img,
+.instruction-item img.emoji-big {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto 6px;
+    border-radius: 12px;
+}
+
+/* ============================================================
+   9. BUTTONS
+   ============================================================ */
+.btn-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    margin-top: 12px;
+}
+
+.btn-group-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+.btn-primary {
+    background: linear-gradient(145deg, #ffb347, #f5871f);
+    border: none;
+    border-radius: 60px;
+    padding: 18px 48px;
+    font-size: 24px;
+    font-weight: 700;
+    color: #1a2e3f;
+    box-shadow: 0 8px 0 #b8610e, 0 8px 32px rgba(255, 180, 50, 0.25);
+    cursor: pointer;
+    transition: all 0.08s ease;
+    touch-action: manipulation;
+    width: 100%;
+    max-width: 320px;
+    letter-spacing: 1px;
+}
+
+.btn-primary:active {
+    transform: translateY(6px);
+    box-shadow: 0 2px 0 #b8610e, 0 4px 20px rgba(255, 180, 50, 0.15);
+}
+
+.btn-secondary {
+    background: #F1F5F9;
+    border: 2px solid #CBD5E1;
+    border-radius: 60px;
+    padding: 16px 40px;
+    font-size: 20px;
+    font-weight: 600;
+    color: #23395B;
+    cursor: pointer;
+    transition: all 0.2s;
+    touch-action: manipulation;
+    width: 100%;
+    max-width: 320px;
+}
+
+.btn-secondary:active {
+    transform: scale(0.96);
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.btn-secondary.small {
+    font-size: 16px;
+    padding: 12px 24px;
+    max-width: 200px;
+}
+
+/* ============================================================
+   10. GAME AREA
+   ============================================================ */
+.game-area {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    /* ✅ gap ยืดหยุ่นตามความสูงจอ */
+    gap: clamp(6px, 1.8svh, 20px);
+    min-height: 0;          /* ✅ ลบ 340px ที่บังคับความสูง */
+    padding: 4px 0;
+    position: relative;
+    overflow: hidden;
+}
+
+.stimulus-container {
+    /* ✅ ขนาดยืดหยุ่นตามความสูงจอ */
+    width: clamp(110px, 32svh, 200px);
+    height: clamp(110px, 32svh, 200px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: clamp(20px, 5svh, 40px);
+    border: 2px solid rgba(255, 255, 255, 0.06);
+    transition: all 0.15s;
+    flex-shrink: 1;
+    min-height: 0;
+}
+
+.stimulus-container img {
+    width: 80%;
+    height: 80%;
+    max-width: 160px;
+    max-height: 160px;
+    object-fit: contain;
+    border-radius: 16px;
+}
+
+.stimulus-container .placeholder-stim {
+    font-size: clamp(36px, 10svh, 72px);
+    opacity: 0.3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+.stimulus-container .placeholder-stim img {
+    width: 100%;
+    height: 100%;
+    max-width: 160px;
+    max-height: 160px;
+    object-fit: contain;
+    border-radius: 16px;
+    opacity: 1;
+}
+
+.tap-button {
+    /* ✅ ขนาดยืดหยุ่นตามความสูงจอ */
+    width: clamp(100px, 26svh, 180px);
+    height: clamp(100px, 26svh, 180px);
+    border-radius: 50%;
+    border: none;
+    background: radial-gradient(circle at 30% 30%, #4ecdc4, #1a8a82);
+    color: white;
+    font-size: clamp(16px, 4svh, 28px);
+    font-weight: 700;
+    box-shadow: 0 12px 0 #0e5a54, 0 12px 40px rgba(78, 205, 196, 0.3);
+    transition: all 0.08s ease;
+    cursor: pointer;
+    touch-action: manipulation;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 1;
+    min-height: 0;
+}
+
+.tap-button:active {
+    transform: translateY(8px);
+    box-shadow: 0 4px 0 #0e5a54, 0 8px 30px rgba(78, 205, 196, 0.2);
+}
+
+.tap-button .sub {
+    font-size: clamp(10px, 2svh, 14px);
+    font-weight: 400;
+    opacity: 0.7;
+}
+
+.tap-button:disabled {
+    opacity: 0.4;
+    transform: translateY(4px);
+    box-shadow: 0 6px 0 #0e5a54;
+    pointer-events: none;
+}
+
+.trial-counter {
+    font-size: 16px;
+    color: #475569;
+    font-weight: 300;
+    letter-spacing: 1px;
+}
+
+/* ============================================================
+   11. SUMMARY SCREEN
+   ============================================================ */
+.summary-card {
+    background: #F8FAFC;
+    border: 4px solid #E2E8F0;
+    border-radius: 32px;
+    padding: 28px 20px;
+    width: 100%;
+    text-align: center;
+    border: 1px solid #E2E8F0;
+}
+
+.summary-card .big-emoji {
+    font-size: 56px;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.summary-card h2 {
+    font-size: 26px;
+    color: #23395B;
+    margin-bottom: 8px;
+}
+
+.summary-card .message {
+    font-size: 18px;
+    color: #334155;
+    line-height: 1.5;
+}
+
+.stat-item .number {
+    font-size: 32px;
+    font-weight: 700;
+    color: #ffd78a;
+}
+
+.stat-item .label {
+    font-size: 13px;
+    color: #475569;
+    margin-top: 2px;
+}
+
+/* ============================================================
+   12. RESPONSIVE — Small phones (width ≤ 420px)
+   ============================================================ */
+@media (max-width: 420px) {
+    .app {
+        padding: 16px 14px 24px;
+        border-radius: 32px;
+    }
+    .app-header h1 {
+        font-size: 22px;
+    }
+    /* ✅ ลบ tap-button / stimulus-container ที่ hardcode — ใช้ clamp แทน */
+    .btn-primary {
+        font-size: 20px;
+        padding: 16px 32px;
+    }
+    .summary-stats {
+        grid-template-columns: 1fr 1fr;
+    }
+    .btn-secondary.small {
+        font-size: 14px;
+        padding: 10px 18px;
+        max-width: 160px;
+    }
+}
+
+/* ============================================================
+   13. RESPONSIVE — Large screens (width ≥ 768px และสูงพอ)
+   ============================================================ */
+@media (min-width: 768px) and (min-height: 700px) {
+    .tap-button {
+        width: 220px;
+        height: 220px;
+        font-size: 32px;
+    }
+    .stimulus-container {
+        width: 260px;
+        height: 260px;
+    }
+    .stimulus-container img {
+        max-width: 200px;
+        max-height: 200px;
+    }
+}
+
+/* ============================================================
+   14. RESPONSIVE — Short screens (height ≤ 700px)
+   ============================================================ */
+@media (max-height: 700px) {
+    body {
+        padding: 8px;
+    }
+    .app {
+        height: calc(100svh - 16px);
+        max-height: calc(100svh - 16px);
+        padding: 14px 16px 18px;
+        border-radius: 28px;
+    }
+    .screen {
+        padding: 8px 0 4px;
+    }
+}
+
+/* ============================================================
+   15. RESPONSIVE — Landscape phone (height ≤ 500px)
+   ============================================================ */
+@media (max-height: 500px) and (orientation: landscape) {
+    .app {
+        height: calc(100svh - 8px);
+        max-height: calc(100svh - 8px);
+        padding: 8px 14px;
+        border-radius: 20px;
+    }
+    .app-header {
+        padding-bottom: 4px;
+    }
+    .app-header h1 {
+        font-size: 18px;
+    }
+    .app-header .subtitle {
+        font-size: 12px;
+    }
+    .version-badge {
+        display: none;
+    }
+    .dna-combined-status {
+        padding: 4px 12px;
+        font-size: 12px;
+        min-height: 28px;
+        margin-bottom: 4px;
+    }
+    .dna-toggle {
+        padding: 2px 12px;
+        font-size: 12px;
+        margin: 2px auto 4px;
+    }
+    .trial-counter {
+        font-size: 13px;
+    }
+    #game-status {
+        font-size: 12px !important;
+    }
+
+    /* จัดวางแบบ 2 คอลัมน์ */
+    .game-area {
+        flex-direction: row;
+        justify-content: space-around;
+        gap: 12px;
+    }
+    .stimulus-container {
+        width: min(40svh, 180px);
+        height: min(40svh, 180px);
+    }
+    .tap-button {
+        width: min(34svh, 150px);
+        height: min(34svh, 150px);
+    }
+    /* trial-counter + status ย้ายไปด้านบน/ล่าง */
+    .game-area .trial-counter {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        text-align: center;
+    }
+    .game-area > div:last-child {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        text-align: center;
+    }
+}
+
+
+/* หน้าสรุป: ทับส่วนหัวทั้งหมด ใช้พื้นที่เต็มกรอบ .app */
+#screen-summary.active {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    border-radius: inherit;
+    background: #FFFFFF;
+    border: 5px solid #FFC93C;
+    box-shadow: 0 12px 32px rgba(35, 57, 91, 0.12);
+    padding: 16px 20px 24px;
+    justify-content: flex-start;   /* กันส่วนบนถูกตัด */
+    overflow-y: auto;
+}
+/* จัดกึ่งกลางแนวตั้งแบบปลอดภัย: ถ้าเนื้อหายาวจะเลื่อนได้จากบนสุด */
+#screen-summary.active .summary-card { margin-top: auto; }
+#screen-summary.active .btn-group    { margin-bottom: auto; }
+
+/* แมวย่อตามความสูงจอ จะได้เห็นเต็มตัวโดยไม่ต้องเลื่อน */
+/* ขนาดแมวหน้าสรุปย้ายไปหัวข้อ 16 (v2.1.0) */
+
+/* คืน layout สถิติ 3 ช่องแถวเดียว (กฎนี้หายไปจาก gonogo_1.css) */
+.summary-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 20px 0;
+    width: 100%;
+}
+
+
+/* ============================================================
+   16. v2.1.0 — แทน gonogo_ui.js: ไอคอนมุมจอ + หน้าสรุปไม่ล้น
+   ============================================================ */
+
+/* ซ่อนแถว DNA เดิม (ใช้ไอคอน #gg-music แทน · ช่อง #enableDna ยังอยู่ใน DOM ให้โค้ดอ่านค่า) */
+.dna-combined-status,
+.dna-toggle { display: none !important; }
+
+/* ซ่อนปุ่มสำรวจ/ฝึกหายใจ (เหมือน gonogo_ui.js เดิม) — ลบบล็อกนี้เมื่อต้องการนำกลับ */
+#btn-explore, #btn-explore-summary,
+#btn-breathing-instruction, #btn-breathing-summary { display: none !important; }
+
+/* ไอคอนมุมซ้ายบน: เพลง (6px) → รายงาน (58px) · ไอคอนเต็มจอเดิมอยู่มุมขวาบน */
+#gg-music,
+#btn-view-report,
+#btn-view-report-summary {
+    position: fixed;
+    top: 6px;
+    z-index: 10000;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    max-width: none;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+    touch-action: manipulation;
+}
+#gg-music {
+    left: 6px;
+    font-size: 22px;
+    line-height: 44px;
+    text-align: center;
+}
+#btn-view-report,
+#btn-view-report-summary {
+    left: 58px;
+    font-size: 0 !important;          /* ซ่อนตัวอักษร เหลือแต่ไอคอน */
+    color: transparent;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2323395B' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V11M12 21V4M19 21v-8'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 24px;
+}
+#gg-music:active,
+#btn-view-report:active,
+#btn-view-report-summary:active { transform: scale(0.94); }
+
+/* จอแคบ: กันชื่อเกมชนไอคอนซ้าย (2 ปุ่ม) และปุ่มเต็มจอขวา */
+@media (max-width: 640px) {
+    .app-header { padding-left: 104px; padding-right: 118px; }
+}
+
+/* ---------- หน้าสรุป: พอดีจอ ไม่ล้น ปุ่มอยู่กลาง ---------- */
+#screen-summary.active {
+    padding: 58px 12px 20px;          /* เว้นบนให้ไอคอน */
+    align-items: center;
+}
+#screen-summary .summary-card {
+    max-width: 560px;
+    padding: 14px 12px;
+    border-radius: 28px;
+    flex-shrink: 0;
+}
+#screen-summary .summary-cat {
+    width: min(56vw, 220px, 30svh);
+    margin: 0 auto 6px;
+}
+#screen-summary .summary-cat svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 300 / 270;
+}
+/* ทับขนาดตัวอักษรใหญ่ของ <style id="bigger-text"> (ใช้ id + !important) ให้ย่อตามความสูงจอ */
+#screen-summary .summary-card h2 { font-size: clamp(1.3rem, 5svh, 1.9rem) !important; margin-bottom: 4px; }
+#screen-summary .summary-card .message { font-size: clamp(1rem, 3.8svh, 1.3rem) !important; line-height: 1.3 !important; }
+#screen-summary .feed-hint { font-size: clamp(0.95rem, 3.4svh, 1.15rem) !important; margin: 0 0 6px !important; }
+#screen-summary .level-done { font-size: clamp(0.8rem, 2.6svh, 0.95rem) !important; margin: 2px 0 8px !important; }
+
+#screen-summary .summary-stats { margin: 10px 0 0; }
+#screen-summary .stat-item { padding: 8px 4px; min-width: 0; }
+#screen-summary .stat-item .number { font-size: clamp(1.2rem, 4.4svh, 1.7rem); white-space: nowrap; }
+#screen-summary .stat-item .label { font-size: 0.85rem; }
+#screen-summary .stat-sub {
+    font-size: 0.68rem;
+    line-height: 1.3;
+    margin-top: 4px;
+    color: #475569;
+    white-space: normal;
+    text-align: center;
+}
+
+/* ปุ่มเล่นอีกครั้ง: ปุ่มเด่นอยู่กึ่งกลาง */
+#screen-summary .btn-group {
+    margin-top: 14px;
+    flex-shrink: 0;
+    justify-content: center;
+    width: 100%;
+}
+#screen-summary #btn-replay {
+    width: 100%;
+    max-width: 320px;
+    min-height: 52px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    font-size: 1.25rem !important;
+    font-weight: 700;
+    color: #1a2e3f;
+    background: linear-gradient(145deg, #ffb347, #f5871f);
+    border: 0;
+    box-shadow: 0 5px 0 #b8610e;
+}
+#screen-summary #btn-replay:active { transform: translateY(4px); box-shadow: 0 1px 0 #b8610e; }
