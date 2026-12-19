@@ -5,8 +5,9 @@
   FILE    : mlq-create/contents/gonogo/gonogo_day1_runtime.html
             เรียกใช้โดย  mlq-create/contents/gonogo/gonogo_day1_BaseCalm.html
   SAVE IN : mlq-create/contents/gonogo/   (ใช้ร่วมกับ js/gonogo_day_config.js · js/gonogo_assets.js · js/gonogo_game.js · js/gonogo_report_mapper.js · js/mascot_talk.js · js/gonogo_session.js · js/gonogo_dna.js · js/gonogo_day1_play.js)
-  VERSION : 2.7.5 · 2026-12-17   (ก่อนหน้า: 2.7.4)
-  CHANGES : 2.7.5  —  เพิ่มให้ mascot พูดเองหลังจบเกมหลังแสดง showScreen('summary')
+  VERSION : 2.7.6 · 2026-12-17   (ก่อนหน้า: 2.7.4)
+  CHANGES : 2.7.6 · ปรับให้ session แม่ index.php ที่ rainboworcakids ติดต่อกับ goongo_session.js บน github  และ ปรับ ความสูง iframe ตาม load
+            2.7.5  —  เพิ่มให้ mascot พูดเองหลังจบเกมหลังแสดง showScreen('summary')
             2.7.4 — ปิดงาน Day 1 ตามแผน (D1) · แก้เฉพาะ header/ป้ายเวอร์ชัน ไม่เปลี่ยนพฤติกรรมเกม · ยังไม่ได้ทดสอบบนแท็บเล็ตจริง
                   · แก้ข้อความ FILE ที่มีคำ "ดย" ตกค้าง · ป้ายเวอร์ชันใน HTML (v2.7.2) → v2.7.4 (ค่าจริงบนจอมาจาก GONOGO_RUNTIME.version อยู่แล้ว)
                   · ⚠ HISTORY UNVERIFIED (รายการ 2.7.3 ด้านล่าง): ข้อความระบุว่ายุบ CSS ของ gonogo_ui.js เข้า css/gonogo.css v2.0.0 และลบ postMessage resize hack แต่ไฟล์ที่ตรวจ (gonogo.css 2.1.2 · gonogo_ui.js 1.1.5) ยังมี CSS และ resize hook ใน gonogo_ui.js อยู่ · ไม่ได้ลบ/แก้ข้อความเดิม
@@ -565,7 +566,7 @@
     <!--   js/gonogo_dna.js     (เพลง DNA)                            -->
     <!--   ค่าของแต่ละวัน (version ฯลฯ) ตั้งที่ window.GONOGO_RUNTIME บนสุดของไฟล์ -->
     <!-- ============================================================ -->
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_session.js?v=1.3.0" onerror="handleScriptError(this.src, this)"></script>
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_session.js?v=1.3.1" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_dna.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
     <!-- แมวหน้าสรุป/ป้อน/ลูบ/มุกตอนท้าย (ตัวอย่างเต็มของ Student) · ไม่พบไฟล์ = หน้าสรุปไม่มีแมว เกมยังเล่นและบันทึกผลได้ -->
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day1_play.js?v=1.1.0" onerror="console.warn('[playground] ไม่พบ js/gonogo_day1_play.js')"></script>
