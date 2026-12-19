@@ -3,8 +3,16 @@
  *
  * FILE    : mlq-create/contents/gonogo/js/gonogo_ui.js
  * SAVE IN : mlq-create/contents/gonogo/js/
- * VERSION : 1.1.5 · 2026-12-14   (ก่อนหน้า: 1.1.4)
- * CHANGES : 1.1.5 — เพิ่มระบบยืดความสูง iframe ให้เท่ากับหน้าจอและเลื่อนสกรอลล์หน้าแม่ขึ้นบนสุด (Parent Scroll & Height Hook)
+ * VERSION : 1.2.0 · 2026-12-19   (ก่อนหน้า: 1.1.5)
+ * CHANGES : 1.2.0 — แก้ความสูง iframe ไม่พอดีจอหลังย้าย Runtime ไป GitHub Pages (คนละโดเมนกับ index.php) · ยังไม่ได้ทดสอบบน GitHub Pages / แท็บเล็ตจริง
+ *                   · สาเหตุ: 1.1.5 เรียก window.parent.scrollTo / window.parent.document ซึ่ง cross-origin ไม่อนุญาต → throw ก่อนถึง postMessage
+ *                     และข้อความ {type:'resize'} ที่ onFs ส่งอยู่ index.php ไม่ได้ฟัง (ฟังเฉพาะ ROC_IFRAME_HEIGHT / ROC_CHILD_SESSION_REQUEST)
+ *                   · ใหม่: ส่ง {type:'ROC_IFRAME_FIT'} ไปหน้าแม่ (targetOrigin = https://www.rainboworcakids.com) ตอนโหลด และหลังเข้า/ออกเต็มจอ
+ *                     หน้าแม่ (index.php) ต้องมีตัวรับ ROC_IFRAME_FIT แล้วตั้ง iframe.style.height = window.innerHeight + 'px' และ scrollTo(0,0)
+ *                   · เอา window.parent.document / iframes[i].style.height / window.parent.scrollTo ออกทั้งหมด · เลิกส่ง {type:'resize'}
+ *                   · ส่วนอื่น (CSS, เจดแจ้ง, เพลง DNA, ตัววินิจฉัย ?debug=1) ไม่เปลี่ยน
+ *                   · ⚠ ต้องแก้ index.php ให้รับ ROC_IFRAME_FIT พร้อมกัน ไม่งั้นไม่มีผล · ต้องขึ้น ?v= ของ gonogo_ui.js ใน runtime ทุกวัน
+ *           1.1.5 — เพิ่มระบบยืดความสูง iframe ให้เท่ากับหน้าจอและเลื่อนสกรอลล์หน้าแม่ขึ้นบนสุด (Parent Scroll & Height Hook)
  *                   · โดยสั่งให้ window.parent เลื่อนสกรอลล์กลับมาที่ 0 ทันทีที่เริ่มโหลดหน้าเกม
  *                   · และปรับเปลี่ยนความสูงของ iframe ที่ครอบหน้าจอรันไทม์ให้สูงเท่ากับหน้าต่างหลักหน้าแม่ (parent.innerHeight)
  *           1.1.4 — เพิ่มตัววินิจฉัยอย่างเดียว (ไม่แก้พฤติกรรม/CSS/เลย์เอาต์): เมื่อเปิด ?debug=1 จะ log ขนาดตอนเข้า/ออกเต็มจอ ที่ 0/200/700/1500 ms ลงแผง debug ของ gonogo_session.js
@@ -26,7 +34,7 @@
  *                   · เพลง DNA เปิดเป็นค่าเริ่มต้น มีปุ่มไอคอนหยุด/เล่น · ยังไม่ได้ทดสอบในเบราว์เซอร์
  *           1.0.0 — ซ่อนปุ่มสำรวจ/ฝึกหายใจ · ลดช่องว่าง · สีสดใส · เต็มจอตอนกดเริ่ม
  *
- * วิธีใช้: <script src="js/gonogo_ui.js?v=1.1.0"></script> ก่อน </body> บรรทัดสุดท้าย
+ * วิธีใช้: <script src="js/gonogo_ui.js?v=1.2.0"></script> ก่อน </body> บรรทัดสุดท้าย
  */
 (function () {
   'use strict';
@@ -37,34 +45,21 @@
   var $ = function (s) { return document.querySelector(s); };
   var root = document.documentElement;
 
-  // ยืดความสูง iframe ให้เท่ากับหน้าจอของแม่ และเลื่อนหน้าจอของแม่กลับขึ้นมาบนสุด (scroll Y = 0) ทันทีที่โหลด
-  try {
-    if (window.parent && window.parent !== window) {
-      // เลื่อนสกรอลล์ของหน้าต่างแม่กลับสู่ด้านบนสุด (0,0)
-      window.parent.scrollTo(0, 0);
-      if (window.parent.document && window.parent.document.body) {
-        window.parent.document.body.scrollTop = 0;
-        if (window.parent.document.documentElement) {
-          window.parent.document.documentElement.scrollTop = 0;
-        }
+  /* ---------- [1.2.0] ขอให้หน้าแม่ปรับความสูง iframe ให้พอดีจอ ----------
+     Runtime อยู่บน GitHub Pages ส่วนหน้าแม่ (index.php) อยู่ rainboworcakids.com → คนละ origin
+     ห้ามแตะ window.parent.document / scrollTo / style ของ iframe จากที่นี่ (จะ throw SecurityError)
+     ทำได้อย่างเดียวคือ postMessage ไปบอกแม่ แล้วให้แม่ตั้งความสูงเอง (ความสูงหน้าต่างแม่ = window.innerHeight ฝั่งแม่) */
+  var ROC_PARENT_ORIGIN = 'https://www.rainboworcakids.com';
+  function askParentFit() {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'ROC_IFRAME_FIT' }, ROC_PARENT_ORIGIN);
       }
-      
-      // ยืดขนาดความสูงของ iframe ให้สูงเท่ากับหน้าต่างหลักของหน้าแม่ (Viewport Height) เพื่อความสวยงามสูงสุด
-      var parentHeight = window.parent.innerHeight;
-      if (parentHeight) {
-        var iframes = window.parent.document.getElementsByTagName('iframe');
-        for (var i = 0; i < iframes.length; i++) {
-          if (iframes[i].contentWindow === window) {
-            iframes[i].style.height = parentHeight + 'px';
-          }
-        }
-        // ส่งข้อความความสูงให้หน้าแม่ เผื่อกรณีการทำงานแบบข้ามโดเมน
-        window.parent.postMessage({ type: 'resize', height: parentHeight }, '*');
-      }
+    } catch (e) {
+      console.warn('[gonogo_ui] askParentFit failed:', e);
     }
-  } catch (e) {
-    console.warn('[gonogo_ui] parent window resize hook failed:', e);
   }
+  askParentFit();
 
   function icon(path) {
     return 'url("data:image/svg+xml,' + encodeURIComponent(
@@ -85,7 +80,7 @@
     '#btn-explore,#btn-explore-summary,#btn-breathing-instruction,#btn-breathing-summary{display:none!important}',
 
     'html,body{height:auto!important;min-height:100%!important;margin:0!important;padding:0!important;background:' + bg + '!important;color:#23395B!important;font-family:Mali,sans-serif!important;overflow-y:auto!important}',
-  
+
     'body{display:block!important}',
     'html:fullscreen{background:' + bg + ';overflow-y:auto}',
 
@@ -95,7 +90,7 @@
 
     'body .screen:not(.active){display:none!important}',
     'body .screen.active{display:flex!important;flex-direction:column!important;justify-content:flex-start!important}',
-    
+
     'body .btn-group{margin:10px 0 0!important;padding:0!important;gap:8px!important}',
 
 
@@ -170,23 +165,21 @@
     root.classList.toggle('gg-fs', isFs());
     var b = $('#roc-fs');
     if (b) b.setAttribute('aria-label', isFs() ? 'ออกจากเต็มจอ' : 'เต็มจอ');
-    
-    // ล้างค่า Scroll Position บนทุกเลเยอร์เพื่อป้องกันบราวเซอร์เลื่อนหน้าจอค้างคากลางทางตอนย่อจอ (Scroll Restoration)
+
+    // ล้างค่า Scroll Position บนทุกเลเยอร์ของหน้าตัวเอง ป้องกันบราวเซอร์เลื่อนหน้าจอค้างคากลางทางตอนย่อจอ (Scroll Restoration)
     window.scrollTo(0, 0);
     document.body.scrollTop = 0;
     document.documentElement.scrollTop = 0;
-    
+
     var resetScrollAndResize = function () {
       window.scrollTo(0, 0);
       document.body.scrollTop = 0;
       document.documentElement.scrollTop = 0;
       window.dispatchEvent(new Event('resize'));
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'resize', height: document.body.scrollHeight }, '*');
-      }
+      askParentFit();   /* [1.2.0] ให้แม่ตั้งความสูง iframe ใหม่ (แทน postMessage {type:'resize'} เดิมที่แม่ไม่ได้ฟัง) */
     };
-    
-    // ยิงคำสั่งซ้ำหลายจังหวะ ครอบคลุมความเร่งแอนิเมชันตอนย่อขนาดบราวเซอร์ของแท็บเล็ตและอุปกรณ์ทุกชนิด
+
+    // ยิงซ้ำหลายจังหวะ ครอบคลุมแอนิเมชันตอนย่อขนาดบราวเซอร์ของแท็บเล็ตและอุปกรณ์ทุกชนิด
     setTimeout(resetScrollAndResize, 50);
     setTimeout(resetScrollAndResize, 150);
     setTimeout(resetScrollAndResize, 350);
