@@ -3,8 +3,9 @@
  *
  * FILE    : mlq-create/contents/gonogo/js/gonogo_session.js
  * SAVE IN : mlq-create/contents/gonogo/js/
- * VERSION : 1.2.0 · 2026-12-07   (ก่อนหน้า: 1.1.0)
- * CHANGES : 1.2.0 — runPlayground: เพิ่ม ctx.mascot (เจดตัวจริง = MascotTalk.get('jade') หรือ null) ให้ไฟล์ playground ใช้ขยับ/พูดเองได้ · ไม่ได้ทดสอบในเบราว์เซอร์
+ * VERSION : 1.3.0 · 2026-12-19   (ก่อนหน้า: 1.2.0)
+ * CHANGES : 1.3.0 — เพิ่มการรับ ChildSession จาก Parent ผ่าน postMessage สำหรับ Runtime ที่เปิดใน iframe ข้าม Origin · ตรวจ Parent Origin + event.source · เก็บเฉพาะ field ที่อนุญาตใน sessionStorage · เรียกอัปเดตโหมดเด็ก/ชื่อ/สถานะและ flush คิวหลังรับ session · ยังไม่ได้ทดสอบใน Browser/Supabase จริง
+ *           1.2.0 — runPlayground: เพิ่ม ctx.mascot (เจดตัวจริง = MascotTalk.get('jade') หรือ null) ให้ไฟล์ playground ใช้ขยับ/พูดเองได้ · ไม่ได้ทดสอบในเบราว์เซอร์
  *                   · ใช้ร่วมกับ hook onMascotClick ของ js/gonogo_day1_play.js v1.0.0 (runtime เรียก runPlayground('onMascotClick') — ตัวรันเดิมรองรับชื่อ hook ใดก็ได้ จึงไม่ต้องแก้ตรรกะ)
  *                   · ความเข้ากัน: เพิ่มอย่างเดียว ไม่ลบ/ไม่เปลี่ยนพฤติกรรมเดิม · gonogo_day1_play.js ทำงานได้กับไฟล์นี้ตั้งแต่ 1.1.0 (ถ้าไม่มี ctx.mascot จะหาเจดเอง) · ส่วนอื่นของไฟล์ไม่แตะ
  *           1.1.0 — เพิ่ม 2 ส่วนท้ายไฟล์ (โค้ดเดิมของ 1.0.0 ไม่แตะ) · ไม่ได้ทดสอบในเบราว์เซอร์/แท็บเล็ตจริง
@@ -41,6 +42,7 @@
  */
 (function () {
   'use strict';
+
   /* ค่าของแต่ละวัน/แต่ละ runtime ส่งมาที่ window.GONOGO_RUNTIME (ประกาศบนสุดของไฟล์ runtime) — ไม่ฝังในไฟล์นี้
      version         เลขเวอร์ชันของ runtime (ป้ายบนจอ + debug)               default 'dev'
      project_id      บันทึกลง play_results.project_id                         default 'MLQ-EC-21DAY'
@@ -107,6 +109,7 @@
   function writeQ(q) {
     try { localStorage.setItem(Q_KEY, JSON.stringify(q.slice(-20))); } catch (e) {}
   }
+
   /* โหมด debug (Owner เท่านั้น): ใส่ ?debug=1 ที่หน้าเกม (จำไว้ใน sessionStorage) · ปิดด้วย ?debug=0 */
   var DEBUG = false;
   try {
@@ -114,9 +117,10 @@
     if (dm) { if (dm[1] === '1') sessionStorage.setItem('roc_debug', '1'); else sessionStorage.removeItem('roc_debug'); }
     DEBUG = sessionStorage.getItem('roc_debug') === '1';
   } catch (e) {}
+
   function setStatus(msg) {
     var el = document.getElementById('save-status');
-    if (!el || !DEBUG) return;   /* เด็กไม่เห็นข้อความใด ๆ เกี่ยวกับการเก็บรายงาน */
+    if (!el || !DEBUG) return;
     el.style.display = 'block';
     el.textContent = msg || '';
   }
@@ -297,12 +301,69 @@
     }
   }
 
+  /* ChildSession handoff: Runtime อยู่บน GitHub Pages จึงอ่าน sessionStorage ของ Parent ไม่ได้.
+     รับ session เฉพาะจาก Parent origin ที่กำหนด และเฉพาะ window.parent เท่านั้น. */
+  var ROC_PARENT_ORIGIN = 'https://www.rainboworcakids.com';
+  window.addEventListener('message', function (event) {
+    if (event.source !== window.parent) return;
+    if (event.origin !== ROC_PARENT_ORIGIN) return;
+
+    var data = event.data || {};
+    if (data.type !== 'ROC_CHILD_SESSION_RESPONSE') return;
+
+    var incoming = data.session;
+    if (!incoming || !incoming.token || !incoming.child_id) {
+      try { sessionStorage.removeItem(SS_KEY); } catch (e) {}
+      dbg('handoff: Parent ไม่พบ session เด็กที่ใช้งานได้');
+      setLine('roc-who', '⚠ ไม่พบ Child session ของเด็กที่ login · กลับไปเข้าใหม่จากหน้า Kids Pass', 'warn');
+      renderVersionBadge();
+      return;
+    }
+
+    // Allowlist: ไม่เก็บ property อื่นที่ Parent อาจส่งมา.
+    var safeSession = {
+      token: String(incoming.token),
+      child_id: String(incoming.child_id),
+      nickname: incoming.nickname ? String(incoming.nickname) : '',
+      avatar_url: incoming.avatar_url ? String(incoming.avatar_url) : '',
+      started_at: Number(incoming.started_at) || Date.now(),
+      last_active_at: Number(incoming.last_active_at) || Date.now(),
+      idle_timeout_ms: Number(incoming.idle_timeout_ms) || 3600000
+    };
+    if (incoming.assignment_id) safeSession.assignment_id = String(incoming.assignment_id);
+
+    try {
+      sessionStorage.setItem(SS_KEY, JSON.stringify(safeSession));
+    } catch (e) {
+      console.error('[RocChildPlay] เก็บ ChildSession จาก Parent ไม่สำเร็จ:', e);
+      setLine('roc-who', '⚠ รับ Child session ได้ แต่เก็บ session ในหน้านี้ไม่ได้', 'warn');
+      return;
+    }
+
+    dbg('handoff: รับ ChildSession จาก Parent แล้ว · child=' + short(safeSession.child_id));
+    applyChildMode();
+    renderVersionBadge();
+    showWho();
+    flush();
+  });
+
+  function requestParentChildSession() {
+    if (window.parent === window) return;
+    try {
+      window.parent.postMessage({ type: 'ROC_CHILD_SESSION_REQUEST' }, ROC_PARENT_ORIGIN);
+      dbg('handoff: ส่งคำขอ ChildSession ไป Parent แล้ว');
+    } catch (e) {
+      dbg('handoff: ส่งคำขอไม่สำเร็จ · ' + msgOf(e));
+    }
+  }
+
   window.RocChildPlay = { version: APP_VERSION, isChild: isChild, save: save, flush: flush, touch: touch };
   window.RocChildPlay.log = dbg;
   applyChildMode();
   renderVersionBadge();
   showWho();
   setTimeout(flush, 1500);
+  requestParentChildSession();
 
   /* [2.1.2] สรุปสถานะตอนโหลดหน้า (เฉพาะ debug) */
   if (DEBUG) {
