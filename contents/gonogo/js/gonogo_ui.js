@@ -3,8 +3,9 @@
  *
  * FILE    : mlq-create/contents/gonogo/js/gonogo_ui.js
  * SAVE IN : mlq-create/contents/gonogo/js/
- * VERSION : 1.2.1 · 2026-12-19   (ก่อนหน้า: 1.2.0)
- * CHANGES : 1.2.1 — เปลี่ยนจาก ROC_IFRAME_FIT (ให้แม่ยืด iframe เต็มจอ → เหลือพื้นที่ว่างใต้เกม) เป็นส่ง ROC_IFRAME_HEIGHT = ความสูง .app จริง (index.php รองรับอยู่แล้ว ไม่ต้องแก้ฝั่งแม่)
+ * VERSION : 1.2.2 · 2026-12-19   (ก่อนหน้า: 1.2.1)
+ * CHANGES : 1.2.2 — เพิ่ม log ใน debug (?debug=1) ตอนส่งความสูง เพื่อตรวจว่า gonogo_ui.js ใหม่ถูกโหลดและส่งข้อความจริง · ไม่เปลี่ยนพฤติกรรมอื่น
+ *           1.2.1 — เปลี่ยนจาก ROC_IFRAME_FIT (ให้แม่ยืด iframe เต็มจอ → เหลือพื้นที่ว่างใต้เกม) เป็นส่ง ROC_IFRAME_HEIGHT = ความสูง .app จริง (index.php รองรับอยู่แล้ว ไม่ต้องแก้ฝั่งแม่)
  *                   · ไม่เลื่อนหน้าแม่ ไม่แตะแถบเมนู · ส่งใหม่เมื่อ .app เปลี่ยนขนาด (เปลี่ยนหน้าจอ/เข้า-ออกเต็มจอ) · ยังไม่ได้ทดสอบบน GitHub Pages/แท็บเล็ตจริง
  *                   · ข้อควรรู้: รูป/กรอบบางส่วนใช้หน่วย vh (ขึ้นกับความสูง iframe) จึงอาจปรับขนาดเล็กน้อยหลังส่งความสูงครั้งแรก
  *           1.2.0 — แก้ความสูง iframe ไม่พอดีจอหลังย้าย Runtime ไป GitHub Pages (คนละโดเมนกับ index.php) · ยังไม่ได้ทดสอบบน GitHub Pages / แท็บเล็ตจริง
@@ -66,6 +67,10 @@
       var h = contentHeight();
       if (!h || (!force && Math.abs(h - lastSent) < 3)) return;
       lastSent = h;
+      try {
+        if (sessionStorage.getItem('roc_debug') === '1' && window.RocChildPlay && window.RocChildPlay.log)
+          window.RocChildPlay.log('[ui 1.2.2] ส่งความสูง ' + h + ' → ' + ROC_PARENT_ORIGIN + ' (innerH=' + innerHeight + ')');
+      } catch (e) {}
       window.parent.postMessage({ type: 'ROC_IFRAME_HEIGHT', height: h }, ROC_PARENT_ORIGIN);
     } catch (e) {
       console.warn('[gonogo_ui] reportHeight failed:', e);
