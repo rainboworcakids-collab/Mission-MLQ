@@ -3,9 +3,8 @@
  *
  * FILE    : mlq-create/contents/gonogo/js/gonogo_session.js
  * SAVE IN : mlq-create/contents/gonogo/js/
- * VERSION : 1.3.1 · 2026-12-19   (ก่อนหน้า: 1.3.0)
- * CHANGES : 1.3.1 · ปรับความสูงตามเนื้อหาได้  fit ()
- *           1.3.0 — เพิ่มการรับ ChildSession จาก Parent ผ่าน postMessage สำหรับ Runtime ที่เปิดใน iframe ข้าม Origin · ตรวจ Parent Origin + event.source · เก็บเฉพาะ field ที่อนุญาตใน sessionStorage · เรียกอัปเดตโหมดเด็ก/ชื่อ/สถานะและ flush คิวหลังรับ session · ยังไม่ได้ทดสอบใน Browser/Supabase จริง
+ * VERSION : 1.3.0 · 2026-12-19   (ก่อนหน้า: 1.2.0)
+ * CHANGES : 1.3.0 — เพิ่มการรับ ChildSession จาก Parent ผ่าน postMessage สำหรับ Runtime ที่เปิดใน iframe ข้าม Origin · ตรวจ Parent Origin + event.source · เก็บเฉพาะ field ที่อนุญาตใน sessionStorage · เรียกอัปเดตโหมดเด็ก/ชื่อ/สถานะและ flush คิวหลังรับ session · ยังไม่ได้ทดสอบใน Browser/Supabase จริง
  *           1.2.0 — runPlayground: เพิ่ม ctx.mascot (เจดตัวจริง = MascotTalk.get('jade') หรือ null) ให้ไฟล์ playground ใช้ขยับ/พูดเองได้ · ไม่ได้ทดสอบในเบราว์เซอร์
  *                   · ใช้ร่วมกับ hook onMascotClick ของ js/gonogo_day1_play.js v1.0.0 (runtime เรียก runPlayground('onMascotClick') — ตัวรันเดิมรองรับชื่อ hook ใดก็ได้ จึงไม่ต้องแก้ตรรกะ)
  *                   · ความเข้ากัน: เพิ่มอย่างเดียว ไม่ลบ/ไม่เปลี่ยนพฤติกรรมเดิม · gonogo_day1_play.js ทำงานได้กับไฟล์นี้ตั้งแต่ 1.1.0 (ถ้าไม่มี ctx.mascot จะหาเจดเอง) · ส่วนอื่นของไฟล์ไม่แตะ
@@ -452,107 +451,28 @@ window.SessionStore = SessionStore;
     var exit = document.exitFullscreen || document.webkitExitFullscreen;
     function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
     function label() { if (btn) btn.textContent = isFs() ? '✕ ออกจากเต็มจอ' : '⛶ เต็มจอ'; }
-  
-    var lastReportedHeight = 0;
-    var fitScheduled = false;
-
     function fit() {
-        try {
-            if (isFs() || window.parent === window) return;
-
-            var body = document.body;
-
-            var h = Math.max(
-                de ? de.scrollHeight : 0,
-                de ? de.offsetHeight : 0,
-                body ? body.scrollHeight : 0,
-                body ? body.offsetHeight : 0
-            );
-
-            h = Math.ceil(h);
-
-            // ไม่ส่งซ้ำหากความสูงแทบไม่เปลี่ยน
-            if (!Number.isFinite(h) ||
-                h < 180 ||
-                Math.abs(h - lastReportedHeight) < 3) {
-                return;
-            }
-
-            lastReportedHeight = h;
-
-         window.parent.postMessage({
-                type: 'ROC_IFRAME_HEIGHT',
-                height: h
-            }, 'https://www.rainboworcakids.com');
-
-        } catch (e) {}
+      try {
+        var f = window.frameElement;
+        if (!f || isFs()) return;
+        var h = Math.max(de.scrollHeight, document.body ? document.body.scrollHeight : 0);
+        var cur = f.getBoundingClientRect().height;
+        if (h > cur + 2) f.style.height = h + 'px';   /* เพิ่มอย่างเดียว กันวนลูปกับ min-height */
+      } catch (e) {}
     }
-
-    function scheduleFit() {
-      if (fitScheduled) return;
-
-        fitScheduled = true;
-
-        var raf = window.requestAnimationFrame ||
-            function (cb) { return setTimeout(cb, 16); };
-
-        raf(function () {
-            fitScheduled = false;
-            fit();
-        });
-    }
-
     if (btn) {
       if (!req) { btn.hidden = true; }
       btn.addEventListener('click', function () {
         try { if (isFs()) exit.call(document); else req.call(de); } catch (e) {}
       });
     }
-
     document.addEventListener('fullscreenchange', function () { label(); fit(); });
     document.addEventListener('webkitfullscreenchange', function () { label(); fit(); });
-    
- 
-    window.addEventListener('load', scheduleFit);
-    window.addEventListener('resize', scheduleFit);
-
-    window.addEventListener('orientationchange', function () {
-      setTimeout(scheduleFit, 100);
-    });
-
-    if (window.ResizeObserver) {
-        try {
-            var ro = new ResizeObserver(scheduleFit);
-
-            if (document.documentElement) {
-                ro.observe(document.documentElement);
-            }
-
-            if (document.body) {
-                ro.observe(document.body);
-            }
-        } catch (e) {}
-    }
-
-    if (window.MutationObserver && document.documentElement) {
-        try {
-         var mo = new MutationObserver(scheduleFit);
-
-            mo.observe(document.documentElement, {
-                childList: true,
-                subtree: true,
-                attributes: true,
-                characterData: true
-            });
-        } catch (e) {}
-    }
-
-    setTimeout(scheduleFit, 100);
-    setTimeout(scheduleFit, 500);
-    setTimeout(scheduleFit, 1200);
-
-
-
+    window.addEventListener('load', fit);
+    window.addEventListener('resize', fit);
+    if (window.ResizeObserver && document.body) { try { new ResizeObserver(fit).observe(document.body); } catch (e) {} }
+    setTimeout(fit, 500);
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
