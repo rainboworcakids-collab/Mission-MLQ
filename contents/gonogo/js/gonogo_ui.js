@@ -3,8 +3,11 @@
  *
  * FILE    : mlq-create/contents/gonogo/js/gonogo_ui.js
  * SAVE IN : mlq-create/contents/gonogo/js/
- * VERSION : 1.2.0 · 2026-12-19   (ก่อนหน้า: 1.1.5)
- * CHANGES : 1.2.0 — แก้ความสูง iframe ไม่พอดีจอหลังย้าย Runtime ไป GitHub Pages (คนละโดเมนกับ index.php) · ยังไม่ได้ทดสอบบน GitHub Pages / แท็บเล็ตจริง
+ * VERSION : 1.2.1 · 2026-12-19   (ก่อนหน้า: 1.2.0)
+ * CHANGES : 1.2.1 — เปลี่ยนจาก ROC_IFRAME_FIT (ให้แม่ยืด iframe เต็มจอ → เหลือพื้นที่ว่างใต้เกม) เป็นส่ง ROC_IFRAME_HEIGHT = ความสูง .app จริง (index.php รองรับอยู่แล้ว ไม่ต้องแก้ฝั่งแม่)
+ *                   · ไม่เลื่อนหน้าแม่ ไม่แตะแถบเมนู · ส่งใหม่เมื่อ .app เปลี่ยนขนาด (เปลี่ยนหน้าจอ/เข้า-ออกเต็มจอ) · ยังไม่ได้ทดสอบบน GitHub Pages/แท็บเล็ตจริง
+ *                   · ข้อควรรู้: รูป/กรอบบางส่วนใช้หน่วย vh (ขึ้นกับความสูง iframe) จึงอาจปรับขนาดเล็กน้อยหลังส่งความสูงครั้งแรก
+ *           1.2.0 — แก้ความสูง iframe ไม่พอดีจอหลังย้าย Runtime ไป GitHub Pages (คนละโดเมนกับ index.php) · ยังไม่ได้ทดสอบบน GitHub Pages / แท็บเล็ตจริง
  *                   · สาเหตุ: 1.1.5 เรียก window.parent.scrollTo / window.parent.document ซึ่ง cross-origin ไม่อนุญาต → throw ก่อนถึง postMessage
  *                     และข้อความ {type:'resize'} ที่ onFs ส่งอยู่ index.php ไม่ได้ฟัง (ฟังเฉพาะ ROC_IFRAME_HEIGHT / ROC_CHILD_SESSION_REQUEST)
  *                   · ใหม่: ส่ง {type:'ROC_IFRAME_FIT'} ไปหน้าแม่ (targetOrigin = https://www.rainboworcakids.com) ตอนโหลด และหลังเข้า/ออกเต็มจอ
@@ -34,7 +37,7 @@
  *                   · เพลง DNA เปิดเป็นค่าเริ่มต้น มีปุ่มไอคอนหยุด/เล่น · ยังไม่ได้ทดสอบในเบราว์เซอร์
  *           1.0.0 — ซ่อนปุ่มสำรวจ/ฝึกหายใจ · ลดช่องว่าง · สีสดใส · เต็มจอตอนกดเริ่ม
  *
- * วิธีใช้: <script src="js/gonogo_ui.js?v=1.2.0"></script> ก่อน </body> บรรทัดสุดท้าย
+ * วิธีใช้: <script src="js/gonogo_ui.js?v=1.2.1"></script> ก่อน </body> บรรทัดสุดท้าย
  */
 (function () {
   'use strict';
@@ -45,21 +48,46 @@
   var $ = function (s) { return document.querySelector(s); };
   var root = document.documentElement;
 
-  /* ---------- [1.2.0] ขอให้หน้าแม่ปรับความสูง iframe ให้พอดีจอ ----------
+  /* ---------- [1.2.1] รายงานความสูงเนื้อหาให้หน้าแม่ปรับ iframe ให้พอดี (ไม่เหลือพื้นที่ว่าง) ----------
      Runtime อยู่บน GitHub Pages ส่วนหน้าแม่ (index.php) อยู่ rainboworcakids.com → คนละ origin
-     ห้ามแตะ window.parent.document / scrollTo / style ของ iframe จากที่นี่ (จะ throw SecurityError)
-     ทำได้อย่างเดียวคือ postMessage ไปบอกแม่ แล้วให้แม่ตั้งความสูงเอง (ความสูงหน้าต่างแม่ = window.innerHeight ฝั่งแม่) */
+     ห้ามแตะ window.parent.document / scrollTo / style ของ iframe จากที่นี่ · ไม่สั่งเลื่อนหน้าแม่ · ไม่ยุ่งกับแถบเมนูของแม่
+     ส่ง {type:'ROC_IFRAME_HEIGHT', height} ซึ่ง index.php รองรับอยู่แล้ว (รับ 180–6000 แล้วบวก 10px) */
   var ROC_PARENT_ORIGIN = 'https://www.rainboworcakids.com';
-  function askParentFit() {
+  var lastSent = 0, sendTimer = null;
+  function contentHeight() {
+    var app = document.querySelector('.app');
+    if (!app) return 0;
+    var r = app.getBoundingClientRect();
+    return Math.ceil(r.height);   /* วัดจาก .app ไม่ใช่ scrollHeight ของ html (ซึ่งไม่ต่ำกว่าความสูง iframe เดิม จึงไม่ลดลง) */
+  }
+  function reportHeight(force) {
     try {
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'ROC_IFRAME_FIT' }, ROC_PARENT_ORIGIN);
-      }
+      if (!window.parent || window.parent === window) return;
+      var h = contentHeight();
+      if (!h || (!force && Math.abs(h - lastSent) < 3)) return;
+      lastSent = h;
+      window.parent.postMessage({ type: 'ROC_IFRAME_HEIGHT', height: h }, ROC_PARENT_ORIGIN);
     } catch (e) {
-      console.warn('[gonogo_ui] askParentFit failed:', e);
+      console.warn('[gonogo_ui] reportHeight failed:', e);
     }
   }
-  askParentFit();
+  function askParentFit() {   /* ชื่อเดิมคงไว้ให้โค้ดอื่นเรียก */
+    clearTimeout(sendTimer);
+    sendTimer = setTimeout(function () { reportHeight(true); }, 30);
+  }
+  window.addEventListener('load', askParentFit);
+  if (window.ResizeObserver) {
+    var roWait = setInterval(function () {
+      var app = document.querySelector('.app');
+      if (!app) return;
+      clearInterval(roWait);
+      new ResizeObserver(function () {
+        clearTimeout(sendTimer);
+        sendTimer = setTimeout(function () { reportHeight(false); }, 60);
+      }).observe(app);
+      askParentFit();
+    }, 100);
+  }
 
   function icon(path) {
     return 'url("data:image/svg+xml,' + encodeURIComponent(
