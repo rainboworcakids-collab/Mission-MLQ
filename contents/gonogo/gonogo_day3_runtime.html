@@ -104,6 +104,14 @@
       #stimulus-container { position: relative; }
       #stimulus-container.signal-on { box-shadow: 0 0 0 10px #ffd34d, 0 0 36px 14px rgba(255,211,77,.75); }
       #stimulus-container.signal-on::after { content: '🔔'; position: absolute; top: -18px; right: -10px; font-size: 56px; line-height: 1; }
+      /* ลบกรอบนอกสุด (summary-card) */
+      #screen-summary .summary-card {
+       border: none !important;
+       background: transparent !important;
+       box-shadow: none !important;
+       padding: 0 !important;
+     }
+
     </style>
     <style id="bigger-text">
       html { font-size: 18px; }
