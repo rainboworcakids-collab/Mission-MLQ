@@ -3,8 +3,10 @@
  *
  * FILE    : mlq-create/contents/gonogo/js/gonogo_ui.js
  * SAVE IN : mlq-create/contents/gonogo/js/
- * VERSION : 1.2.2 · 2026-12-19   (ก่อนหน้า: 1.2.1)
- * CHANGES : 1.2.2 — เพิ่ม log ใน debug (?debug=1) ตอนส่งความสูง เพื่อตรวจว่า gonogo_ui.js ใหม่ถูกโหลดและส่งข้อความจริง · ไม่เปลี่ยนพฤติกรรมอื่น
+ * VERSION : 1.3.0 · 2026-12-19   (ก่อนหน้า: 1.2.2)
+ * CHANGES : 1.3.0 — กลับมาใช้เป้าหมายเดิมของ 1.1.5 (iframe สูง = ความสูงหน้าต่างแม่ · ที่ทำงานดีบน localhost) โดยขอผ่าน postMessage ROC_IFRAME_FIT
+ *                   · เลิกวิธีส่งความสูงเนื้อหา (ROC_IFRAME_HEIGHT) ของ 1.2.1/1.2.2 · ฝั่ง index.php ต้องมีตัวรับ ROC_IFRAME_FIT · ยังไม่ได้ทดสอบบน GitHub Pages
+ *           1.2.2 — เพิ่ม log ใน debug (?debug=1) ตอนส่งความสูง เพื่อตรวจว่า gonogo_ui.js ใหม่ถูกโหลดและส่งข้อความจริง · ไม่เปลี่ยนพฤติกรรมอื่น
  *           1.2.1 — เปลี่ยนจาก ROC_IFRAME_FIT (ให้แม่ยืด iframe เต็มจอ → เหลือพื้นที่ว่างใต้เกม) เป็นส่ง ROC_IFRAME_HEIGHT = ความสูง .app จริง (index.php รองรับอยู่แล้ว ไม่ต้องแก้ฝั่งแม่)
  *                   · ไม่เลื่อนหน้าแม่ ไม่แตะแถบเมนู · ส่งใหม่เมื่อ .app เปลี่ยนขนาด (เปลี่ยนหน้าจอ/เข้า-ออกเต็มจอ) · ยังไม่ได้ทดสอบบน GitHub Pages/แท็บเล็ตจริง
  *                   · ข้อควรรู้: รูป/กรอบบางส่วนใช้หน่วย vh (ขึ้นกับความสูง iframe) จึงอาจปรับขนาดเล็กน้อยหลังส่งความสูงครั้งแรก
@@ -49,50 +51,23 @@
   var $ = function (s) { return document.querySelector(s); };
   var root = document.documentElement;
 
-  /* ---------- [1.2.1] รายงานความสูงเนื้อหาให้หน้าแม่ปรับ iframe ให้พอดี (ไม่เหลือพื้นที่ว่าง) ----------
-     Runtime อยู่บน GitHub Pages ส่วนหน้าแม่ (index.php) อยู่ rainboworcakids.com → คนละ origin
-     ห้ามแตะ window.parent.document / scrollTo / style ของ iframe จากที่นี่ · ไม่สั่งเลื่อนหน้าแม่ · ไม่ยุ่งกับแถบเมนูของแม่
-     ส่ง {type:'ROC_IFRAME_HEIGHT', height} ซึ่ง index.php รองรับอยู่แล้ว (รับ 180–6000 แล้วบวก 10px) */
+  /* ---------- [1.3.0] ทำงานเหมือน 1.1.5 บน localhost แต่ข้ามโดเมนด้วย postMessage ----------
+     เดิม (same-origin): iframe สูง = ความสูงหน้าต่างของแม่ (parent.innerHeight) + เลื่อนแม่ไป 0,0 ตอนโหลด
+     ตอนนี้ (GitHub Pages ↔ rainboworcakids.com): แตะ window.parent.document/scrollTo ไม่ได้ → ส่ง {type:'ROC_IFRAME_FIT'} ให้แม่ทำเอง
+     ฝั่งแม่ (index.php) ตั้ง iframe.style.height = window.innerHeight + 'px' และ scrollTo(0,0) · ไม่ยุ่งกับแถบเมนู */
   var ROC_PARENT_ORIGIN = 'https://www.rainboworcakids.com';
-  var lastSent = 0, sendTimer = null;
-  function contentHeight() {
-    var app = document.querySelector('.app');
-    if (!app) return 0;
-    var r = app.getBoundingClientRect();
-    return Math.ceil(r.height);   /* วัดจาก .app ไม่ใช่ scrollHeight ของ html (ซึ่งไม่ต่ำกว่าความสูง iframe เดิม จึงไม่ลดลง) */
-  }
-  function reportHeight(force) {
+  function askParentFit() {
     try {
-      if (!window.parent || window.parent === window) return;
-      var h = contentHeight();
-      if (!h || (!force && Math.abs(h - lastSent) < 3)) return;
-      lastSent = h;
-      try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'ROC_IFRAME_FIT' }, ROC_PARENT_ORIGIN);
         if (sessionStorage.getItem('roc_debug') === '1' && window.RocChildPlay && window.RocChildPlay.log)
-          window.RocChildPlay.log('[ui 1.2.2] ส่งความสูง ' + h + ' → ' + ROC_PARENT_ORIGIN + ' (innerH=' + innerHeight + ')');
-      } catch (e) {}
-      window.parent.postMessage({ type: 'ROC_IFRAME_HEIGHT', height: h }, ROC_PARENT_ORIGIN);
+          window.RocChildPlay.log('[ui 1.3.0] ขอให้แม่ปรับความสูง → ' + ROC_PARENT_ORIGIN);
+      }
     } catch (e) {
-      console.warn('[gonogo_ui] reportHeight failed:', e);
+      console.warn('[gonogo_ui] askParentFit failed:', e);
     }
   }
-  function askParentFit() {   /* ชื่อเดิมคงไว้ให้โค้ดอื่นเรียก */
-    clearTimeout(sendTimer);
-    sendTimer = setTimeout(function () { reportHeight(true); }, 30);
-  }
-  window.addEventListener('load', askParentFit);
-  if (window.ResizeObserver) {
-    var roWait = setInterval(function () {
-      var app = document.querySelector('.app');
-      if (!app) return;
-      clearInterval(roWait);
-      new ResizeObserver(function () {
-        clearTimeout(sendTimer);
-        sendTimer = setTimeout(function () { reportHeight(false); }, 60);
-      }).observe(app);
-      askParentFit();
-    }, 100);
-  }
+  askParentFit();
 
   function icon(path) {
     return 'url("data:image/svg+xml,' + encodeURIComponent(
