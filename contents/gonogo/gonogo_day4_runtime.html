@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<!--
+  FILE    : mlq-create/contents/gonogo/gonogo_day4_runtime.html   (ภารกิจช่วยน้องผึ้งหนีกบ · day_04 · บทเรียนที่ 4)
+            เรียกใช้โดย  mlq-create/contents/gonogo/gonogo_day4_BaseCalm.html
+  SAVE IN : mlq-create/contents/gonogo/   (ใช้ร่วมกับ js/gonogo_day_config.js · js/gonogo_assets.js · js/gonogo_game.js · js/gonogo_report_mapper.js · js/mascot_talk.js · js/gonogo_session.js · js/gonogo_dna.js · js/gonogo_day4_play.js)
+  VERSION : 1.5.4 · 2026-12-17   (ก่อนหน้า: 1.5.3)
+  CHANGES : 1.5.4  — เปลี่ยนเวลาพักเป็นสุ่มช่วงรอ  game.onGap = function()
+                 PACE.gapMs = 800 + Math.round(Math.random() * 1700); // 0.8–2.5 วินาที
+                 บันทึกช่วงรอ ใน game.onTrialEnd ใต้บรรทัด early_taps 
+                 game._record_.foreperiod_ms = game.currentIndex === 0 ? null : PACE.gapMs;
+            1.5.3  —  เพิ่มให้ mascot พูดเองหลังจบเกมหลังแสดง showScreen('summary')
+            1.5.2 — กรอบเหลืองทองตีที่ canvas (canvas.scene) แทน #bee-tap ตามที่ Owner แจ้งว่ากรอบขนาดผิด · ยังไม่ได้ทดสอบบนแท็บเล็ตจริง
+            · CSS: #bee-tap.frog-on → #bee-tap.frog-on canvas.scene (box-shadow 0 0 0 5px #FFC93C) · JS เปิด/ปิดคลาส frog-on ที่ #bee-tap เหมือนเดิม ไม่เปลี่ยน
+            1.5.1 — ตามค่าที่ Owner ปรับเอง + กบโปร่งใส + กรอบเหลืองทองย้ายไปที่ฉากเกม · ยังไม่ได้ทดสอบบนแท็บเล็ต/ลำโพงจริง
+            · รูปกบ (#stimulus-container): ใช้ค่าของ Owner left 0% · bottom 18% · ขนาด 40% ของ --bw
+            · กบโปร่งใส: ทับ background/border/border-radius/box-shadow ที่ gonogo_ui.js ตั้งให้ (ขาว + กรอบเหลืองทอง 5px) → ไม่มีพื้นหลังและไม่มีกรอบรอบรูปกบ
+            · กรอบเหลืองทอง #FFC93C ย้ายไปล้อมฉากเกม (#bee-tap.frog-on · box-shadow) · เปิดตอนกบโผล่ (onStimulusShow) · ปิดตอนจบข้อ (onTrialEnd) · ปิดตอนเริ่มเกมใหม่/เล่นอีกครั้ง
+            · ชื่อเกม: ใช้ "ภารกิจช่วยน้องผึ้งหนีกบ" ทุกที่ (title, ข้อความสำรอง, day_04 override: title/headerTitle/reportTitle/เจด)
+            1.5.0 — ย้ายรูปกบ (สัญญาณ) ไปมุมล่างซ้ายของฉากเกม + แก้ชื่อเรียกที่ตกค้าง · ยังไม่ได้ทดสอบบนแท็บเล็ต/ลำโพงจริง
+            · #stimulus-container ย้ายเข้าไปอยู่ใน #bee-tap (ฉากผึ้ง) แล้วจัดตำแหน่ง absolute ที่ซ้ายล่างของฉาก (เดิม position: fixed ติดมุมล่างซ้ายของ "จอ")
+              ขนาดคิดจากความกว้างฉาก (30% ของ --bw) แทนหน่วยของจอ (42vw/26vh/240px) · ยังซ่อน/แสดงด้วย .show และ pointer-events: none เหมือนเดิม
+            · เปลี่ยนชื่อเมฆ → พุ่มไม้ ในโค้ด: cloudinary→bushes · cloud/cloud_2/cloud-back/cloud-front→bush/bush_2/bush-back/bush-front · offscreenCloud→offscreenBush
+              cloudPathLayers→bushPathLayers · CLOUD_*→BUSH_* · cloudScroll→bushScroll · drawClouds→drawBushes · คอมเมนต์ "เมฆ"→"พุ่มไม้" · พฤติกรรมการวาดไม่เปลี่ยน
+            · เปลี่ยนคำที่ตกค้างจากวัน 3 (ข้อความสำรองใน HTML/JS + คอมเมนต์): นกฮูกจับงู→ช่วยน้องผึ้งหลบหนี · งูจริง→กบจริง · งูเชือก→กบหิน · 🦉→🐝
+            · ประโยคที่แปลตรงตัวแล้วความหมายผิด เรียบเรียงใหม่: "แตะที่ตัวงู"→"แตะที่ตัวผึ้ง" · "จับงูจริง/ไม่จับงูเชือก"→"ช่วยผึ้งได้/ไม่แตะกบหิน" · ข้อความสำรอง trialHit/trialMiss ตรงกับค่า day_04
+            · ไม่แก้: ชื่อเกมที่ day_04 override ตั้งไว้ ('ภารกิจผึ้งหนีกบ') · gonogo_engine.js · config · assets · ประวัติเวอร์ชันด้านล่างเก็บครบ (คำเดิมในประวัติคงไว้)
+            1.4.0 — แจ้งเด็กเมื่อพลาด + บันทึกลงรายงาน · ยังไม่ได้ทดสอบในเบราว์เซอร์/ลำโพงจริง
+            · กบจริงแต่ไม่แตะ (miss) → ผึ้งสั่นโยนซ้าย-ขวา 3 รอบ + เสียง "miss" (คนละเสียงกับผึ้งตก)
+            · แตะตอนยังไม่มีกบ (ช่วงพักก่อนกบโผล่) → ผึ้งสั่นโยนขึ้น-ลง 3 รอบ + เสียง "early" · แตะไม่นับเป็นข้อ ไม่จบข้อ ไม่ไปปน extra_taps ของข้อก่อน
+              (แตะใน 400 ms แรกของช่วงพักไม่นับ เพราะเป็นการแตะช้าหลังกบหาย ซึ่งได้ท่า miss ไปแล้ว)
+            · log: trialLog[].early_taps (แตะก่อนกบโผล่ของข้อนั้น) · summary.early_taps / summary.early_tap_trials (เฉพาะข้อเล่นจริง) → ส่งต่อไป report_gonogo.html v3.4.0
+            · หน้าสรุป: แก้ข้อความใต้ตัวเลขถูกตัดด้วย … (CSS ร่วมตั้ง .stat-sub เป็น nowrap) → ขึ้นบรรทัดใหม่ทีละสถานะ · ใช้คำว่าผึ้ง/กบ · เพิ่มบรรทัด "แตะก่อนกบโผล่"
+            · ข้อความ trialMiss เปลี่ยนเป็น "แตะไม่ทัน! กบจริงหนีไปแล้ว" · เลขเวอร์ชันบนจอ/GONOGO_RUNTIME ตรง 1.4.0
+            · ไม่แก้ gonogo_engine.js (ใช้ state 'gap' ของ engine ที่มีอยู่)
+            1.3.0 — รูปกบคือสัญญาณ: โผล่ที่มุมล่างซ้ายพร้อมเสียง → แตะผึ้ง/ไม่แตะ → กบหายไป
+            · ลบรูปกบที่แสดงตลอดเวลา (1.2.0) และกริ๊งหลังกบโผล่ (signalDelayMs = null) · ไม่มี premature / before_signal แล้ว
+            · จับเวลาจากตอนกบโผล่ หน้าต่างตอบ 1500 ms · ยังไม่ได้ทดสอบในเบราว์เซอร์
+            1.2.0 — เพิ่มรูปกบ assets/snake_frog/snake_frog.png มุมล่างซ้าย (ไม่บังการกด)
+            · รูปกบจริง: ถ้าโหลด go/snake_frog_go_0N.png ไม่ได้ จะลอง go/snake_frog_nogo_0N.png · ยังไม่ได้ทดสอบในเบราว์เซอร์
+            1.1.0 — ผึ้งกับกบ: กบโผล่ → รอสัญญาณ → แตะผึ้ง · Go (กบจริง) ผึ้งม้วนตัวซ้ายขวา · NoGo (กบหิน) ถ้าแตะผึ้งตก · ยังไม่ได้ทดสอบในเบราว์เซอร์
+            · แก้: คืน #stimulus-container ที่ถูกคอมเมนต์ · ลบ style id="bee" (.active ปิดการกดทั้งหน้าจอ) · คืน CSS สัญญาณ
+            · เพิ่มค่า day_04 ในไฟล์นี้ (config 2.3.0 ยังไม่มี จึงตกไปเป็น day_01) · ใช้รูปกบจาก ASSETS.snake_frog
+            · แทนเสียง/รูปปฏิกิริยานกฮูกด้วยเสียงผึ้งและแอนิเมชันผึ้ง · ลบปุ่ม bank/roll และลิงก์เครดิต (Z-dog: https://zzz.dog) · ระบุเวอร์ชัน gsap/zdog
+            · เปลี่ยน playground เป็น js/gonogo_day4_play.js
+            1.0.0 — สร้างจาก gonogo_day4_runtime.html
+            · ธีมใหม่ ผึ้ง: 
+-->
+
+    <!-- ============================================================ -->
+    <!-- ⚙️ ตั้งค่าของ runtime นี้ — แก้ตรงนี้ที่เดียว                  -->
+    <!--    (ต้องอยู่เหนือบรรทัดที่โหลด js/gonogo_day_config.js)          -->
+    <!-- ============================================================ -->
+    <script>
+    window.GONOGO_RUNTIME = {
+        day_id: 'day_04',        // วันของ runtime นี้ → เลือกข้อความ/เจดใน gonogo_day_config.js (DAYS.day_04) · ใช้เป็น mission_id ตอนบันทึกผล
+        theme:  'bee_frog',    // ชุดรูปที่ใช้ → ต้องเป็นชื่อที่มีใน gonogo_assets.js (สร้างในไฟล์นี้จาก ASSETS.snake_frog)
+        version: '1.5.2',      // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์ (gonogo_session.js อ่านค่านี้) · ตัวเลือกอื่น: project_id, activity_type, show_save_note
+        playground_for_child: true  // ให้เด็ก Kids Pass เห็นแมวหน้าสรุปจาก js/gonogo_day4_play.js (โค้ดของแพลตฟอร์ม) · สำเนาที่ Student แก้เองให้ตั้ง false
+
+    };
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>ภารกิจช่วยน้องผึ้งหนีกบ</title>
+ 
+    <link rel="stylesheet" href="css/gonogo.css">
+
+    <style id="bee-game">
+      /* v1.4.0: ข้อความใต้ตัวเลขหน้าสรุป ขึ้นบรรทัดใหม่ทีละสถานะ ไม่ตัดท้ายด้วย … (id ชนะ .stat-sub !important ของ CSS ร่วม) */
+      #stat-go-detail, #stat-nogo-detail { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; letter-spacing: normal !important; font-size: .78rem !important; line-height: 1.4 !important; }
+      #stat-go-detail .sd, #stat-nogo-detail .sd { display: block; margin-top: 3px; }
+      #stat-go-detail .sd.bad, #stat-nogo-detail .sd.bad { font-weight: 700; }
+
+#bee-tap {
+  --bw: min(98vw, 75vh, 720px); /* <--- ขยายพื้นที่เกือบเต็มความสูงและความกว้างหน้าจอ */
+  position: relative;
+  width: var(--bw) !important;
+  aspect-ratio: 4 / 3 !important;
+  margin: 0 auto;
+  cursor: pointer;
+  border-radius: 28px;
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+  box-sizing: border-box;
+}
+
+#bee-tap canvas.scene {
+  display: block;
+  width: 120% !important;           
+  height: 120% !important;         
+  box-sizing: border-box;
+  object-fit: fill;                 
+}
+
+
+/* กรอบสีเหลืองทองเวลาคุณกบโผล่ */
+#bee-tap.frog-on::after {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  border: 5px solid #FFC93C;
+  border-radius: 28px;
+  pointer-events: none;            // <--- สำคัญมาก: ช่วยให้แตะทะลุผ่านกรอบไปโดนน้องผึ้งได้ */
+  z-index: 3;
+  box-sizing: border-box;
+}
+
+      /* v1.5.1: รูปกบ (สัญญาณ) อยู่ในฉากเกม (#bee-tap) · ตำแหน่ง/ขนาดตามค่า Owner · โปร่งใส ไม่มีกรอบ (ทับค่าขาว+กรอบเหลืองทองของ gonogo_ui.js) */
+      html body #screen-game #stimulus-container { position: absolute !important; left: 0% !important; bottom: 18% !important; right: auto !important; top: auto !important; margin: 0 !important; z-index: 2; width: calc(var(--bw) * .35) !important; height: calc(var(--bw) * .35) !important; visibility: hidden; pointer-events: none; background: transparent !important; background-color: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+      html body #screen-game #stimulus-container.show { visibility: visible; }
+ 
+/* ลบกรอบนอกสุด (summary-card) — เฉพาะหน้า Day 4 */
+#screen-summary .summary-card {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+    </style>
+    <style id="bigger-text">
+      html { font-size: 18px; }
+      .app-header h1 { font-size: 2.1rem !important; }
+      .app-header .subtitle { font-size: 1.25rem !important; }
+      .version-badge { font-size: .9rem !important; }
+.roc-who { margin: 6px auto 0; font-size: .85rem; color: #4A4038; text-align: center; }
+.roc-who[hidden] { display: none; }
+.roc-who.ok { color: #2f855a; }
+.roc-who.warn { color: #b7791f; }
+.roc-fs { position: fixed; top: 6px; right: 6px; z-index: 60; min-height: 44px; padding: 6px 12px; border-radius: 12px;
+          border: 1px solid #d9e6f5; background: rgba(255,255,255,.92); font: inherit; font-size: .85rem; cursor: pointer; }
+.roc-fs[hidden] { display: none; }
+      .dna-combined-status { font-size: 1.1rem !important; }
+      .dna-toggle label { font-size: 1.15rem !important; }
+      #screen-instruction > p:nth-of-type(1) { font-size: 1.7rem !important; }
+      #screen-instruction > p:nth-of-type(2) { font-size: 1.3rem !important; }
+      .instruction-item .label { font-size: 1.5rem !important; }
+      .instruction-item .detail { font-size: 1.2rem !important; }
+      .trial-counter { font-size: 1.6rem !important; }
+      #game-status { font-size: 1.5rem !important; line-height: 1.35; }
+      .summary-card h2 { font-size: 2.2rem !important; }
+      .summary-card .message { font-size: 1.5rem !important; line-height: 1.35; }
+      .stat-item .number { font-size: 2.4rem !important; }
+      .stat-item .label { font-size: 1.2rem !important; }
+      .stat-item .number { white-space: nowrap; }
+      .stat-item .stat-sub { font-size: 1.05rem; line-height: 1.35; color: #8ab3c9; margin-top: 4px; }
+      .btn-primary, .btn-secondary { font-size: 1.25rem !important; }
+      .btn-secondary.small { font-size: 1.1rem !important; }
+
+      /* รูปแมวหน้าสรุปผล */
+      .summary-cat { width: min(88vw, 400px); margin: 0 auto 8px; }
+      .level-card { max-width: 520px; margin: 14px auto 18px; padding: 14px 18px; text-align: left; color: #f5e6c8; background: rgba(255,255,255,.07); border: 1px solid rgba(245,230,200,.22); border-radius: 16px; font-size: 1.08rem; line-height: 1.6; }
+      .level-card .lv-title { font-size: 1.45rem; font-weight: 700; margin-bottom: 4px; }
+      .level-card .lv-title small { font-size: 1.05rem; font-weight: 500; color: #8ab3c9; margin-left: 6px; }
+      .level-card .lv-row { margin: 2px 0; }
+      .level-card .lv-pill { display: inline-block; font-size: .95rem; font-weight: 600; background: #2f6f5e; color: #f5e6c8; border-radius: 999px; padding: 1px 12px; margin-left: 8px; white-space: nowrap; vertical-align: middle; }
+      .level-done { font-size: 1.1rem; color: #8ab3c9; margin: -4px 0 10px; text-align: center; line-height: 1.4; }
+      .feed-hint { display: none; text-align: center; font-size: 1.3rem; font-weight: 600; color: #f5e6c8; margin: 0 0 10px; line-height: 1.35; }
+      .summary-cat svg { width: 100%; height: auto; display: block; }
+      @keyframes catBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+      @keyframes catSob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+      @keyframes confFall { 0% { transform: translateY(-24px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(46px); opacity: 1; } }
+      .cat-bounce { animation: catBounce .8s ease-in-out infinite; }
+      .cat-sob { animation: catSob .55s ease-in-out infinite; }
+      .conf { animation: confFall 1.7s linear infinite; }
+      @keyframes foodFall {
+        0%   { transform: translate(0,-40px); opacity: 0; }
+        10%  { opacity: 1; }
+        85%  { opacity: 1; }
+        100% { transform: translate(var(--sway, 8px), 250px); opacity: 0; }
+      }
+      .food { animation: foodFall 3s linear infinite backwards; transform-box: fill-box; transform-origin: center; cursor: grab; }
+      .food.held { animation: none !important; cursor: grabbing; }
+      .food.eaten { pointer-events: none; }
+      @keyframes catMunch {
+        0%   { transform: scale(1,1); }
+        20%  { transform: scale(1.07,.93); }
+        40%  { transform: scale(.97,1.05); }
+        60%  { transform: scale(1.06,.95); }
+        80%  { transform: scale(.98,1.03); }
+        100% { transform: scale(1,1); }
+      }
+      .cat-munch { transform-box: fill-box; transform-origin: 50% 100%; animation: catMunch .65s ease-in-out; }
+      @keyframes heartUp {
+        0%   { transform: translate(0,0) scale(.5); opacity: 0; }
+        15%  { opacity: 1; }
+        100% { transform: translate(var(--hx,0px),-70px) scale(1.2); opacity: 0; }
+      }
+      /* ลูบแมว (ทุกคะแนนยกเว้น 0% และ 100%) */
+      .pet-cat { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .3s ease; }
+      svg.pet-on .pet-cat { transform: rotate(-2deg); }
+      @keyframes purrShake {
+        0%   { transform: translateX(-.8px) rotate(-1.5deg) scaleY(1); }
+        50%  { transform: translateX(.8px) rotate(-1.5deg) scaleY(1.012); }
+        100% { transform: translateX(-.8px) rotate(-1.5deg) scaleY(1); }
+      }
+      svg.pet-t3.purring .pet-cat, svg.pet-t4.purring .pet-cat { animation: purrShake .09s linear infinite; }
+      .pet-zone { cursor: pointer; }
+      .pet-eyes, .pet-closed, .pet-blush, .pet-tears, .pet-brows { transition: opacity .3s ease, transform .3s ease; }
+      .pet-closed { opacity: 0; }
+      .pet-blush { opacity: 0; }
+      .pet-lid { opacity: 0; transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); transition: transform .35s ease, opacity .2s ease; }
+      /* ระดับ 1: ร้องไห้อยู่ แต่ใจเย็นลงนิดหน่อย */
+      svg.pet-t1.pet-on .pet-tears { opacity: .3; }
+      svg.pet-t1.pet-on .pet-brows { transform: translateY(5px); }
+      svg.pet-t1.pet-on .cat-sob { animation-duration: 1.5s; }
+      /* ระดับ 2: หรี่ตาลงนิดหน่อย */
+      svg.pet-t2.pet-on .pet-lid { opacity: 1; transform: scaleY(.45); }
+      /* ระดับ 3-4: หลับตาพริ้ม ครางกรืด ๆ */
+      svg.pet-t3.pet-on .pet-eyes, svg.pet-t4.pet-on .pet-eyes { opacity: 0; }
+      svg.pet-t3.pet-on .pet-closed, svg.pet-t4.pet-on .pet-closed { opacity: 1; }
+      svg.pet-t3.pet-on .pet-blush { opacity: .7; }
+      /* 🤫 ความลับ: ลูบแมวนานเกิน 1 นาที (เฉพาะคะแนน 51–99%) แมวแกล้งระเบิด! */
+      @keyframes bombSwell {
+        0%   { transform: scale(1) translate(0,0); }
+        10%  { transform: scale(1.03) translate(-2px,1px); }
+        20%  { transform: scale(1.06) translate(2px,-1px); }
+        30%  { transform: scale(1.09) translate(-3px,1px); }
+        40%  { transform: scale(1.12) translate(3px,-2px); }
+        50%  { transform: scale(1.16) translate(-3px,2px); }
+        60%  { transform: scale(1.2) translate(4px,-2px); }
+        70%  { transform: scale(1.24) translate(-4px,2px); }
+        80%  { transform: scale(1.28) translate(4px,-3px); }
+        90%  { transform: scale(1.32) translate(-5px,3px); }
+        100% { transform: scale(1.36) translate(5px,-3px); }
+      }
+      @keyframes bombRed { 0% { filter: none; } 100% { filter: sepia(1) saturate(6) hue-rotate(-25deg) brightness(1.05); } }
+      svg.pet-bomb .pet-cat { animation: bombSwell 1.5s ease-in forwards, bombRed 1.5s ease-in forwards !important; transition: none; transform: none; }
+      .fx, .fx * { transform-box: fill-box; transform-origin: center; }
+      @keyframes boomFlash { 0% { opacity: .95; } 100% { opacity: 0; } }
+      @keyframes boomBall  { 0% { transform: scale(.1); opacity: 1; } 70% { opacity: .95; } 100% { transform: scale(1.8); opacity: 0; } }
+      @keyframes boomRing  { 0% { transform: scale(.2); opacity: 1; } 100% { transform: scale(2.8); opacity: 0; } }
+      @keyframes debrisFly {
+        0%   { transform: translate(0,0) rotate(0deg); opacity: 1; }
+        30%  { transform: translate(calc(var(--dx) * .85), calc(var(--dy) * .85 - 12px)) rotate(calc(var(--rot) * .4)); opacity: 1; }
+        65%  { transform: translate(calc(var(--dx) * .95 + var(--sway)), calc(var(--dy) + 70px)) rotate(calc(var(--rot) * .75)); opacity: 1; }
+        100% { transform: translate(calc(var(--dx) + var(--sway) * .4), calc(var(--dy) + 160px)) rotate(var(--rot)); opacity: 0; }
+      }
+      @keyframes boomText  { 0% { transform: scale(.2) rotate(-12deg); opacity: 0; } 25% { transform: scale(1.25) rotate(-6deg); opacity: 1; } 75% { transform: scale(1) rotate(-6deg); opacity: 1; } 100% { transform: scale(1.05) rotate(-6deg); opacity: 0; } }
+      @keyframes smokeUp   { 0% { transform: translate(0,0) scale(.5); opacity: 0; } 15% { opacity: .75; } 100% { transform: translate(var(--sx),-95px) scale(1.9); opacity: 0; } }
+      @keyframes pitIn     { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+      @keyframes eyeBlink  { 0%, 88%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.1); } }
+      @keyframes catReturn { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+      @keyframes shakeBox {
+        0%,100% { transform: translate(0,0) rotate(0); } 10% { transform: translate(-9px,4px) rotate(-1deg); }
+        20% { transform: translate(8px,-5px) rotate(1deg); } 30% { transform: translate(-7px,-3px) rotate(-1deg); }
+        40% { transform: translate(7px,5px) rotate(1deg); } 55% { transform: translate(-4px,2px); } 70% { transform: translate(3px,-2px); } 85% { transform: translate(-2px,1px); }
+      }
+      .screen-shake { animation: shakeBox .7s linear; }
+      svg.cat-return { animation: catReturn .7s ease-out; }
+      .fx-flash { animation: boomFlash .45s ease-out forwards; }
+      .fx-ball  { animation: boomBall .9s ease-out forwards; }
+      .fx-ring  { animation: boomRing .8s ease-out forwards; }
+      .fx-debris{ animation: debrisFly 2.6s cubic-bezier(.25,.6,.45,1) forwards; }
+      .fx-text  { animation: boomText 1.5s ease-out forwards; }
+      .fx-smoke { animation: smokeUp 2.4s ease-out infinite; opacity: 0; }
+      .fx-pit   { animation: pitIn .5s ease-out .2s both; }
+      .fx-eyes  { opacity: 0; transition: opacity .6s ease; }
+      .fx-eyes.on { opacity: 1; }
+      .fx-eyes .blink { animation: eyeBlink 2s ease-in-out infinite; }
+      .heart-pop { transform-box: fill-box; transform-origin: center; animation: heartUp 1.1s ease-out forwards; }
+    </style>
+    <style id="extra-style">
+
+    /* ---------- 🔤 ตัวหนังสือหล่น + ตัวน้อยมาเก็บ ---------- */
+    .fw { position: fixed; left: 0; top: 0; z-index: 53; white-space: nowrap; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; transform-origin: center; }
+    .fw::before { content: ''; position: absolute; inset: -8px; }          /* ขยายพื้นที่จับ */
+    .fw.held { cursor: grabbing; filter: drop-shadow(0 8px 6px rgba(0,0,0,.4)); }
+    .lw { position: fixed; left: 0; top: 0; z-index: 56; width: 46px; height: 46px; pointer-events: none; transform-origin: center; }
+    .lw svg { width: 100%; height: 100%; overflow: visible; display: block; }
+    .lw.walk svg { animation: lwWalk .28s ease-in-out infinite; }
+    .lw.hop svg { animation: lwHop .34s ease-out infinite; }
+    @keyframes lwWalk { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    @keyframes lwHop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-18px); } }
+</style>
+</head>
+<body>
+
+    <script>
+    /* ชื่อไฟล์กบจริง: ลองชื่อ _go_ ก่อน ถ้าไม่พบให้ลอง _nogo_ ในโฟลเดอร์ go (error ของ img ไม่ bubble จึงดักแบบ capture) */
+    document.addEventListener('error', function (e) {
+        var el = e.target, src = el && el.tagName === 'IMG' ? el.getAttribute('src') : '';
+        if (src && src.indexOf('/go/snake_frog_go_') !== -1) {
+            e.stopImmediatePropagation();
+            el.src = src.replace('/go/snake_frog_go_', '/go/snake_frog_nogo_');
+        }
+    }, true);
+    </script>
+
+    <nav style="display:none;">
+        <a id="login-link" href="#"></a>
+        <span id="user-display" class="hidden"></span>
+    </nav>
+
+    <div class="app" id="app">
+        <!-- HEADER -->
+        <div class="app-header">
+            <h1><span data-cfg="headerTitle">🐝 ภารกิจช่วยน้องผึ้งหนีกบ</span><span class="version-badge" id="version-badge">v</span>
+</h1>
+            <div class="subtitle" data-cfg="subtitle">แตะที่ตัวผึ้ง! (ฝึกหยุดก่อนรีบกด)</div>
+            <div id="roc-who" class="roc-who" hidden></div>
+            <div id="roc-save-note" class="roc-who" hidden></div>
+            <button id="roc-fs" class="roc-fs" type="button" aria-label="เต็มจอ">⛶ เต็มจอ</button>
+        </div>
+
+        <!-- DNA Combined Status -->
+        <div id="dnaCombinedStatus" class="dna-combined-status">
+            <span class="dna-icon">🎵</span>
+            DNA Music ของ
+            <span id="dnaOwnerName" class="owner-name">...</span>
+            <span class="status-text inactive" id="dnaStatusText">⏸️ กำลังตรวจสอบ DNA...</span>
+        </div>
+
+        <!-- DNA Toggle -->
+        <div class="dna-toggle">
+            <input type="checkbox" id="enableDna" />
+            <label for="enableDna">🎵 เปิดเพลง DNA ประกอบการฝึก</label>
+       </div>
+
+        <!-- ============================================================ -->
+        <!-- SCREEN: INSTRUCTION                                          -->
+        <!-- ============================================================ -->
+        <div class="screen active" id="screen-instruction">
+            <p style="font-size:20px; color:#f5e6c8; font-weight:600; margin-bottom:4px;" data-cfg="instructionTitle">🐝 กติกาง่าย ๆ</p>
+            <p style="font-size:15px; color:#8ab3c9; margin-bottom:16px;" data-cfg="instructionSub">กบจริงโผล่ ✋ แตะที่ตัวผึ้ง · กบหินโผล่ ห้ามแตะ ❌</p>
+            <div class="instruction-grid">
+                <div class="instruction-item go">
+                   <img src="assets/bee/bee-48x41.png" style="width: 40px; height: auto;" alt="bee" />               
+                   <span class="emoji-big">
+                         <img src="assets/snake_frog/go/snake_frog_go_01.png" alt="กบจริง" />
+                    </span>
+                    <div class="label" data-cfg="goLabel">กบจริง</div>
+                    <div class="detail" data-cfg="goDetail">✅ แตะที่ตัวผึ้ง!</div>
+                </div>
+                <div class="instruction-item nogo">
+                    <img src="assets/bee/bee-48x41.png" style="width: 50px; height: auto;" alt="bee" />             
+                    <span class="emoji-big">
+                     <img src="assets/snake_frog/nogo/snake_frog_nogo_01.png" alt="กบหิน"
+                         onerror="this.replaceWith(document.createTextNode('🪨'))" />
+                    </span>
+                    <div class="label" data-cfg="nogoLabel">กบหิน</div>
+                    <div class="detail" data-cfg="nogoDetail">❌ ห้ามแตะ!</div>
+                </div>
+            </div>
+
+            <!-- ปุ่มควบคุม -->
+            <div class="btn-group btn-group-row">
+                <button class="btn-primary" id="btn-start-game" data-cfg="startGameText">เริ่มเล่น</button>
+                <button class="btn-secondary" id="btn-explore" data-cfg="exploreText">🧭 กลับมาสำรวจ</button>
+                <button class="btn-secondary small" id="btn-view-report" data-cfg="viewReportText">📊 ดูรายงาน</button>
+                <button class="btn-secondary small" id="btn-breathing-instruction" data-cfg="breathingText">🧘 ฝึกหายใจ</button>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- SCREEN: GAME                                                -->
+        <!-- ============================================================ -->
+        <div class="screen" id="screen-game">
+            <div class="game-area">
+                <div class="trial-counter" id="trial-counter">ข้อที่ 1 / 12</div>
+ 
+<!--
+      SVG นี้ถูกซ่อนด้วย JS หลังดึง path พุ่มไม้ออกมาแล้ว (bushes เท่านั้นที่ active)
+      กลุ่มอื่น (sky, abduction, ufo, rock-*) ยังถูกคอมเมนต์ไว้เหมือนเดิม
+      ถ้าจะเปิดใช้ภายหลัง ให้ลบ svg.style.display="none" ใน script.js
+    -->
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 3000 1735">
+      <g class="bushes">
+        <g class="bush">
+          <path fill="#8b9" d="M2997.8 1732.6c4.2-11.8-.9-25.8-12.9-33.3-5.3-3.4-11.3-5-17-4.9 6.7-18-1-39.8-19.6-51.5-19.3-12.2-43.4-9.2-56.5 6.2-1.1-1.1-2.4-2-3.8-2.8-9.6-6.1-21.4-5.4-29.1.7-1.4-2.1-3.3-4-5.7-5.5-5-3.1-10.8-3.7-15.5-2 0-9.4-5.1-19.1-14.3-24.9-5.3-3.4-11.3-5-17-4.9 6.7-18-1-39.8-19.6-51.5-19.3-12.2-43.4-9.2-56.5 6.2-1.1-1.1-2.4-2-3.8-2.8-6-3.8-12.8-5-19-3.8-1.1-3.7-3.5-7-7-9.5 4.2-11.8-.9-25.8-12.9-33.3-5.3-3.4-11.3-5-17-4.9 6.7-18-1-39.8-19.6-51.5-19.3-12.2-43.4-9.2-56.5 6.2-1.1-1.1-2.4-2-3.8-2.8-9.1-5.8-20.3-5.6-28-.2-2.2-2.8-4.9-5.3-8.2-7.4-5.3-3.4-11.3-5-17-4.9 6.7-18 .2-42-19.6-51.5-38.4-18.5-63.4 15.2-64.3 21-1.5-.3-3.1-.4-4.7-.4-11.4 0-21 6.8-24.3 16.1-2.3-1-4.9-1.6-7.7-1.6-5.9 0-11.1 2.6-14.2 6.6-5-8-14.5-13.4-25.4-13.4-6.3 0-12.2 1.8-17 4.9-3.9-18.8-22.1-33.1-44.1-33.1-22.8 0-41.6 15.4-44.5 35.4-1.5-.3-3.1-.4-4.7-.4-7.1 0-13.5 2.6-18.1 6.9-2.9-2.5-6.7-4.1-11-4.3-2.7-12.2-14.5-21.3-28.7-21.3-6.3 0-12.2 1.8-17 4.9-.9-4.3-2.5-8.3-4.7-11.9-2.2.5-4.6-.3-5.9-2.3-9.7-13.8-28.5-20.9-47.5-16.3-2.7.7-5.4 1.6-7.8 2.6-12.1 6.1-20.7 17.2-22.6 30.2-1.1-.2-2.3-.3-3.5-.4-.6 2.6-1 5.2-1.1 7.8-.1 2.6-1.8 4.7-4.3 5.3h-.2c-9.5 2.3-16.5 9.1-18.9 17.2-.7 2.2-2.7 3.8-5 3.9-1.2.1-2.5.2-3.7.5-9 2.2-14.9 10.4-13.4 18.7l-.4.1c-3.3-6.7-11.5-10.4-19.7-8.4-1.2.3-2.4.7-3.5 1.2-2.1 1-4.6.5-6.2-1.2-5.9-6-15.3-8.9-24.7-6.6h-.2c-2.4.6-5-.4-6.2-2.6-8.8-16.2-29.1-24.8-49.7-19.8-18.9 4.6-32.4 19.6-34.7 36.3-.4 3-3.1 5.3-6.2 4.9-3.8-.5-7.8-.3-11.8.7-12.6 3.1-21.5 13.2-22.7 24.4-.2 1.9-1.4 3.4-3.1 4.2-1.6.8-3.1 1.8-4.3 2.9-1.5 1.4-3.7 1.9-5.7 1.2-4.8-1.8-10.4-2.3-15.9-.9h-.2c-2.4.6-5-.4-6.2-2.6-8.8-16.2-29.1-24.8-49.7-19.8-18.9 4.6-32.4 19.6-34.7 36.3-.4 3-3.1 5.3-6.2 4.9-3.8-.5-7.8-.3-11.8.7-8.6 2.1-15.4 7.4-19.3 14.1-1.3 2.3-4.2 3.4-6.7 2.5-3.3-1.2-7.1-1.5-10.9-.6-1.3.3-2.5.7-3.6 1.3-2.1 1-4.5.4-6.2-1.2-4.4-4.5-10.6-7.2-17.4-7.3-1.9-.1-3.7-1.2-4.6-2.9-5.3-9.2-14.1-16.8-25.4-20.8-14.6-5.2-29.9-3-41.2 4.5-.2.2-.5.3-.7.4-3.5 1.6-6.8 3.5-9.7 5.8-2 1.5-4.7 1.6-6.7.1-2.5-1.9-5.4-3.5-8.7-4.7-2.3-.8-4.6-1.3-6.8-1.6-2.3-.3-4.1-2-4.7-4.2-2-7.8-8.1-14.8-16.9-17.9-.1 0-.1 0-.2-.1-2.4-.8-3.9-3.2-3.7-5.8 1.4-18.3-10.8-36.6-30.7-43.6-18.4-6.5-37.8-1.4-48.9 11.4-2 2.3-5.5 2.7-7.8.7-2.9-2.5-6.3-4.5-10.2-5.9-12.3-4.4-25.2-.7-32.4 8-1.2 1.4-3 2.1-4.9 1.8-1.8-.2-3.6-.2-5.2.1-2.1.3-4.2-.4-5.4-2.1-3-4.2-7.4-7.6-12.8-9.5-.1 0-.1 0-.2-.1-2.4-.8-4.1-3.2-3.7-5.8 7.1-48.9-64.5-56.3-79.7-32.3-1.6 2.6-5.5 2.7-7.8.7-2.9-2.5-6.3-4.5-10.2-5.9-8.3-3-17-2.3-23.9 1.2-2.4 1.2-5.3.6-6.9-1.6-.3-.5-.7-.9-1.1-1.3-.3.9-.5 1.8-.7 2.7-4.8-3.1-10.6-4.9-17-4.9-10.9 0-20.4 5.4-25.4 13.4-3.2-4-8.4-6.6-14.2-6.6-2.8 0-5.4.6-7.7 1.6-3.3-9.3-12.9-16.1-24.3-16.1-1.6 0-3.2.1-4.7.4-2.8-20-21.6-35.4-44.5-35.4-21.9 0-40.2 14.3-44.1 33.1-4.8-3.1-10.6-4.9-17-4.9-14.2 0-26 9.2-28.7 21.3-9.2.5-16.5 7.4-16.5 15.8 0 1.1.1 2.1.4 3.2h-.8c.2-1 .4-2.1.4-3.2 0-8.4-7.3-15.3-16.5-15.8-2.7-12.2-14.5-21.3-28.7-21.3-6.3 0-12.2 1.8-17 4.9-1.1-5.4-3.4-10.4-6.6-14.8-.4.4-.7.8-1.1 1.2-3-5.2-7.1-9.6-12-12.9-7-4.1-15.4-6.5-24.4-6.5-22.8 0-41.6 15.4-44.5 35.4-.8-.2-1.7-.3-2.6-.3-.9 4.4-1 9-.2 13.6-1.5.2-3.1.6-4.6 1.1-10.9 3.5-17.9 12.9-18.2 22.7-2.5-.3-5.2 0-7.8.8-5.6 1.8-9.8 5.9-11.5 10.6-7.2-6.1-17.9-8.3-28.3-5-6 1.9-11.1 5.4-14.7 9.8-9.4-16.7-31.1-24.8-52.1-18.1-21.7 7-34.9 27.3-31.6 47.3-1.5.2-3.1.6-4.6 1.1-6.8 2.2-12.1 6.6-15.1 12.1-3.5-1.5-7.6-1.9-11.8-.7-6.3-10.8-20.3-15.9-33.8-11.5-6 1.9-11.1 5.4-14.7 9.8-9.4-16.7-31.1-24.8-52.1-18.1-21.7 7-34.9 27.3-31.6 47.3-1.5.2-3.1.6-4.6 1.1-10.3 3.3-17.3 11.9-18.2 21.4-3.6-.1-7.2.3-11 1.5-6 1.9-11.1 5.4-14.7 9.8-9.4-16.7-31.1-24.8-52.1-18.1-21.7 7-34.9 27.3-31.6 47.3-1.5.2-3.1.6-4.6 1.1-10.9 3.5-17.9 12.9-18.2 22.7-2.5-.3-5.2 0-7.8.8-5.6 1.8-9.8 5.9-11.5 10.6-7.2-6.1-17.9-8.3-28.3-5-6 1.9-11.1 5.4-14.7 9.8-9.4-16.7-31.1-24.8-52.1-18.1-21.7 7-34.9 27.3-31.6 47.3-1.5.2-3.1.6-4.6 1.1-6.8 2.2-12.1 6.6-15.1 12.1-3.5-1.5-7.6-1.9-11.8-.7-4.6-11.7-18.6-16.7-32.1-12.4-6 1.9-11.1 5.4-14.7 9.8-9.4-16.7-31.1-24.8-52.1-18.1-21.7 7-34.9 27.3-31.6 47.3-1.5.2-3.1.6-4.6 1.1-10.9 3.5-17.9 12.9-18.2 22.7-2.5-.3-5.1.4-7.8.8C6.5 1719 1.2 1732 0 1747.6h2050.4v-2.1h955.8c-1.1-4.9-3.8-9.7-8.4-12.9z" class="bush-back" opacity=".8" />
+          <path fill="#8e8" d="M3795.8 1730.6c4.2-11.8-.9-25.8-12.9-33.3-5.3-3.4-11.3-5-17-4.9 6.7-18-1-39.8-19.6-51.5-19.3-12.2-43.4-9.2-56.5 6.2-1.1-1.1-2.4-2-3.8-2.8-9.6-6.1-21.4-5.4-29.1.7-1.4-2.1-3.3-4-5.7-5.5-5-3.1-10.8-3.7-15.5-2 0-9.4-5.1-19.1-14.3-24.9-5.3-3.4-11.3-5-17-4.9 6.7-18-1-39.8-19.6-51.5-19.3-12.2-43.4-9.2-56.5 6.2-1.1-1.1-2.4-2-3.8-2.8-6-3.8-12.8-5-19-3.8-1.1-3.7-3.5-7-7-9.5 4.2-11.8-.9-25.8-12.9-33.3-5.3-3.4-11.3-5-17-4.9 6.7-18-1-39.8-19.6-51.5-19.3-12.2-43.4-9.2-56.5 6.2-1.1-1.1-2.4-2-3.8-2.8-9.1-5.8-20.3-5.6-28-.2-2.2-2.8-4.9-5.3-8.2-7.4-5.3-3.4-11.3-5-17-4.9 6.7-18 .2-42-19.6-51.5-38.4-18.5-63.4 15.2-64.3 21-1.5-.3-3.1-.4-4.7-.4-11.4 0-21 6.8-24.3 16.1-2.3-1-4.9-1.6-7.7-1.6-5.9 0-11.1 2.6-14.2 6.6-5-8-14.5-13.4-25.4-13.4-6.3 0-12.2 1.8-17 4.9-3.9-18.8-22.1-33.1-44.1-33.1-22.8 0-41.6 15.4-44.5 35.4-1.5-.3-3.1-.4-4.7-.4-7.1 0-13.5 2.6-18.1 6.9-2.9-2.5-6.7-4.1-11-4.3-2.7-12.2-14.5-21.3-28.7-21.3-6.3 0-12.2 1.8-17 4.9-.9-4.3-2.5-8.3-4.7-11.9-2.2.5-4.6-.3-5.9-2.3-9.7-13.8-28.5-20.9-47.5-16.3-2.7.7-5.4 1.6-7.8 2.6-12.1 6.1-20.7 17.2-22.6 30.2-1.1-.2-2.3-.3-3.5-.4-.6 2.6-1 5.2-1.1 7.8-.1 2.6-1.8 4.7-4.3 5.3h-.2c-9.5 2.3-16.5 9.1-18.9 17.2-.7 2.2-2.7 3.8-5 3.9-1.2.1-2.5.2-3.7.5-9 2.2-14.9 10.4-13.4 18.7l-.4.1c-3.3-6.7-11.5-10.4-19.7-8.4-1.2.3-2.4.7-3.5 1.2-2.1 1-4.6.5-6.2-1.2-5.9-6-15.3-8.9-24.7-6.6h-.2c-2.4.6-5-.4-6.2-2.6-8.8-16.2-29.1-24.8-49.7-19.8-18.9 4.6-32.4 19.6-34.7 36.3-.4 3-3.1 5.3-6.2 4.9-3.8-.5-7.8-.3-11.8.7-12.6 3.1-21.5 13.2-22.7 24.4-.2 1.9-1.4 3.4-3.1 4.2-1.6.8-3.1 1.8-4.3 2.9-1.5 1.4-3.7 1.9-5.7 1.2-4.8-1.8-10.4-2.3-15.9-.9h-.2c-2.4.6-5-.4-6.2-2.6-8.8-16.2-29.1-24.8-49.7-19.8-18.9 4.6-32.4 19.6-34.7 36.3-.4 3-3.1 5.3-6.2 4.9-3.8-.5-7.8-.3-11.8.7-8.6 2.1-15.4 7.4-19.3 14.1-1.3 2.3-4.2 3.4-6.7 2.5-3.3-1.2-7.1-1.5-10.9-.6-1.3.3-2.5.7-3.6 1.3-2.1 1-4.5.4-6.2-1.2-4.4-4.5-10.6-7.2-17.4-7.3-1.9-.1-3.7-1.2-4.6-2.9-5.3-9.2-14.1-16.8-25.4-20.8-14.6-5.2-29.9-3-41.2 4.5-.2.2-.5.3-.7.4-3.5 1.6-6.8 3.5-9.7 5.8-2 1.5-4.7 1.6-6.7.1-2.5-1.9-5.4-3.5-8.7-4.7-2.3-.8-4.6-1.3-6.8-1.6-2.3-.3-4.1-2-4.7-4.2-2-7.8-8.1-14.8-16.9-17.9-.1 0-.1 0-.2-.1-2.4-.8-3.9-3.2-3.7-5.8 1.4-18.3-10.8-36.6-30.7-43.6-18.4-6.5-37.8-1.4-48.9 11.4-2 2.3-5.5 2.7-7.8.7-2.9-2.5-6.3-4.5-10.2-5.9-12.3-4.4-25.2-.7-32.4 8-1.2 1.4-3 2.1-4.9 1.8-1.8-.2-3.6-.2-5.2.1-2.1.3-4.2-.4-5.4-2.1-3-4.2-7.4-7.6-12.8-9.5-.1 0-.1 0-.2-.1-2.4-.8-4.1-3.2-3.7-5.8 7.1-48.9-64.5-56.3-79.7-32.3-1.6 2.6-5.5 2.7-7.8.7-2.9-2.5-6.3-4.5-10.2-5.9-8.3-3-17-2.3-23.9 1.2-2.4 1.2-5.3.6-6.9-1.6-.3-.5-.7-.9-1.1-1.3-.3.9-.5 1.8-.7 2.7-4.8-3.1-10.6-4.9-17-4.9-10.9 0-20.4 5.4-25.4 13.4-3.2-4-8.4-6.6-14.2-6.6-2.8 0-5.4.6-7.7 1.6-3.3-9.3-12.9-16.1-24.3-16.1-1.6 0-3.2.1-4.7.4-2.8-20-21.6-35.4-44.5-35.4-21.9 0-40.2 14.3-44.1 33.1-4.8-3.1-10.6-4.9-17-4.9-14.2 0-26 9.2-28.7 21.3-9.2.5-16.5 7.4-16.5 15.8 0 1.1.1 2.1.4 3.2h-.8c.2-1 .4-2.1.4-3.2 0-8.4-7.3-15.3-16.5-15.8-2.7-12.2-14.5-21.3-28.7-21.3-6.3 0-12.2 1.8-17 4.9-1.1-5.4-3.4-10.4-6.6-14.8-.4.4-.7.8-1.1 1.2-3-5.2-7.1-9.6-12-12.9-7-4.1-15.4-6.5-24.4-6.5-22.8 0-41.6 15.4-44.5 35.4-.8-.2-1.7-.3-2.6-.3-.9 4.4-1 9-.2 13.6-1.5.2-3.1.6-4.6 1.1-10.9 3.5-17.9 12.9-18.2 22.7-2.5-.3-5.2 0-7.8.8-5.6 1.8-9.8 5.9-11.5 10.6-7.2-6.1-17.9-8.3-28.3-5-6 1.9-11.1 5.4-14.7 9.8-9.4-16.7-31.1-24.8-52.1-18.1-21.7 7-34.9 27.3-31.6 47.3-1.5.2-3.1.6-4.6 1.1-6.8 2.2-12.1 6.6-15.1 12.1-3.5-1.5-7.6-1.9-11.8-.7-6.3-10.8-20.3-15.9-33.8-11.5-6 1.9-11.1 5.4-14.7 9.8-9.4-16.7-31.1-24.8-52.1-18.1-21.7 7-34.9 27.3-31.6 47.3-1.5.2-3.1.6-4.6 1.1-10.3 3.3-17.3 11.9-18.2 21.4-3.6-.1-7.2.3-11 1.5-6 1.9-11.1 5.4-14.7 9.8-9.4-16.7-31.1-24.8-52.1-18.1-21.7 7-34.9 27.3-31.6 47.3-1.5.2-3.1.6-4.6 1.1-10.9 3.5-17.9 12.9-18.2 22.7-2.5-.3-5.2 0-7.8.8-5.6 1.8-9.8 5.9-11.5 10.6-7.2-6.1-17.9-8.3-28.3-5-6 1.9-11.1 5.4-14.7 9.8-9.4-16.7-31.1-24.8-52.1-18.1-21.7 7-34.9 27.3-31.6 47.3-1.5.2-3.1.6-4.6 1.1-6.8 2.2-12.1 6.6-15.1 12.1-3.5-1.5-7.6-1.9-11.8-.7-4.6-11.7-18.6-16.7-32.1-12.4-6 1.9-11.1 5.4-14.7 9.8-9.4-16.7-31.1-24.8-52.1-18.1-21.7 7-34.9 27.3-31.6 47.3-1.5.2-3.1.6-4.6 1.1-10.9 3.5-17.9 12.9-18.2 22.7-2.5-.3-5.1.4-7.8.8-13.6 2.1-18.9 15.1-20.1 30.7h2050.4v-2.1h955.8c-1.1-4.9-3.8-9.7-8.4-12.9z" class="bush-front" opacity=".4" />
+        </g>
+        <g class="bush_2">
+          <path fill="#5f5" d="M6007.8 1732.6c4.2-11.8-.9-25.8-12.9-33.3-5.3-3.4-11.3-5-17-4.9 6.7-18-1-39.8-19.6-51.5-19.3-12.2-43.4-9.2-56.5 6.2-1.1-1.1-2.4-2-3.8-2.8-9.6-6.1-21.4-5.4-29.1.7-1.4-2.1-3.3-4-5.7-5.5-5-3.1-10.8-3.7-15.5-2 0-9.4-5.1-19.1-14.3-24.9-5.3-3.4-11.3-5-17-4.9 6.7-18-1-39.8-19.6-51.5-19.3-12.2-43.4-9.2-56.5 6.2-1.1-1.1-2.4-2-3.8-2.8-6-3.8-12.8-5-19-3.8-1.1-3.7-3.5-7-7-9.5 4.2-11.8-.9-25.8-12.9-33.3-5.3-3.4-11.3-5-17-4.9 6.7-18-1-39.8-19.6-51.5-19.3-12.2-43.4-9.2-56.5 6.2-1.1-1.1-2.4-2-3.8-2.8-9.1-5.8-20.3-5.6-28-.2-2.2-2.8-4.9-5.3-8.2-7.4-5.3-3.4-11.3-5-17-4.9 6.7-18 .2-42-19.6-51.5-38.4-18.5-63.4 15.2-64.3 21-1.5-.3-3.1-.4-4.7-.4-11.4 0-21 6.8-24.3 16.1-2.3-1-4.9-1.6-7.7-1.6-5.9 0-11.1 2.6-14.2 6.6-5-8-14.5-13.4-25.4-13.4-6.3 0-12.2 1.8-17 4.9-3.9-18.8-22.1-33.1-44.1-33.1-22.8 0-41.6 15.4-44.5 35.4-1.5-.3-3.1-.4-4.7-.4-7.1 0-13.5 2.6-18.1 6.9-2.9-2.5-6.7-4.1-11-4.3-2.7-12.2-14.5-21.3-28.7-21.3-6.3 0-12.2 1.8-17 4.9-.9-4.3-2.5-8.3-4.7-11.9-2.2.5-4.6-.3-5.9-2.3-9.7-13.8-28.5-20.9-47.5-16.3-2.7.7-5.4 1.6-7.8 2.6-12.1 6.1-20.7 17.2-22.6 30.2-1.1-.2-2.3-.3-3.5-.4-.6 2.6-1 5.2-1.1 7.8-.1 2.6-1.8 4.7-4.3 5.3h-.2c-9.5 2.3-16.5 9.1-18.9 17.2-.7 2.2-2.7 3.8-5 3.9-1.2.1-2.5.2-3.7.5-9 2.2-14.9 10.4-13.4 18.7l-.4.1c-3.3-6.7-11.5-10.4-19.7-8.4-1.2.3-2.4.7-3.5 1.2-2.1 1-4.6.5-6.2-1.2-5.9-6-15.3-8.9-24.7-6.6h-.2c-2.4.6-5-.4-6.2-2.6-8.8-16.2-29.1-24.8-49.7-19.8-18.9 4.6-32.4 19.6-34.7 36.3-.4 3-3.1 5.3-6.2 4.9-3.8-.5-7.8-.3-11.8.7-12.6 3.1-21.5 13.2-22.7 24.4-.2 1.9-1.4 3.4-3.1 4.2-1.6.8-3.1 1.8-4.3 2.9-1.5 1.4-3.7 1.9-5.7 1.2-4.8-1.8-10.4-2.3-15.9-.9h-.2c-2.4.6-5-.4-6.2-2.6-8.8-16.2-29.1-24.8-49.7-19.8-18.9 4.6-32.4 19.6-34.7 36.3-.4 3-3.1 5.3-6.2 4.9-3.8-.5-7.8-.3-11.8.7-8.6 2.1-15.4 7.4-19.3 14.1-1.3 2.3-4.2 3.4-6.7 2.5-3.3-1.2-7.1-1.5-10.9-.6-1.3.3-2.5.7-3.6 1.3-2.1 1-4.5.4-6.2-1.2-4.4-4.5-10.6-7.2-17.4-7.3-1.9-.1-3.7-1.2-4.6-2.9-5.3-9.2-14.1-16.8-25.4-20.8-14.6-5.2-29.9-3-41.2 4.5-.2.2-.5.3-.7.4-3.5 1.6-6.8 3.5-9.7 5.8-2 1.5-4.7 1.6-6.7.1-2.5-1.9-5.4-3.5-8.7-4.7-2.3-.8-4.6-1.3-6.8-1.6-2.3-.3-4.1-2-4.7-4.2-2-7.8-8.1-14.8-16.9-17.9-.1 0-.1 0-.2-.1-2.4-.8-3.9-3.2-3.7-5.8 1.4-18.3-10.8-36.6-30.7-43.6-18.4-6.5-37.8-1.4-48.9 11.4-2 2.3-5.5 2.7-7.8.7-2.9-2.5-6.3-4.5-10.2-5.9-12.3-4.4-25.2-.7-32.4 8-1.2 1.4-3 2.1-4.9 1.8-1.8-.2-3.6-.2-5.2.1-2.1.3-4.2-.4-5.4-2.1-3-4.2-7.4-7.6-12.8-9.5-.1 0-.1 0-.2-.1-2.4-.8-4.1-3.2-3.7-5.8 7.1-48.9-64.5-56.3-79.7-32.3-1.6 2.6-5.5 2.7-7.8.7-2.9-2.5-6.3-4.5-10.2-5.9-8.3-3-17-2.3-23.9 1.2-2.4 1.2-5.3.6-6.9-1.6-.3-.5-.7-.9-1.1-1.3-.3.9-.5 1.8-.7 2.7-4.8-3.1-10.6-4.9-17-4.9-10.9 0-20.4 5.4-25.4 13.4-3.2-4-8.4-6.6-14.2-6.6-2.8 0-5.4.6-7.7 1.6-3.3-9.3-12.9-16.1-24.3-16.1-1.6 0-3.2.1-4.7.4-2.8-20-21.6-35.4-44.5-35.4-21.9 0-40.2 14.3-44.1 33.1-4.8-3.1-10.6-4.9-17-4.9-14.2 0-26 9.2-28.7 21.3-9.2.5-16.5 7.4-16.5 15.8 0 1.1.1 2.1.4 3.2h-.8c.2-1 .4-2.1.4-3.2 0-8.4-7.3-15.3-16.5-15.8-2.7-12.2-14.5-21.3-28.7-21.3-6.3 0-12.2 1.8-17 4.9-1.1-5.4-3.4-10.4-6.6-14.8-.4.4-.7.8-1.1 1.2-3-5.2-7.1-9.6-12-12.9-7-4.1-15.4-6.5-24.4-6.5-22.8 0-41.6 15.4-44.5 35.4-.8-.2-1.7-.3-2.6-.3-.9 4.4-1 9-.2 13.6-1.5.2-3.1.6-4.6 1.1-10.9 3.5-17.9 12.9-18.2 22.7-2.5-.3-5.2 0-7.8.8-5.6 1.8-9.8 5.9-11.5 10.6-7.2-6.1-17.9-8.3-28.3-5-6 1.9-11.1 5.4-14.7 9.8-9.4-16.7-31.1-24.8-52.1-18.1-21.7 7-34.9 27.3-31.6 47.3-1.5.2-3.1.6-4.6 1.1-6.8 2.2-12.1 6.6-15.1 12.1-3.5-1.5-7.6-1.9-11.8-.7-6.3-10.8-20.3-15.9-33.8-11.5-6 1.9-11.1 5.4-14.7 9.8-9.4-16.7-31.1-24.8-52.1-18.1-21.7 7-34.9 27.3-31.6 47.3-1.5.2-3.1.6-4.6 1.1-10.3 3.3-17.3 11.9-18.2 21.4-3.6-.1-7.2.3-11 1.5-6 1.9-11.1 5.4-14.7 9.8-9.4-16.7-31.1-24.8-52.1-18.1-21.7 7-34.9 27.3-31.6 47.3-1.5.2-3.1.6-4.6 1.1-10.9 3.5-17.9 12.9-18.2 22.7-2.5-.3-5.2 0-7.8.8-5.6 1.8-9.8 5.9-11.5 10.6-7.2-6.1-17.9-8.3-28.3-5-6 1.9-11.1 5.4-14.7 9.8-9.4-16.7-31.1-24.8-52.1-18.1-21.7 7-34.9 27.3-31.6 47.3-1.5.2-3.1.6-4.6 1.1-6.8 2.2-12.1 6.6-15.1 12.1-3.5-1.5-7.6-1.9-11.8-.7-4.6-11.7-18.6-16.7-32.1-12.4-6 1.9-11.1 5.4-14.7 9.8-9.4-16.7-31.1-24.8-52.1-18.1-21.7 7-34.9 27.3-31.6 47.3-1.5.2-3.1.6-4.6 1.1-10.9 3.5-17.9 12.9-18.2 22.7-2.5-.3-5.1.4-7.8.8-13.6 2.1-18.9 15.1-20.1 30.7h2050.4v-2.1h955.8c-1.1-4.9-3.8-9.7-8.4-12.9z" class="bush-back_2" opacity=".8" />
+          <path fill="#fff" d="M6805.8 1730.6c4.2-11.8-.9-25.8-12.9-33.3-5.3-3.4-11.3-5-17-4.9 6.7-18-1-39.8-19.6-51.5-19.3-12.2-43.4-9.2-56.5 6.2-1.1-1.1-2.4-2-3.8-2.8-9.6-6.1-21.4-5.4-29.1.7-1.4-2.1-3.3-4-5.7-5.5-5-3.1-10.8-3.7-15.5-2 0-9.4-5.1-19.1-14.3-24.9-5.3-3.4-11.3-5-17-4.9 6.7-18-1-39.8-19.6-51.5-19.3-12.2-43.4-9.2-56.5 6.2-1.1-1.1-2.4-2-3.8-2.8-6-3.8-12.8-5-19-3.8-1.1-3.7-3.5-7-7-9.5 4.2-11.8-.9-25.8-12.9-33.3-5.3-3.4-11.3-5-17-4.9 6.7-18-1-39.8-19.6-51.5-19.3-12.2-43.4-9.2-56.5 6.2-1.1-1.1-2.4-2-3.8-2.8-9.1-5.8-20.3-5.6-28-.2-2.2-2.8-4.9-5.3-8.2-7.4-5.3-3.4-11.3-5-17-4.9 6.7-18 .2-42-19.6-51.5-38.4-18.5-63.4 15.2-64.3 21-1.5-.3-3.1-.4-4.7-.4-11.4 0-21 6.8-24.3 16.1-2.3-1-4.9-1.6-7.7-1.6-5.9 0-11.1 2.6-14.2 6.6-5-8-14.5-13.4-25.4-13.4-6.3 0-12.2 1.8-17 4.9-3.9-18.8-22.1-33.1-44.1-33.1-22.8 0-41.6 15.4-44.5 35.4-1.5-.3-3.1-.4-4.7-.4-7.1 0-13.5 2.6-18.1 6.9-2.9-2.5-6.7-4.1-11-4.3-2.7-12.2-14.5-21.3-28.7-21.3-6.3 0-12.2 1.8-17 4.9-.9-4.3-2.5-8.3-4.7-11.9-2.2.5-4.6-.3-5.9-2.3-9.7-13.8-28.5-20.9-47.5-16.3-2.7.7-5.4 1.6-7.8 2.6-12.1 6.1-20.7 17.2-22.6 30.2-1.1-.2-2.3-.3-3.5-.4-.6 2.6-1 5.2-1.1 7.8-.1 2.6-1.8 4.7-4.3 5.3h-.2c-9.5 2.3-16.5 9.1-18.9 17.2-.7 2.2-2.7 3.8-5 3.9-1.2.1-2.5.2-3.7.5-9 2.2-14.9 10.4-13.4 18.7l-.4.1c-3.3-6.7-11.5-10.4-19.7-8.4-1.2.3-2.4.7-3.5 1.2-2.1 1-4.6.5-6.2-1.2-5.9-6-15.3-8.9-24.7-6.6h-.2c-2.4.6-5-.4-6.2-2.6-8.8-16.2-29.1-24.8-49.7-19.8-18.9 4.6-32.4 19.6-34.7 36.3-.4 3-3.1 5.3-6.2 4.9-3.8-.5-7.8-.3-11.8.7-12.6 3.1-21.5 13.2-22.7 24.4-.2 1.9-1.4 3.4-3.1 4.2-1.6.8-3.1 1.8-4.3 2.9-1.5 1.4-3.7 1.9-5.7 1.2-4.8-1.8-10.4-2.3-15.9-.9h-.2c-2.4.6-5-.4-6.2-2.6-8.8-16.2-29.1-24.8-49.7-19.8-18.9 4.6-32.4 19.6-34.7 36.3-.4 3-3.1 5.3-6.2 4.9-3.8-.5-7.8-.3-11.8.7-8.6 2.1-15.4 7.4-19.3 14.1-1.3 2.3-4.2 3.4-6.7 2.5-3.3-1.2-7.1-1.5-10.9-.6-1.3.3-2.5.7-3.6 1.3-2.1 1-4.5.4-6.2-1.2-4.4-4.5-10.6-7.2-17.4-7.3-1.9-.1-3.7-1.2-4.6-2.9-5.3-9.2-14.1-16.8-25.4-20.8-14.6-5.2-29.9-3-41.2 4.5-.2.2-.5.3-.7.4-3.5 1.6-6.8 3.5-9.7 5.8-2 1.5-4.7 1.6-6.7.1-2.5-1.9-5.4-3.5-8.7-4.7-2.3-.8-4.6-1.3-6.8-1.6-2.3-.3-4.1-2-4.7-4.2-2-7.8-8.1-14.8-16.9-17.9-.1 0-.1 0-.2-.1-2.4-.8-3.9-3.2-3.7-5.8 1.4-18.3-10.8-36.6-30.7-43.6-18.4-6.5-37.8-1.4-48.9 11.4-2 2.3-5.5 2.7-7.8.7-2.9-2.5-6.3-4.5-10.2-5.9-12.3-4.4-25.2-.7-32.4 8-1.2 1.4-3 2.1-4.9 1.8-1.8-.2-3.6-.2-5.2.1-2.1.3-4.2-.4-5.4-2.1-3-4.2-7.4-7.6-12.8-9.5-.1 0-.1 0-.2-.1-2.4-.8-4.1-3.2-3.7-5.8 7.1-48.9-64.5-56.3-79.7-32.3-1.6 2.6-5.5 2.7-7.8.7-2.9-2.5-6.3-4.5-10.2-5.9-8.3-3-17-2.3-23.9 1.2-2.4 1.2-5.3.6-6.9-1.6-.3-.5-.7-.9-1.1-1.3-.3.9-.5 1.8-.7 2.7-4.8-3.1-10.6-4.9-17-4.9-10.9 0-20.4 5.4-25.4 13.4-3.2-4-8.4-6.6-14.2-6.6-2.8 0-5.4.6-7.7 1.6-3.3-9.3-12.9-16.1-24.3-16.1-1.6 0-3.2.1-4.7.4-2.8-20-21.6-35.4-44.5-35.4-21.9 0-40.2 14.3-44.1 33.1-4.8-3.1-10.6-4.9-17-4.9-14.2 0-26 9.2-28.7 21.3-9.2.5-16.5 7.4-16.5 15.8 0 1.1.1 2.1.4 3.2h-.8c.2-1 .4-2.1.4-3.2 0-8.4-7.3-15.3-16.5-15.8-2.7-12.2-14.5-21.3-28.7-21.3-6.3 0-12.2 1.8-17 4.9-1.1-5.4-3.4-10.4-6.6-14.8-.4.4-.7.8-1.1 1.2-3-5.2-7.1-9.6-12-12.9-7-4.1-15.4-6.5-24.4-6.5-22.8 0-41.6 15.4-44.5 35.4-.8-.2-1.7-.3-2.6-.3-.9 4.4-1 9-.2 13.6-1.5.2-3.1.6-4.6 1.1-10.9 3.5-17.9 12.9-18.2 22.7-2.5-.3-5.2 0-7.8.8-5.6 1.8-9.8 5.9-11.5 10.6-7.2-6.1-17.9-8.3-28.3-5-6 1.9-11.1 5.4-14.7 9.8-9.4-16.7-31.1-24.8-52.1-18.1-21.7 7-34.9 27.3-31.6 47.3-1.5.2-3.1.6-4.6 1.1-6.8 2.2-12.1 6.6-15.1 12.1-3.5-1.5-7.6-1.9-11.8-.7-6.3-10.8-20.3-15.9-33.8-11.5-6 1.9-11.1 5.4-14.7 9.8-9.4-16.7-31.1-24.8-52.1-18.1-21.7 7-34.9 27.3-31.6 47.3-1.5.2-3.1.6-4.6 1.1-10.3 3.3-17.3 11.9-18.2 21.4-3.6-.1-7.2.3-11 1.5-6 1.9-11.1 5.4-14.7 9.8-9.4-16.7-31.1-24.8-52.1-18.1-21.7 7-34.9 27.3-31.6 47.3-1.5.2-3.1.6-4.6 1.1-10.9 3.5-17.9 12.9-18.2 22.7-2.5-.3-5.2 0-7.8.8-5.6 1.8-9.8 5.9-11.5 10.6-7.2-6.1-17.9-8.3-28.3-5-6 1.9-11.1 5.4-14.7 9.8-9.4-16.7-31.1-24.8-52.1-18.1-21.7 7-34.9 27.3-31.6 47.3-1.5.2-3.1.6-4.6 1.1-6.8 2.2-12.1 6.6-15.1 12.1-3.5-1.5-7.6-1.9-11.8-.7-4.6-11.7-18.6-16.7-32.1-12.4-6 1.9-11.1 5.4-14.7 9.8-9.4-16.7-31.1-24.8-52.1-18.1-21.7 7-34.9 27.3-31.6 47.3-1.5.2-3.1.6-4.6 1.1-10.9 3.5-17.9 12.9-18.2 22.7-2.5-.3-5.1.4-7.8.8-13.6 2.1-18.9 15.1-20.1 30.7h2050.4v-2.1h955.8c-1.1-4.9-3.8-9.7-8.4-12.9z" class="bush-front_2" opacity=".4" />
+        </g>
+      </g>
+    </svg>
+
+        <div id="bee-tap" role="button" aria-label="แตะผึ้ง"><canvas class="scene"></canvas><div class="stimulus-container" id="stimulus-container"></div></div>
+
+        <button class="tap-button" id="tap-button" style="display: none;">🐝</button>
+        <div style="font-size:15px; color:#f5e6c8; margin-top:12px; font-weight:600;" id="game-status">รอสัญญาณ...</div>
+                <button class="btn-primary" id="btn-start-main" type="button" style="display:none;margin-top:14px">เริ่มเล่นจริง</button>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- SCREEN: SUMMARY                                             -->
+        <!-- ============================================================ -->
+        <div class="screen" id="screen-summary">
+            <div class="summary-card">
+                <div class="summary-cat" id="summary-cat"></div>
+                <div class="feed-hint" id="feed-hint"></div>
+                <h2>เล่นจบแล้ว!</h2>
+                <div class="message" id="summary-message" data-cfg="summaryDefaultMessage">เก่งมากที่ทำจนจบ!</div>
+                <div class="level-done" id="summary-level"></div>
+                <div class="summary-stats" id="summary-stats">
+                    <div class="stat-item">
+                        <div class="number" id="stat-accuracy">0%</div>
+                        <div class="label" data-cfg="statAccuracyLabel">ถูกต้อง</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="number" id="stat-go">0</div>
+                        <div class="label" data-cfg="statGoLabel">ช่วยผึ้งได้</div>
+                        <div class="stat-sub" id="stat-go-detail"></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="number" id="stat-nogo">0</div>
+                        <div class="label" data-cfg="statNogoLabel">ไม่แตะกบหิน</div>
+                        <div class="stat-sub" id="stat-nogo-detail"></div>
+                    </div>
+                </div>
+                <div id="save-status" style="display:none;font-size:13px;opacity:.75;margin-top:8px;text-align:center" aria-live="polite"></div>
+            </div>
+            <div class="btn-group btn-group-row">
+                <button class="btn-secondary small" id="btn-explore-summary" data-cfg="exploreText">🧭 กลับมาสำรวจ</button>
+                <button class="btn-secondary small" id="btn-view-report-summary" data-cfg="viewReportText">📊 ดูรายงาน</button>
+                <button class="btn-secondary small" id="btn-breathing-summary" data-cfg="breathingText">🧘 ฝึกหายใจ</button>
+                <button class="btn-secondary small" id="btn-replay" data-cfg="replayText">🔄 เล่นอีกครั้ง</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Bee  -->
+    <script src='https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js'></script>
+    <script src='https://unpkg.com/zdog@1.1.3/dist/zdog.dist.min.js'></script>
+    <script>
+        // =========================================================
+        // 1) Canvas + Zdog setup
+        // =========================================================
+        const canvas = document.querySelector("canvas.scene");
+        canvas.width  = 800;
+        canvas.height = 600;
+
+        const scene = new Zdog.Illustration({
+          element: ".scene",
+          dragRotate: false
+        });
+
+        const c2d = canvas.getContext("2d");
+
+        // =========================================================
+        // 2) Bushes — pre-render ONCE to offscreen, blit each frame
+        // =========================================================
+        let offscreenBush = null;
+        const bushPathLayers = [];
+
+        const svgEl = document.querySelector("svg");
+        if (svgEl) {
+          // อ่าน path `d` ทั้งหมดจาก <g class="bushes"> แล้วเก็บเป็น Path2D
+          svgEl.querySelectorAll(".bushes path").forEach((p) => {
+            const d = p.getAttribute("d");
+            if (!d) return;
+            bushPathLayers.push({
+              path: new Path2D(d),
+              opacity: parseFloat(p.getAttribute("opacity") || "1")
+            });
+          });
+          // ซ่อน SVG (ตอนนี้ข้อมูลอยู่ใน JS แล้ว)
+          svgEl.style.display = "none";
+        }
+
+        // ค่าคงที่ใน "design space" — ตรงกับพิกัดใน SVG path
+        const BUSH_PERIOD_DESIGN = 1100;  // ความกว้าง 1 tile (design units)
+        const BUSH_DESIGN_W      = 6806;  // x สูงสุดของทุก path
+        const BUSH_BOTTOM_Y      = 1747;  // y ของขอบล่างพุ่มไม้
+        const BUSH_SPEED         = 300;   // design units / วินาที
+
+        let bushScroll = 0;               // 0 .. BUSH_PERIOD_DESIGN
+
+        // --- Pre-render ครั้งเดียว (ช้าแค่ครั้งแรก) ---
+       if (bushPathLayers.length) {
+         offscreenBush = document.createElement("canvas");
+         offscreenBush.width  = BUSH_DESIGN_W;
+         offscreenBush.height = BUSH_BOTTOM_Y;
+ 
+         const octx = offscreenBush.getContext("2d");
+         //-- เปลี้ยนสี
+          octx.fillStyle = "#60af4f";
+          for (const L of bushPathLayers) {
+            octx.globalAlpha = L.opacity;
+            octx.fill(L.path);           // bézier หนัก — ทำครั้งเดียวเท่านั้น
+          }
+
+        }
+
+        function drawBushes() {
+          if (!offscreenBush) return;
+
+          const s        = canvas.width / BUSH_PERIOD_DESIGN; // ≈ 0.266
+          const periodPx = canvas.width;                       // 1 tile = เต็มความกว้าง canvas
+          const offW     = BUSH_DESIGN_W * s;
+          const offH     = BUSH_BOTTOM_Y * s;
+          const y        = canvas.height - offH - 250;               // ตรึงขอบล่าง
+
+          const offsetPx = (bushScroll * s) % periodPx;
+
+          // วาด 2 copy เพื่อให้วนไม่สะดุด
+          c2d.drawImage(offscreenBush, -offsetPx,            y, offW, offH);
+          c2d.drawImage(offscreenBush, -offsetPx + periodPx, y, offW, offH);
+        }
+
+        // แทรก drawBushes เข้าไปหลัง clearRect ของ Zdog
+        // → พุ่มไม้จะถูกวาดก่อน Zdog วาดผึ้ง จึงอยู่ "ใต้" ผึ้งพอดี
+        const _clearRect = c2d.clearRect.bind(c2d);
+        c2d.clearRect = function (x, y, w, h) {
+          _clearRect(x, y, w, h);
+          drawBushes();
+        };
+
+// =========================================================
+// 3) BEE — โครงสร้างเดิม (ห้ามแก้)
+// =========================================================
+const TAU    = Zdog.TAU;
+const BLACK  = "#3D3D3D";
+const YELLOW = "#F2EA00";
+const WHITE  = "#FEFEFE";
+
+let BEE = new Zdog.Anchor({ addTo: scene });
+
+// HEAD
+let head = new Zdog.Shape({
+  addTo: BEE,
+  stroke: 80,
+  color: BLACK
+});
+
+// EYES
+let eyeGroup = new Zdog.Group({
+  addTo: head,
+  translate: { x: -35, z: 20 },
+  rotate: { y: TAU / 8 }
+});
+let pupil = new Zdog.Ellipse({
+  addTo: eyeGroup,
+  diameter: 35,
+  fill: true,
+  color: WHITE
+});
+let iris = new Zdog.Ellipse({
+  addTo: pupil,
+  diameter: 20,
+  fill: true,
+  color: BLACK
+});
+eyeGroup.copyGraph({
+  translate: { x: 35, z: 20 },
+  rotate: { y: -TAU / 8 }
+});
+
+// ANTLERS
+let antlerAnchor = new Zdog.Anchor({
+  addTo: head,
+  translate: { y: -40 }
+});
+new Zdog.Shape({
+  addTo: antlerAnchor,
+  path: [
+    { y: 0,  x: -10, z: 0 },
+    { y: -30, x: -18, z: -12 }
+  ],
+  stroke: 10,
+  color: BLACK
+});
+new Zdog.Shape({
+  addTo: antlerAnchor,
+  path: [
+    { y: 0,  x: 10, z: 0 },
+    { y: -30, x: 18, z: -12 }
+  ],
+  stroke: 10,
+  color: BLACK
+});
+
+// BODY
+let bodyAnchor = new Zdog.Anchor({
+  addTo: BEE,
+  translate: { z: -30 }
+});
+let partOne = new Zdog.Shape({
+  addTo: bodyAnchor,
+  stroke: 90,
+  color: YELLOW
+});
+let partTwo = partOne.copy({
+  stroke: 100,
+  color: BLACK,
+  translate: { z: -20 }
+});
+let partThree = partTwo.copy({
+  stroke: 110,
+  color: YELLOW,
+  translate: { z: -40 }
+});
+let partFour = partTwo.copy({
+  stroke: 100,
+  color: BLACK,
+  translate: { z: -50 }
+});
+let partFive = partOne.copy({
+  stroke: 80,
+  color: YELLOW,
+  translate: { z: -65 }
+});
+new Zdog.Cone({
+  addTo: bodyAnchor,
+  diameter: 50,
+  length: 30,
+  color: BLACK,
+  translate: { z: -70 },
+  rotate: { x: TAU / 2 }
+});
+
+// WINGS
+let rightWingAnchor = new Zdog.Anchor({
+  addTo: bodyAnchor,
+  translate: { z: -40, y: -30 }
+});
+let leftWingAnchor = rightWingAnchor.copy();
+let rightWing = new Zdog.Ellipse({
+  addTo: rightWingAnchor,
+  width: 50,
+  height: 100,
+  color: WHITE,
+  fill: true,
+  rotate: { x: TAU / 6, z: -TAU / 4 },
+  translate: { x: 70 }
+});
+let leftWing = rightWing.copy({
+  addTo: leftWingAnchor,
+  rotate: { x: TAU / 6, z: -TAU / 4 },
+  translate: { x: 70 }
+});
+
+// =========================================================
+// 4) Render loop
+// =========================================================
+let n = 0;
+/* ท่าของผึ้งตอนตอบ (บวกทับการลอยปกติ) */
+const beeFx = { x: 0, y: 0, rz: 0 };
+function beeReset() { gsap.killTweensOf(beeFx); beeFx.x = beeFx.y = beeFx.rz = 0; }
+function beeRoll() {   // ม้วนตัวซ้าย แล้วขวา (~1.3 วินาที)
+  beeReset();
+  gsap.timeline()
+    .to(beeFx, { x: -170, rz: -TAU, duration: 0.45 })
+    .to(beeFx, { x: 170, rz: TAU, duration: 0.6 })
+    .to(beeFx, { x: 0, rz: TAU, duration: 0.3 })
+    .set(beeFx, { rz: 0 });
+}
+function beeFall() {   // ตกลงล่าง แล้วบินกลับ (~1.4 วินาที)
+  beeReset();
+  gsap.timeline()
+    .to(beeFx, { y: 420, rz: TAU / 2, duration: 0.7, ease: "power2.in" })
+    .set(beeFx, { y: -420, rz: 0 }, "+=0.2")
+    .to(beeFx, { y: 0, duration: 0.45, ease: "power2.out" });
+}
+/* v1.4.0: ท่าบอกว่าพลาด — ซ้าย-ขวา = กบจริงแต่ไม่แตะ (แตะไม่ทัน) · ขึ้น-ลง = แตะตอนยังไม่มีกบ */
+function beeShakeX() {   // 3 รอบ ~0.7 วินาที
+  beeReset();
+  const tl = gsap.timeline();
+  for (let i = 0; i < 3; i++) tl.to(beeFx, { x: -90, rz: -TAU / 16, duration: 0.1 }).to(beeFx, { x: 90, rz: TAU / 16, duration: 0.1 });
+  tl.to(beeFx, { x: 0, rz: 0, duration: 0.1 });
+}
+function beeShakeY() {   // 3 รอบ ~0.7 วินาที
+  beeReset();
+  const tl = gsap.timeline();
+  for (let i = 0; i < 3; i++) tl.to(beeFx, { y: -60, duration: 0.1 }).to(beeFx, { y: 60, duration: 0.1 });
+  tl.to(beeFx, { y: 0, duration: 0.1 });
+}
+let lastTime = performance.now();
+
+function render(now) {
+  if (now === undefined) now = performance.now();
+  const dt = Math.min((now - lastTime) / 1000, 0.1);
+  lastTime = now;
+
+  // เลื่อนพุ่มไม้ (วนที่ period)
+  bushScroll = (bushScroll + BUSH_SPEED * dt) % BUSH_PERIOD_DESIGN;
+
+  // แอนิเมชั่นผึ้ง (เหมือนเดิม)
+  rightWingAnchor.rotate.z = (TAU / 8) * Math.sin(n / 2);
+  leftWingAnchor.rotate.z  = TAU / 2 - (TAU / 8) * Math.sin(n / 2);
+  antlerAnchor.rotate.x    = (TAU / 32) * Math.sin(n / 12);
+  BEE.translate.y          = TAU / 2 - (TAU / 2) * Math.sin(n / 16) + beeFx.y;
+  BEE.translate.x          = beeFx.x;
+  BEE.rotate.z             = beeFx.rz;
+
+  scene.rotate.y = TAU / 16;
+
+  // clearRect (→ drawBushes) → bee
+  scene.updateRenderGraph();
+
+  n++;
+  requestAnimationFrame(render);
+}
+render();
+
+    </script>
+
+    <!-- ============================================================ -->
+    <!-- SCRIPT LOAD MONITOR                                          -->
+    <!-- ============================================================ -->
+    <script>
+        function handleScriptError(scriptPath, element) {
+            var name = element ? element.getAttribute('data-script-name') : null;
+            if (!name && scriptPath) {
+                var parts = scriptPath.split('/');
+                name = parts[parts.length - 1];
+            }
+            if (!name) name = 'unknown-script';
+            console.error('❌ [CRITICAL_LOAD_ERROR] โหลดไฟล์ไม่สำเร็จ: ' + name);
+        }
+        window.isGameRunning = false;
+    </script>
+
+    <!-- SCRIPTS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://www.rainboworcakids.com/hub/config/supabase-config-mlq.js" onerror="handleScriptError(this.src, this)"></script>
+    <script src="https://www.rainboworcakids.com/hub/js/auth_status_manager.js?v=1.12.0" onerror="handleScriptError(this.src, this)"></script>
+
+    <!-- script src="../../../hub/js/debug-logger.js" onerror="handleScriptError(this.src, this)"></script -->
+
+    <!-- DNA Music Dependencies -->
+    <script src="https://unpkg.com/tone@14.7.77/build/Tone.js"></script>
+    <script src="https://mlq-music.rainboworcakids.com/www/js/nature-sounds.js?v=2.05" onerror="handleScriptError(this.src, this)"></script>
+    <script src="https://mlq-music.rainboworcakids.com/www/js/music-audio.js?v=6.10.10" onerror="handleScriptError(this.src, this)"></script>
+    <script src="https://mlq-music.rainboworcakids.com/www/js/giftcard-render.js" onerror="handleScriptError(this.src, this)"></script>
+
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day_config.js?v=2.4.0" onerror="handleScriptError(this.src, this)"></script>
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_assets.js?v=1.3.0" onerror="handleScriptError(this.src, this)"></script>
+
+    <!-- ค่าของ day_04 (ทับ day_01 ที่ config ใช้แทนเมื่อยังไม่มี day_04) + เสียงผึ้ง -->
+    <script>
+    (function () {
+        var jadeIntro = 'สวัสดีจ้ะ! ฉันชื่อเจด วันนี้ฉันจะมาบอกวิธีเล่นเกมให้ฟังนะ';
+        window.DAY_CONFIG = Object.assign({}, window.DAY_CONFIG, {
+            day_id: 'day_04', theme: 'bee_frog', spec: null,
+            title: 'ภารกิจช่วยน้องผึ้งหนีกบ', headerTitle: '🐝 ภารกิจช่วยน้องผึ้งหนีกบ', subtitle: 'รอกบโผล่ แล้วค่อยตัดสินใจ',
+            instructionTitle: '🐝 กติกาง่าย ๆ', instructionSub: 'กบจริงโผล่ 🔔 แตะผึ้ง · กบหินโผล่ ห้ามแตะ ❌',
+            goLabel: 'กบจริง', goDetail: '✅ แตะผึ้ง!', nogoLabel: 'กบหิน', nogoDetail: '❌ ห้ามแตะ!',
+            statusWatch: '👀 สังเกตกบให้ดี...',
+            trialHit: '🐝 ผึ้งม้วนตัวหนีได้แล้ว!', trialFalseAlarm: '🙀 โอ๊ะ! กบหิน ผึ้งตกแล้ว',
+            trialMiss: '⏰ แตะไม่ทัน! กบจริงหนีไปแล้ว', trialCorrectRejection: '👍 เก่งมาก! ไม่แตะตอนเจอกบหิน',
+            statGoLabel: 'ช่วยผึ้งได้', statNogoLabel: 'ไม่แตะกบหิน',
+            reportTitle: 'ภารกิจช่วยน้องผึ้งหนีกบ: ฝึกรอก่อนแตะ',
+            jade: { intro: jadeIntro, explain: [
+                'เกมนี้ชื่อ ภารกิจช่วยน้องผึ้งหนีกบ เป็นเกมฝึกรอก่อนลงมือทำ',
+                'รอให้กบโผล่พร้อมเสียง ถ้าเป็นกบจริง ให้แตะที่ผึ้ง ผึ้งจะม้วนตัวหนี',
+                'ถ้าเป็นกบหิน ห้ามแตะนะ ถ้าแตะ ผึ้งจะตก'
+            ] }
+        });
+
+        var ctx = null;
+        /* โน้ตเดียวเลื่อนจาก f0 ไป f1 */
+        window.beeSound = function (kind) {
+            try {
+                var C = window.AudioContext || window.webkitAudioContext;
+                if (!C) return;
+                ctx = ctx || new C();
+                if (ctx.state === 'suspended') ctx.resume();
+                var list = { signal: [[1046, 1046, 0, .16, 'triangle'], [1568, 1568, .1, .24, 'triangle']],
+                             go:     [[220, 440, 0, .6, 'sawtooth'], [440, 260, .6, .5, 'sawtooth']],
+                             nogo:   [[1200, 150, 0, .7, 'sine'], [180, 50, .7, .2, 'sine']],
+                             /* v1.4.0: miss = บึ๊ด บึ๊ด บึ้ดด (เสียงทื่อ ๆ ลงต่ำ 3 พยางค์) · early = ปิ๊บ-ปู๊ บ๊อยเด้ง ขึ้น-ลง 2 รอบ */
+                             miss:   [[520, 300, 0, .18, 'square'], [430, 250, .22, .18, 'square'], [340, 160, .44, .3, 'square']],
+                             early:  [[400, 950, 0, .14, 'sine'], [950, 400, .16, .14, 'sine'], [400, 950, .34, .14, 'sine'], [950, 400, .5, .14, 'sine']] }[kind] || [];
+                list.forEach(function (x) {
+                    var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + x[2] + .02;
+                    o.type = x[4];
+                    o.frequency.setValueAtTime(x[0], t);
+                    o.frequency.exponentialRampToValueAtTime(x[1], t + x[3]);
+                    g.gain.setValueAtTime((x[4] === 'sawtooth' || x[4] === 'square') ? .1 : .3, t);
+                    g.gain.exponentialRampToValueAtTime(.001, t + x[3]);
+                    o.connect(g); g.connect(ctx.destination);
+                    o.start(t); o.stop(t + x[3]);
+                });
+            } catch (e) { console.warn('[bee sound]', e); }
+        };
+        document.addEventListener('pointerdown', function () { window.beeSound(''); }, { capture: true, passive: true });
+    })();
+    </script>
+
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_game.js?v=1.12.0" onerror="handleScriptError(this.src, this)"></script>
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_engine.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_report_mapper.js?v=1.13.0" onerror="handleScriptError(this.src, this)"></script>
+
+    <!-- ============================================================ -->
+    <!-- SessionStore & DNA System — แยกเป็นไฟล์ใช้ร่วมทุก runtime     -->
+    <!--   js/gonogo_session.js (RocChildPlay + SessionStore)         -->
+    <!--   js/gonogo_dna.js     (เพลง DNA)                            -->
+    <!--   ค่าของแต่ละวัน (version ฯลฯ) ตั้งที่ window.GONOGO_RUNTIME บนสุดของไฟล์ -->
+    <!-- ============================================================ -->
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_session.js?v=1.3.0" onerror="handleScriptError(this.src, this)"></script>
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_dna.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
+    <!-- ลานเล่นของ Student (หน้าสรุป) · ว่างเปล่าตามค่าเริ่มต้น · ไม่พบไฟล์ = ข้ามเงียบ ๆ -->
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day4_play.js?v=2.0.0" onerror="console.warn('[playground] ไม่พบ js/gonogo_day4_play.js')"></script>
+
+    <!-- ============================================================ -->
+    <!-- MAIN APPLICATION LOGIC (v1.39.0)                             -->
+    <!-- ============================================================ -->
+    <script>
+        /* ============================================================
+           🎮 PacedGoNoGo — ตัวคุมจังหวะเกมแบบ "รอผึ้งทำท่าจบก่อนไปข้อต่อไป"
+           - แตะ → จับเวลาหยุดทันที → ผึ้งม้วนตัวหนี (กบจริง) / ผึ้งตก (กบหิน) → แอนิเมชันจบ
+             → พักสั้น ๆ → ข้อถัดไป (จับเวลาเริ่มใหม่)
+           - ไม่แตะ → หมดเวลา → พักสั้น ๆ → ข้อถัดไป
+           ============================================================ */
+        /* รูปกบใช้ชุดเดียวกับ snake_frog (ไฟล์ละ 5 รูป) */
+        const FROG_FALLBACK = {
+            go:   [1,2,3,4,5].map(function(n) { return 'assets/snake_frog/go/snake_frog_go_0' + n + '.png'; }),
+            nogo: [1,2,3,4,5].map(function(n) { return 'assets/snake_frog/nogo/snake_frog_nogo_0' + n + '.png'; })
+        };
+        (function() {
+            'use strict';
+            const $ = sel => document.querySelector(sel);
+            const screens = { instruction: $('#screen-instruction'), game: $('#screen-game'), summary: $('#screen-summary') };
+            let game = null;
+            let effectiveConfig = null;
+            let pendingEarly = 0;     // v1.4.0: แตะตอนยังไม่มีกบ สะสมไว้ให้ข้อถัดไป
+            let gapAt = 0;            // เวลาเริ่มช่วงพักล่าสุด
+            let earlyBusy = false;    // กันท่า/เสียงซ้อนกัน
+
+            /* ข้อความ/ค่าของวันนี้มาจาก DAY_CONFIG (gonogo_day_config.js) · ไม่มีคีย์ = ใช้ข้อความเดิมที่เขียนไว้ใน HTML/โค้ด */
+            if (!window.DAY_CONFIG) {
+                console.error('❌ ไม่พบ DAY_CONFIG (gonogo_day_config.js ไม่ถูกโหลด?) → ใช้เฉพาะค่าใน GONOGO_RUNTIME');
+                window.DAY_CONFIG = Object.assign({}, window.GONOGO_RUNTIME);
+            }
+            const DAY_ID = window.DAY_CONFIG.day_id;
+            const T = function(key, fallback) {
+                const v = window.DAY_CONFIG[key];
+                return (typeof v === 'string' && v) ? v : fallback;
+            };
+            (function applyDayTexts() {
+                document.querySelectorAll('[data-cfg]').forEach(function(el) {
+                    const v = window.DAY_CONFIG[el.getAttribute('data-cfg')];
+                    if (typeof v === 'string' && v) el.textContent = v;
+                });
+            })();
+
+            /* ============================================================
+               ⏱️ ปรับจังหวะเกมตรงนี้ (หน่วย: มิลลิวินาที)
+               ============================================================ */
+            /* 🌱 ระดับของเกม — แก้ตัวเลขตรงนี้ได้ (การ์ดหน้าแรกจะอัปเดตตามเอง) */
+            const LEVEL = {
+                id: 1,
+                lessons: 7,                       // Level 1 มี 7 บทเรียน (7 วัน)
+                dnaMusic: true,                  // One Channel: เปิดเพลง DNA ตั้งต้น (ผู้ปกครองกดเปิดเองได้ที่ช่องด้านบน)
+                lesson: 4,                        // 👈 บทที่ (เปลี่ยนเลขนี้เมื่อขึ้นบทเรียนถัดไป)
+                icon: '🌱',
+                name: 'Base Calm',
+                nameTh: 'ฐานนิ่ง',
+                skill: 'Slow is Smooth + One Channel',
+                stimulusMs: 1500,                 // หน้าต่างตอบ นับจากกบโผล่
+                signalDelayMs: null,              // รูปกบ + เสียง คือสัญญาณเอง
+                practice: { go: 3, nogo: 3 },     // PROPOSED (เท่า Day 1) · null = ไม่ซ้อม
+                goRatio: 80, nogoRatio: 20,       // อัตราส่วน Go : No-Go
+                totalTrials: 30,                  // 30 ข้อ → กบจริง 24 : กบหิน 6 พอดี 80:20
+                goal: 'ฝึกสมองรอคอย ไม่ออกตัวเร็วเกินไป สร้างสมาธินิ่งก่อนก้าวสู่โจทย์ยาก'
+            };
+            LEVEL.goCount = Math.round(LEVEL.totalTrials * LEVEL.goRatio / (LEVEL.goRatio + LEVEL.nogoRatio));
+            LEVEL.nogoCount = LEVEL.totalTrials - LEVEL.goCount;
+            const PACE = {
+                stimulusMs: LEVEL.stimulusMs,   // เวลาให้ตัดสินใจต่อปลาหนึ่งตัว (หยุดทันทีที่แตะ)
+                gapMs: 1000,                    // พักก่อนกบตัวถัดไป หลังแอนิเมชันผึ้ง / หมดเวลา
+                maxReactionMs: 4500,            // เวลาสูงสุดที่รอแอนิเมชันแมว (กันค้าง)
+                signalDelayMs: LEVEL.signalDelayMs || null,   // สัญญาณอนุญาตให้แตะ (null = ไม่มี)
+                goRun: LEVEL.goRun || null,     // Go นำหน้า No-Go (null = ไม่บังคับ)
+                practice: LEVEL.practice || null,   // ข้อซ้อม (null = ไม่มี)
+                fallback: FROG_FALLBACK,
+                waitReaction: function(cb) { setTimeout(cb, 1500); }   // รอท่าผึ้งจบ
+            };
+            (function applyLevelDefaults() {  // การ์ดระดับสำหรับผู้ปกครองถูกนำออกจากหน้าเด็กแล้ว
+                const dnaBox = document.getElementById('enableDna');
+                if (dnaBox) dnaBox.checked = !!LEVEL.dnaMusic;
+            })();
+
+            function showScreen(name) {
+                const wasSummary = !!(screens.summary && screens.summary.classList.contains('active'));
+                Object.keys(screens).forEach(k => screens[k].classList.toggle('active', k === name));
+                /* ออกจากหน้าสรุป → ให้ไฟล์ของ Student ล้างของที่ค้าง (js/gonogo_day4_play.js) */
+                if (wasSummary && name !== 'summary' && typeof window.runPlayground === 'function') {
+                    window.runPlayground('onLeaveSummary', { container: $('#summary-cat'), hint: $('#feed-hint') });
+                }
+            }
+
+            function openBreathingTrainer() {
+                if (!window.DAY_CONFIG?.day_id) return;
+                var url = '../NeuroBalance/breathing-trainer.html?source_mission_id=' + window.DAY_CONFIG.day_id + '&source_project_id=MLQ-EC-21DAY&autostart=true';
+                window.open(url, '_blank');
+            }
+
+            function startGame() {
+                try {
+                    const assets = window.ASSETS || {};
+                    if (!assets.bee_frog) assets.bee_frog = assets.snake_frog || FROG_FALLBACK;
+                    if (!assets[window.DAY_CONFIG.theme]) throw new Error('ไม่พบชุดรูป "' + window.DAY_CONFIG.theme + '" ใน gonogo_assets.js (ตั้งที่ GONOGO_RUNTIME.theme)');
+
+                    /* ส่งให้เกม/ตัวแมปรายงานเฉพาะค่าเดิม (ไม่ส่งทั้ง DAY_CONFIG) เพื่อไม่ให้ค่าจังหวะ/ข้อความใน config ไปเปลี่ยนพฤติกรรมของ gonogo_game.js และรายงาน */
+                    const config = {
+                        day_id: window.DAY_CONFIG.day_id,
+                        theme: window.DAY_CONFIG.theme,
+                        goCount: LEVEL.goCount,
+                        nogoCount: LEVEL.nogoCount,
+                        totalTrials: LEVEL.totalTrials,
+                        level: LEVEL.id,
+                        lesson: LEVEL.lesson,
+                        stimulusMs: LEVEL.stimulusMs
+                    };
+                    effectiveConfig = config;
+                    window.__rocPlayStartedAt = Date.now();
+                    if (window.RocChildPlay) window.RocChildPlay.touch();
+
+                    if (game) { game.stop(); }
+                    beeReset();
+                    $('#bee-tap').classList.remove('frog-on');
+
+                    game = new PacedGoNoGo(config, assets, PACE);
+
+                    game.onTrialStart = function(index, total) {
+                        $('#trial-counter').textContent = (game.blockType === 'practice' ? 'ซ้อมข้อที่ ' : 'ข้อที่ ') + (index + 1) + ' / ' + total;
+                        $('#game-status').textContent = '⏳ รอกบโผล่...';
+                        window.isGameRunning = true;
+                        const trial = game.list[index];
+                        const img = document.createElement('img');
+                        img.src = trial.stimulus;
+                        img.alt = trial.stimulusType === 'go' ? T('goLabel', 'กบจริง') : T('nogoLabel', 'กบหิน');
+                        img.onerror = function() {
+                            if (img.getAttribute('src').indexOf('/go/snake_frog_go_') !== -1) { img.src = img.getAttribute('src').replace('/go/snake_frog_go_', '/go/snake_frog_nogo_'); return; }
+                            $('#stimulus-container').innerHTML = '<div class="placeholder-stim">🐸</div>';
+                        };
+                        $('#stimulus-container').innerHTML = '';
+                        $('#stimulus-container').appendChild(img);
+                    };
+
+                    game.onStimulusShow = function(stimulusType) {
+                        $('#stimulus-container').classList.add('show');
+                        $('#bee-tap').classList.add('frog-on');
+                        window.beeSound('signal');   // เสียงเดียวกันทั้งกบจริงและกบหิน
+                        /* ข้อซ้อมบอกเฉลยได้ · ข้อเล่นจริงให้เด็กแยกเอง */
+                        $('#game-status').textContent = game.blockType !== 'practice' ? '👀 ดูกบให้ดี...'
+                            : (stimulusType === 'go' ? '🐸 กบจริง แตะผึ้ง' : '🪨 กบหิน ห้ามแตะ');
+                    };
+
+                    game.onSignal = function() {
+                        $('#bee-tap').classList.add('signal-on');
+                        window.beeSound('signal');
+                        $('#game-status').textContent = '🔔 สัญญาณมาแล้ว!';
+                    };
+
+                    game.onTrialEnd = function(outcome, trial, early) {
+                        /* v1.4.0: ผูกการแตะก่อนกบโผล่ (ช่วงพักที่ผ่านมา) เข้ากับ record ของข้อนี้ */
+                        if (game && game._record_) game._record_.early_taps = pendingEarly;
+                        pendingEarly = 0;
+
+                        if (game && game._record_) game._record_.foreperiod_ms = game.currentIndex === 0 ? null : PACE.gapMs;
+
+                        $('#stimulus-container').classList.remove('show');
+                        $('#bee-tap').classList.remove('frog-on');
+                        $('#bee-tap').classList.remove('signal-on');
+                        /* แตะกบหินทั้งก่อนและหลังสัญญาณ ผึ้งตก · กบจริงหลังสัญญาณ ผึ้งม้วนตัว */
+                        if (outcome === 'hit') { beeRoll(); window.beeSound('go'); }
+                        if (outcome === 'false_alarm') { beeFall(); window.beeSound('nogo'); }
+                        if (outcome === 'miss') { earlyBusy = true; setTimeout(function() { earlyBusy = false; }, 800); beeShakeX(); window.beeSound('miss'); }   /* กบจริงแต่ไม่แตะ = แตะไม่ทัน */
+                        if (early && outcome !== 'false_alarm') { $('#game-status').textContent = '✋ รอสัญญาณก่อนนะ'; return; }
+                        const msg = {
+                            hit: T('trialHit', '🐝 ผึ้งม้วนตัวหนีได้แล้ว!'),
+                            false_alarm: T('trialFalseAlarm', '🙀 โอ๊ะ! นั่นคือกบหิน ผึ้งตกแล้ว'),
+                            miss: T('trialMiss', '⏰ แตะไม่ทัน! กบจริงหนีไปแล้ว'),
+                            correct_rejection: T('trialCorrectRejection', '👍 เก่งมาก! ไม่แตะตอนเจอกบหิน')
+                        }[outcome];
+                        if (msg) $('#game-status').textContent = msg;
+                    };
+
+                    /* ช่วงพักระหว่างข้อ: ซ่อนปลาเดิม (ยังคงพื้นที่ไว้ไม่ให้เลย์เอาต์ขยับ) */
+                    game.onGap = function() {
+                        gapAt = Date.now();
+                        const img = $('#stimulus-container img');
+                        PACE.gapMs = 800 + Math.round(Math.random() * 1700); // 0.8–2.5 วินาที
+                        if (img) img.style.visibility = 'hidden';
+                    };
+
+                    game.onPracticeEnd = function() {
+                        $('#trial-counter').textContent = 'ซ้อมเสร็จแล้ว';
+                        $('#game-status').textContent = 'ต่อไปเล่นจริง พร้อมแล้วกดปุ่มได้เลย';
+                        $('#btn-start-main').style.display = '';
+                    };
+
+                    game.onComplete = function(summary) {
+                        window.isGameRunning = false;
+                        showSummary(summary);
+                    };
+
+                    $('#btn-start-main').style.display = 'none';
+                    showScreen('game');
+                    game.start();
+
+                    if ($('#enableDna').checked && dnaReady) {
+                        startDNA();
+                    }
+                } catch (err) {
+                    console.error('❌ startGame error:', err);
+                    alert('เกิดข้อผิดพลาดในการเริ่มเกม: ' + err.message);
+                }
+            }
+
+            function summaryMessage(pct) {
+                if (pct <= 0) return T('summaryZeroScore', 'ไม่เป็นไรนะ ลองใหม่อีกครั้งได้เลย');
+                if (pct <= 50) return T('summaryLowScore', 'ค่อย ๆ ฝึกไปด้วยกันนะ');
+                if (pct <= 75) return T('summaryMidScore', 'เก่งขึ้นเรื่อย ๆ!');
+                return T('summaryHighScore', 'เก่งมาก!');
+            }
+
+            function showSummary(summary) {
+                let payload;
+                try {
+                    payload = typeof mapToReportPayload === 'function'
+                        ? mapToReportPayload(game.trialLog, effectiveConfig || window.DAY_CONFIG)
+                        : { summary: summary, behavior_flags: {}, parent_friendly_summary: {} };
+                } catch (err) {
+                    console.error('❌ mapToReportPayload error:', err);
+                    payload = { summary: summary, behavior_flags: {}, parent_friendly_summary: {} };
+                }
+                const nEarly = (game && game.trialLog) ? game.trialLog.reduce(function(a, r) { return a + (r.early_taps || 0); }, 0) : 0;
+                const nEarlyTrials = (game && game.trialLog) ? game.trialLog.filter(function(r) { return r.early_taps > 0; }).length : 0;
+                if (payload.summary && game) {
+                    Object.assign(payload.summary, game.extraSummary());
+                    payload.summary.early_taps = nEarly;              /* v1.4.0: แตะก่อนกบโผล่ (ข้อเล่นจริง) */
+                    payload.summary.early_tap_trials = nEarlyTrials;
+                    payload.practice_log = game.practiceLog;
+                }
+                try {
+                    const store = new SessionStore();
+                    if (window.DAY_CONFIG?.day_id) {
+                        store.save(window.DAY_CONFIG.day_id, payload);
+                        store.syncToSupabase(window.DAY_CONFIG.day_id, payload);
+                    }
+                } catch (err) {
+                    console.error('❌ save error:', err);
+                }
+
+                const accuracy = Math.round((summary.overall_accuracy || 0) * 100);
+                $('#stat-accuracy').textContent = accuracy + '%';
+              
+                /* คะแนนแบบ ได้ / ทั้งหมด เหมือนหน้ารายงาน + บรรทัดอธิบายให้ชัดว่า "พลาด" หมายถึงอะไรในแต่ละฝั่ง */
+                const nHit = summary.hits || 0, nMiss = summary.misses || 0, nCR = summary.correct_rejections || 0, nFA = summary.false_alarms || 0;
+                const nPrem = (game && game.trialLog) ? game.trialLog.filter(function(t) { return t.premature; }).length : 0;   /* Go ที่แตะก่อนสัญญาณ: ไม่ใช่ hit/miss แต่ต้องอยู่ในตัวหาร */
+                $('#stat-go').textContent = nHit + ' / ' + (nHit + nMiss + nPrem);
+                $('#stat-nogo').textContent = nCR + ' / ' + (nCR + nFA);
+                /* v1.2.1: แสดงทุกสถานะ ทีละบรรทัด · No-Go ที่แตะก่อนสัญญาณ = false_alarm ที่มี before_signal (engine ไม่นับเป็น premature) */
+                const nFAearly = (game && game.trialLog) ? game.trialLog.filter(function(t) { return t.outcome === 'false_alarm' && t.before_signal; }).length : 0;
+                const sd = function(cls, text) { return '<span class="sd ' + cls + '">' + text + '</span>'; };
+                $('#stat-go-detail').innerHTML =
+                    sd('', '✅ ช่วยผึ้งได้ ' + nHit + ' ครั้ง') +
+                    sd(nMiss ? 'bad' : '', '⏰ แตะไม่ทัน ' + nMiss + ' ครั้ง') +
+                    sd(nEarly ? 'bad' : '', '✋ แตะก่อนกบโผล่ ' + nEarly + ' ครั้ง');
+                $('#stat-nogo-detail').innerHTML =
+                    sd('', '✅ ไม่แตะกบหิน ' + nCR + ' ครั้ง') +
+                    sd(nFA ? 'bad' : '', '🚨 พลาดไปแตะ ' + nFA + ' ครั้ง');
+               
+                const sumTitle = document.querySelector('#screen-summary .summary-card h2');
+                /* ชื่อตอนจบตามคะแนน: 100 = ดีที่สุด · 51–99 = ดี · 1–50 = ไม่ดี · 0 = แย่ที่สุด */
+                const endingTitle = accuracy >= 100 ? T('endingBest', 'ตอนจบที่ดีที่สุด') : accuracy > 50 ? T('endingGood', 'ตอนจบที่ดี') : accuracy > 0 ? T('endingBad', 'ตอนจบที่ไม่ดี') : T('endingWorst', 'ตอนจบที่แย่ที่สุด');
+                if (sumTitle) { sumTitle.textContent = endingTitle; sumTitle.dataset.normal = endingTitle; }
+                $('#summary-message').textContent = accuracy >= 100 ? T('summaryPerfect', 'เยี่ยมมาก! ได้คะแนนเต็ม!') : summaryMessage(accuracy);
+                
+                const lvDone = $('#summary-level');
+                if (lvDone) lvDone.textContent = LEVEL.icon + ' Level ' + LEVEL.id + ' · ' + LEVEL.name + ' — บทเรียนที่ ' + LEVEL.lesson + ' / ' + LEVEL.lessons;
+                
+                const sumCat = $('#summary-cat'); if (sumCat) sumCat.innerHTML = '';
+                const feedHint = $('#feed-hint');
+                if (feedHint) { feedHint.style.display = 'none'; feedHint.textContent = ''; }
+                if (dnaPlaying) audioController?.pause();
+                showScreen('summary');
+
+                // ให้เจดอ่านข้อความสรุปโดยอัตโนมัติเมื่อจบเกม
+                setTimeout(function () {
+                    const jade = MascotTalk.get('jade');
+                    const summaryText = $('#summary-message')?.textContent || '';
+    
+                    if (jade && summaryText.trim()) {
+                        jade.say(summaryText);
+                    }
+                }, 300);
+
+                /* จุดให้ Student แต่งเติมหน้าสรุป (js/gonogo_day4_play.js) · เรียกหลังบันทึกผลแล้ว · ไม่เรียกระหว่างเล่น · error ไม่กระทบเกม */
+                if (typeof window.runPlayground === 'function') {
+                    window.runPlayground('onSummary', { accuracy: accuracy, summary: summary, container: $('#summary-cat'), hint: $('#feed-hint') });
+                }
+            }
+
+            const btnStartGame = $('#btn-start-game');
+            if (btnStartGame) {
+                btnStartGame.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    startGame();
+                });
+            }
+
+            $('#btn-breathing-instruction').addEventListener('click', openBreathingTrainer);
+
+            $('#btn-breathing-summary').addEventListener('click', openBreathingTrainer);
+
+            $('#btn-replay').addEventListener('click', () => {
+                if (game) { game.stop(); game = null; }
+                window.isGameRunning = false;
+                forceStopAllMusic();
+                beeReset();
+                $('#bee-tap').classList.remove('frog-on');
+                showScreen('instruction');
+            });
+
+            /* ส่งวันของ runtime ให้ explore.html (เลือก HOME / MISSION_ID) */
+            const goExplore = () => { window.location.href = 'explore.html?v=2.3.0&day=' + encodeURIComponent(DAY_ID); };
+            $('#btn-explore').addEventListener('click', goExplore);
+            $('#btn-explore-summary').addEventListener('click', goExplore);
+            $('#btn-view-report').addEventListener('click', () => window.open('../../../hub/parent_dashboard.html?v=0.3.0', '_blank'));
+            $('#btn-view-report-summary').addEventListener('click', () => window.open('../../../hub/parent_dashboard.html?v=0.3.0', '_blank'));
+
+            /* ✅ แตะที่ตัวผึ้ง: ส่งให้เกม (เกมจะรับเฉพาะตอนรอคำตอบ จึงไม่นับแตะซ้ำระหว่างผึ้งทำท่า) */
+            $('#bee-tap').addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (!game || !game.isRunning) return;
+                /* v1.4.0: ช่วงพัก = ยังไม่มีกบ → แตะก่อนกบโผล่ (ผึ้งสั่นขึ้น-ลง) ไม่นับเป็นการตอบของข้อใด */
+                if (game.state === 'gap') {
+                    if (Date.now() - gapAt < 400) return;   /* แตะช้าหลังกบหาย ได้ท่า miss ไปแล้ว */
+                    pendingEarly++;
+                    if (!earlyBusy) {
+                        earlyBusy = true; setTimeout(function() { earlyBusy = false; }, 800);
+                        beeShakeY(); window.beeSound('early');
+                        $('#game-status').textContent = '✋ รอกบโผล่ก่อนนะ';
+                    }
+                    return;
+                }
+                game.handleTap();
+            });
+
+            $('#btn-start-main').addEventListener('click', function() {
+                this.style.display = 'none';
+                pendingEarly = 0;
+                if (game) game.startMain();
+            });
+            $('#screen-game').addEventListener('click', function(e) {
+                if (game && !e.target.closest('#bee-tap, #btn-start-main')) game.handleOffTarget();
+            });
+
+            showScreen('instruction');
+        })();
+    </script>
+  <!-- เจด: ใช้ js/mascot_talk.js · ข้อความพูดอยู่ที่ DAY_CONFIG.jade (js/gonogo_day_config.js) -->
+  <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/mascot_talk.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
+  <script id="jade-script">
+  (function () {
+    'use strict';
+    /* ⚙️ ตั้งค่ามาสคอต — เปลี่ยนตัวละคร/จำนวนเฟรม/โหมดขยับ/โหมดลาก แก้ตรงนี้ที่เดียว
+       (รายการตัวเลือกทั้งหมดอยู่หัวไฟล์ js/mascot_talk.js ข้อ 2)
+       ข้อความพูดอ่านจาก DAY_CONFIG[id]  → ถ้าเปลี่ยน id เป็นตัวอื่น ให้เพิ่ม DAY_CONFIG.<id> หรือใส่ linesKey:'jade' */
+    var MASCOT_OPTS = {
+      id: 'jade', name: 'เจด',
+      frames: [
+        '../../images/RainbowOrcaKids-Team/jade_01-341x341.png',
+        '../../images/RainbowOrcaKids-Team/jade_02-341x341.png',
+        '../../images/RainbowOrcaKids-Team/jade_03-341x341.png'
+      ],   // กี่รูปก็ได้ ขนาดเท่ากัน
+      sequence: [[2, 80], [1, 160], [0, 240]],   // [เลขเฟรม, ms] = จังหวะปากเดิมของเจด (0.48 วินาทีต่อรอบ) · ลบบรรทัดนี้ = ใช้ fps วนตามลำดับ
+      animate: 'talk',          // 'talk' ขยับตอนพูด | 'auto' ขยับวนเอง | 'click' คลิกแล้วขยับ | 'off'
+      drag: 'off',              // 'off' | 'free' (ลากไปวางที่ไหนก็ได้) | 'read' (ลากไปวางบนประโยคให้อ่าน · ต้องตั้ง MascotTalk.settings.units)
+      autoIntro: true,           // เปิดหน้าแล้วแนะนำตัว + อธิบายเกมเอง
+      hideOn: ['screen-game'],   // ซ่อนตอนเล่น เพื่อไม่บังเกม
+      position: 'bottom-right',
+      size: 'clamp(100px, 20vw, 150px)',
+      perScreen: { 'screen-summary': { read: '#summary-message' } }   // แตะเจดหน้าสรุป = อ่านข้อความสรุป · หน้าอื่น = อธิบายวิธีเล่นซ้ำ
+    };
+
+    MascotTalk.create(MASCOT_OPTS);
+  })();
+  </script>
+  <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_ui.js?v=1.3.0"></script>
+  </body>
+</html>
