@@ -3,8 +3,9 @@
  *
  * FILE    : mlq-create/contents/gonogo/js/gonogo_ui.js
  * SAVE IN : mlq-create/contents/gonogo/js/
- * VERSION : 1.3.0 · 2026-12-19   (ก่อนหน้า: 1.2.2)
- * CHANGES : 1.3.0 — กลับมาใช้เป้าหมายเดิมของ 1.1.5 (iframe สูง = ความสูงหน้าต่างแม่ · ที่ทำงานดีบน localhost) โดยขอผ่าน postMessage ROC_IFRAME_FIT
+ * VERSION : 1.3.1 · 2026-12-20   (ก่อนหน้า: 1.3.0)
+ * CHANGES : 1.3.1 — askParentFit ส่งไปทั้ง https://www.rainboworcakids.com และ https://rainboworcakids.com (กัน targetOrigin ไม่ตรง ทำให้ข้อความถูกทิ้งเงียบ ๆ)
+ *           1.3.0 — กลับมาใช้เป้าหมายเดิมของ 1.1.5 (iframe สูง = ความสูงหน้าต่างแม่ · ที่ทำงานดีบน localhost) โดยขอผ่าน postMessage ROC_IFRAME_FIT
  *                   · เลิกวิธีส่งความสูงเนื้อหา (ROC_IFRAME_HEIGHT) ของ 1.2.1/1.2.2 · ฝั่ง index.php ต้องมีตัวรับ ROC_IFRAME_FIT · ยังไม่ได้ทดสอบบน GitHub Pages
  *           1.2.2 — เพิ่ม log ใน debug (?debug=1) ตอนส่งความสูง เพื่อตรวจว่า gonogo_ui.js ใหม่ถูกโหลดและส่งข้อความจริง · ไม่เปลี่ยนพฤติกรรมอื่น
  *           1.2.1 — เปลี่ยนจาก ROC_IFRAME_FIT (ให้แม่ยืด iframe เต็มจอ → เหลือพื้นที่ว่างใต้เกม) เป็นส่ง ROC_IFRAME_HEIGHT = ความสูง .app จริง (index.php รองรับอยู่แล้ว ไม่ต้องแก้ฝั่งแม่)
@@ -55,11 +56,14 @@
      เดิม (same-origin): iframe สูง = ความสูงหน้าต่างของแม่ (parent.innerHeight) + เลื่อนแม่ไป 0,0 ตอนโหลด
      ตอนนี้ (GitHub Pages ↔ rainboworcakids.com): แตะ window.parent.document/scrollTo ไม่ได้ → ส่ง {type:'ROC_IFRAME_FIT'} ให้แม่ทำเอง
      ฝั่งแม่ (index.php) ตั้ง iframe.style.height = window.innerHeight + 'px' และ scrollTo(0,0) · ไม่ยุ่งกับแถบเมนู */
-  var ROC_PARENT_ORIGIN = 'https://www.rainboworcakids.com';
+  var ROC_PARENT_ORIGINS = ['https://www.rainboworcakids.com', 'https://rainboworcakids.com'];
+  var ROC_PARENT_ORIGIN = ROC_PARENT_ORIGINS[0];
   function askParentFit() {
     try {
       if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'ROC_IFRAME_FIT' }, ROC_PARENT_ORIGIN);
+        ROC_PARENT_ORIGINS.forEach(function (o) {   /* origin ที่ไม่ตรงจะถูก browser ทิ้งเอง ไม่เกิดผลเสีย */
+          window.parent.postMessage({ type: 'ROC_IFRAME_FIT' }, o);
+        });
         if (sessionStorage.getItem('roc_debug') === '1' && window.RocChildPlay && window.RocChildPlay.log)
           window.RocChildPlay.log('[ui 1.3.0] ขอให้แม่ปรับความสูง → ' + ROC_PARENT_ORIGIN);
       }
