@@ -5,8 +5,9 @@
   FILE    : mlq-create/contents/gonogo/gonogo_day1_runtime.html
             เรียกใช้โดย  mlq-create/contents/gonogo/gonogo_day1_BaseCalm.html
   SAVE IN : mlq-create/contents/gonogo/   (ใช้ร่วมกับ js/gonogo_day_config.js · js/gonogo_assets.js · js/gonogo_game.js · js/gonogo_report_mapper.js · js/mascot_talk.js · js/gonogo_session.js · js/gonogo_dna.js · js/gonogo_day1_play.js)
-  VERSION : 2.7.8 · 2026-12-21   (ก่อนหน้า: 2.7.7)
-  CHANGES : 2.7.8 · แก้ปัญหาบางครั้งแตะตัวปลาแล้วไม่นับการแตะย้ายไป js/gonogo_engine.js เพิ่ม PacedGoNoGo.bindInput
+  VERSION : 2.7.9 · 2026-12-21   (ก่อนหน้า: 2.7.7)
+  CHANGES : 2.7.9 · เปลี่ยนสี sub-title และ ลดขนาด หน้า คำสั่ง 
+            2.7.8 · แก้ปัญหาบางครั้งแตะตัวปลาแล้วไม่นับการแตะย้ายไป js/gonogo_engine.js เพิ่ม PacedGoNoGo.bindInput
             2.7.7 · แก้ pointerdown แก้ปัญหาบางครั้งแตะตัวปลาแล้วไม่นับการแตะ
             $('#stimulus-container').addEventListener('pointerdown', function(e) 
             $('#screen-game').addEventListener('pointerdown', function(e) 
@@ -41,7 +42,7 @@
     window.GONOGO_RUNTIME = {
         day_id: 'day_01',        // วันของ runtime นี้ → เลือกค่า/เจดใน gonogo_day_config.js (DAYS.day_01) · ใช้เป็น mission_id ตอนบันทึกผล
         theme:  'cat_fish',      // ชุดรูปที่ใช้ → ต้องเป็นชื่อที่มีใน gonogo_assets.js (ASSETS.cat_fish)
-        version: '2.7.8',        // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์ (gonogo_session.js อ่านค่านี้) · ตัวเลือกอื่น: project_id, activity_type, show_save_note
+        version: '2.7.9',        // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์ (gonogo_session.js อ่านค่านี้) · ตัวเลือกอื่น: project_id, activity_type, show_save_note
         playground_for_child: true  // ให้เด็ก Kids Pass เห็นแมวหน้าสรุปจาก js/gonogo_day1_play.js (โค้ดของแพลตฟอร์ม) · สำเนาที่ Student แก้เองให้ตั้ง false
     };
     </script>
@@ -96,7 +97,7 @@
     <style id="bigger-text">
       html { font-size: 18px; }
       .app-header h1 { font-size: 2.1rem !important; }
-      .app-header .subtitle { font-size: 1.25rem !important; }
+      .app-header .subtitle { color:#8ab3c9; font-size: 1.25rem !important; }
       .version-badge { font-size: .9rem !important; }
 
       body .app-header .version-badge { display: inline-block !important; }
@@ -105,7 +106,7 @@
       .roc-who[hidden] { display: none; }
       .roc-who.ok { color: #2f855a; }
       .roc-who.warn { color: #b7791f; }
-      .roc-fs { position: fixed; top: 6px; right: 6px; z-index: 60; min-height: 44px; padding: 6px 12px; border-radius: 12px;
+      .roc-fs { position: fixed; top: 6px; left: 50px; z-index: 60; min-height: 44px; padding: 6px 12px; border-radius: 12px;
           border: 1px solid #d9e6f5; background: rgba(255,255,255,.92); font: inherit; font-size: .85rem; cursor: pointer; }
       .roc-fs[hidden] { display: none; }
       .dna-combined-status { font-size: 1.1rem !important; }
@@ -184,7 +185,7 @@
         <!-- ============================================================ -->
         <div class="screen active" id="screen-instruction">
             <p style="font-size:20px; color:#f5e6c8; font-weight:600; margin-bottom:4px;">🐟 กติกาง่าย ๆ</p>
-            <!-- p style="font-size:15px; color:#8ab3c9; margin-bottom:16px;">แตะที่ตัวปลาสด ✋ ห้ามแตะเมื่อเจอตัวปลาเน่า ❌</p -->
+            <!-- p style="font-size:15px; color:#8ab3c9; margin-bottom:16px;">แตะที่ตัวปลาสด ✋ ห้ามแตะเมื่อเจอตัวปลาเน่า ❌</p>
             <div class="instruction-grid">
                 <div class="instruction-item go">
                     <span class="emoji-big">
@@ -751,9 +752,14 @@
                 const nHit = summary.hits || 0, nMiss = summary.misses || 0, nCR = summary.correct_rejections || 0, nFA = summary.false_alarms || 0;
                 $('#stat-go').textContent = nHit + ' / ' + (nHit + nMiss);
                 $('#stat-nogo').textContent = nCR + ' / ' + (nCR + nFA);
-                $('#stat-go-detail').textContent = 'จับได้ ' + nHit + ' ตัว · พลาดไม่จับ ' + nMiss + ' ตัว';
-                $('#stat-nogo-detail').textContent = 'ไม่จับ ' + nCR + ' ตัว · พลาดไปจับ ' + nFA + ' ตัว';
-                
+    
+                $('#stat-go-detail').innerHTML =
+                    sd('', '✅ จับได้ ' + nHit + ' ตัว') +
+                    sd(nMiss ? 'bad' : '', '⏰ พลาดไม่จับ ' + nMiss + ' ตัว'');
+                $('#stat-nogo-detail').innerHTML =
+                    sd('', '✅ ไม่จับ ' + nCR + ' ตัว') +
+                    sd(nFA ? 'bad' : '', '🚨 พลาดไปจับ ' + nFA + ' ตัว';
+
                 const sumTitle = document.querySelector('#screen-summary .summary-card h2');
                 /* ชื่อตอนจบตามคะแนน: 100 = ดีที่สุด · 51–99 = ดี · 1–50 = ไม่ดี · 0 = แย่ที่สุด */
                 const endingTitle = accuracy >= 100 ? 'ตอนจบที่ดีที่สุด' : accuracy > 50 ? 'ตอนจบที่ดี' : accuracy > 0 ? 'ตอนจบที่ไม่ดี' : 'ตอนจบที่แย่ที่สุด';
