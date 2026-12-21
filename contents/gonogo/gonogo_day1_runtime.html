@@ -184,10 +184,6 @@
         <!-- SCREEN: INSTRUCTION                                          -->
         <!-- ============================================================ -->
         <div class="screen active" id="screen-instruction">
-            <!-- 
-            <p style="font-size:20px; color:#f5e6c8; font-weight:600; margin-bottom:4px;">🐟 กติกาง่าย ๆ</p>
-            <p style="font-size:15px; color:#8ab3c9; margin-bottom:16px;">แตะที่ตัวปลาสด ✋ ห้ามแตะเมื่อเจอตัวปลาเน่า ❌</p>
-            -->
             <div class="instruction-grid">
                 <div class="instruction-item go">
                     <span class="emoji-big">
@@ -757,10 +753,10 @@
     
                 $('#stat-go-detail').innerHTML =
                     sd('', '✅ จับได้ ' + nHit + ' ตัว') +
-                    sd(nMiss ? 'bad' : '', '⏰ พลาดไม่จับ ' + nMiss + ' ตัว'');
+                    sd(nMiss ? 'bad' : '', '⏰ พลาดไม่จับ ' + nMiss + ' ตัว');
                 $('#stat-nogo-detail').innerHTML =
                     sd('', '✅ ไม่จับ ' + nCR + ' ตัว') +
-                    sd(nFA ? 'bad' : '', '🚨 พลาดไปจับ ' + nFA + ' ตัว';
+                    sd(nFA ? 'bad' : '', '🚨 พลาดไปจับ ' + nFA + ' ตัว');
 
                 const sumTitle = document.querySelector('#screen-summary .summary-card h2');
                 /* ชื่อตอนจบตามคะแนน: 100 = ดีที่สุด · 51–99 = ดี · 1–50 = ไม่ดี · 0 = แย่ที่สุด */
