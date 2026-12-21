@@ -7,9 +7,8 @@
   SAVE IN : mlq-create/contents/gonogo/   (ใช้ร่วมกับ js/gonogo_day_config.js · js/gonogo_assets.js · js/gonogo_game.js · js/gonogo_report_mapper.js · js/mascot_talk.js · js/gonogo_session.js · js/gonogo_dna.js · js/gonogo_day1_play.js)
   VERSION : 2.7.7 · 2026-12-17   (ก่อนหน้า: 2.7.6)
   CHANGES : 2.7.7 · แก้ pointerdown แก้ปัญหาบางครั้งแตะตัวปลาแล้วไม่นับการแตะ
-$('#stimulus-container').addEventListener('pointerdown', function(e) 
-$('#screen-game').addEventListener('pointerdown', function(e) 
-
+            $('#stimulus-container').addEventListener('pointerdown', function(e) 
+            $('#screen-game').addEventListener('pointerdown', function(e) 
             2.7.6 · ปรับให้ session แม่ index.php ที่ rainboworcakids ติดต่อกับ goongo_session.js บน github  และ ปรับ ความสูง iframe ตาม load
             2.7.5  —  เพิ่มให้ mascot พูดเองหลังจบเกมหลังแสดง showScreen('summary')
             2.7.4 — ปิดงาน Day 1 ตามแผน (D1) · แก้เฉพาะ header/ป้ายเวอร์ชัน ไม่เปลี่ยนพฤติกรรมเกม · ยังไม่ได้ทดสอบบนแท็บเล็ตจริง
@@ -31,16 +30,6 @@ $('#screen-game').addEventListener('pointerdown', function(e)
                   · ย้าย PacedGoNoGo ออกไป js/gonogo_engine.js · บันทึก Go-hit RT แยกจากแตะผิด (go_hit_rt_mean_ms) · extra_taps / off_target_taps
                   · summary เดิมคีย์เดิมครบ นับเฉพาะข้อเล่นจริง · เพิ่มคีย์ go_hit_rt_mean_ms, go_hit_rt_n, extra_taps, off_target_taps, practice_trials
                   · ต้องมี js/gonogo_engine.js v1.0.0 และ gonogo_day_config.js v2.3.0 · ทดสอบใน Chromium headless เท่านั้น ยังไม่ทดสอบบนแท็บเล็ต/ลำโพง/Supabase จริง
-            2.6.0 · แยกส่วนหน้าสรุปที่ Student เพิ่ม ออกเป็น js/gonogo_day1_play.js v1.0.0 (ตัวอย่างเต็มคู่กับ gonogo_day2_play.js ที่เป็นต้นแบบเปล่า) · ไม่ได้ทดสอบในเบราว์เซอร์/แท็บเล็ต/ลำโพงจริง
-                  · ย้ายออกจากไฟล์นี้ (โค้ดเหมือนเดิม ไม่เขียนใหม่): (1) JS แมวหน้าสรุป catMoodSvg / ป้อนอาหาร setupFeeding / ลูบ+ระเบิด setupPetting (ราว 610 บรรทัด)
-                    (2) มุกตอนท้ายทั้งก้อนในสคริปต์ id="jade-script" (เจดละลาย/รถดูดฝุ่น/ตู้เย็น/ตัวหนังสือหล่น + ตัวฟังเหตุการณ์ cat-exploded/cat-returned + ตัวสังเกตหน้าจอ ราว 490 บรรทัด)
-                    (3) CSS ของสองส่วนนี้ (.cat-* .food .pet-* .fx-* .heart-pop .conf และ <style id="gag-style"> ทั้งก้อน) → js/gonogo_day1_play.js ใส่ให้เอง
-                  · เปลี่ยนจุดเรียก: showSummary ล้าง #summary-cat/#feed-hint แล้วเรียก runPlayground('onSummary') หลัง showScreen('summary') · showScreen เรียก 'onLeaveSummary' ตอนออกจากหน้าสรุป
-                    · replayGuide (แตะเจด) เหลือแค่: หน้าสรุป → runPlayground('onMascotClick') · หน้าอื่น → M.explain() · ลบตัวแปร gameScreen/jade ที่ไม่ใช้แล้วออกจากสคริปต์เจด
-                  · GONOGO_RUNTIME เพิ่ม playground_for_child: true (เด็ก Kids Pass ยังเห็นแมวหน้าสรุป เพราะเป็นโค้ดของแพลตฟอร์ม · สำเนา Student ให้ตั้ง false) · version 2.6.0 (APP_VERSION 2.5.0 → 2.6.0)
-                  · เลข ?v= ของไฟล์ js ที่เรียก: gonogo_session.js 1.1.0 → 1.2.0 · เพิ่มการโหลด js/gonogo_day1_play.js ?v=1.0.0 (ไม่พบไฟล์ = หน้าสรุปไม่มีแมว เกม/บันทึกผลยังทำงาน)
-                  · ⚠ ความเข้ากัน: ต้องมี js/gonogo_day1_play.js และ js/gonogo_session.js ≥ 1.1.0 (แนะนำ 1.2.0) · catMessage (ข้อความสรุป) และแมวข่วนตอนเล่น (Clean Cat Controller/Lottie) ยังอยู่ในไฟล์นี้ · ไม่แตะเกม/การบันทึกผล/เจด
-                  · ย้อนกลับได้: ใช้ gonogo_day1_runtime.html v2.5.0 ตัวเดิม (ไม่ต้องใช้ไฟล์ play)
  -->
 
     <!-- ============================================================ -->
@@ -51,7 +40,7 @@ $('#screen-game').addEventListener('pointerdown', function(e)
     window.GONOGO_RUNTIME = {
         day_id: 'day_01',        // วันของ runtime นี้ → เลือกค่า/เจดใน gonogo_day_config.js (DAYS.day_01) · ใช้เป็น mission_id ตอนบันทึกผล
         theme:  'cat_fish',      // ชุดรูปที่ใช้ → ต้องเป็นชื่อที่มีใน gonogo_assets.js (ASSETS.cat_fish)
-        version: '2.7.4',        // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์ (gonogo_session.js อ่านค่านี้) · ตัวเลือกอื่น: project_id, activity_type, show_save_note
+        version: '2.7.7',        // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์ (gonogo_session.js อ่านค่านี้) · ตัวเลือกอื่น: project_id, activity_type, show_save_note
         playground_for_child: true  // ให้เด็ก Kids Pass เห็นแมวหน้าสรุปจาก js/gonogo_day1_play.js (โค้ดของแพลตฟอร์ม) · สำเนาที่ Student แก้เองให้ตั้ง false
     };
     </script>
@@ -108,13 +97,16 @@ $('#screen-game').addEventListener('pointerdown', function(e)
       .app-header h1 { font-size: 2.1rem !important; }
       .app-header .subtitle { font-size: 1.25rem !important; }
       .version-badge { font-size: .9rem !important; }
-.roc-who { margin: 6px auto 0; font-size: .85rem; color: #4A4038; text-align: center; }
-.roc-who[hidden] { display: none; }
-.roc-who.ok { color: #2f855a; }
-.roc-who.warn { color: #b7791f; }
-.roc-fs { position: fixed; top: 6px; right: 6px; z-index: 60; min-height: 44px; padding: 6px 12px; border-radius: 12px;
+
+      body .app-header .version-badge { display: inline-block !important; }
+
+      .roc-who { margin: 6px auto 0; font-size: .85rem; color: #4A4038; text-align: center; }
+      .roc-who[hidden] { display: none; }
+      .roc-who.ok { color: #2f855a; }
+      .roc-who.warn { color: #b7791f; }
+      .roc-fs { position: fixed; top: 6px; right: 6px; z-index: 60; min-height: 44px; padding: 6px 12px; border-radius: 12px;
           border: 1px solid #d9e6f5; background: rgba(255,255,255,.92); font: inherit; font-size: .85rem; cursor: pointer; }
-.roc-fs[hidden] { display: none; }
+      .roc-fs[hidden] { display: none; }
       .dna-combined-status { font-size: 1.1rem !important; }
       .dna-toggle label { font-size: 1.15rem !important; }
       #screen-instruction > p:nth-of-type(1) { font-size: 1.7rem !important; }
@@ -164,7 +156,7 @@ $('#screen-game').addEventListener('pointerdown', function(e)
     <div class="app" id="app">
         <!-- HEADER -->
         <div class="app-header">
-            <h1>🐱 ภารกิจแมวจับปลา<span class="version-badge" id="version-badge">v2.7.4</span>
+            <h1>🐱 ภารกิจแมวจับปลา<span class="version-badge" id="version-badge"></span>
 </h1>
             <div class="subtitle">แตะที่ตัวปลาเพื่อจับ! (ฝึกหยุดก่อนรีบกด)</div>
             <div id="roc-who" class="roc-who" hidden></div>
@@ -839,6 +831,7 @@ $('#screen-game').addEventListener('pointerdown', function(e)
 
 
             showScreen('instruction');
+            $('#version-badge').textContent = 'v' + window.GONOGO_RUNTIME.version + ' · pointer';
         })();
     </script>
   
