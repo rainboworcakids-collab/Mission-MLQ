@@ -3,49 +3,17 @@
  *
  * FILE    : mlq-create/contents/gonogo/js/gonogo_ui.js
  * SAVE IN : mlq-create/contents/gonogo/js/
- * VERSION : 1.3.1 · 2026-12-20   (ก่อนหน้า: 1.3.0)
- * CHANGES : 1.3.1 — askParentFit ส่งไปทั้ง https://www.rainboworcakids.com และ https://rainboworcakids.com (กัน targetOrigin ไม่ตรง ทำให้ข้อความถูกทิ้งเงียบ ๆ)
+ * VERSION : 1.3.3 · 2026-12-21   (ก่อนหน้า: 1.3.2)
+ * CHANGES : 1.3.3 · READY_DAYS = ['day_02'];   /* วันที่ไม่มีรอบซ้อม แต่ให้เจดแจ้งก่อนเล่น */
+ *           1.3.2  แก้หน้าสุดท้ายแสดงสรุปผล ให้ แสดงหลายบรรทัดเพื่อตัวอักษรไม่ตกหาย
+ *           1.3.1 — askParentFit ส่งไปทั้ง https://www.rainboworcakids.com และ https://rainboworcakids.com (กัน targetOrigin ไม่ตรง ทำให้ข้อความถูกทิ้งเงียบ ๆ)
  *           1.3.0 — กลับมาใช้เป้าหมายเดิมของ 1.1.5 (iframe สูง = ความสูงหน้าต่างแม่ · ที่ทำงานดีบน localhost) โดยขอผ่าน postMessage ROC_IFRAME_FIT
- *                   · เลิกวิธีส่งความสูงเนื้อหา (ROC_IFRAME_HEIGHT) ของ 1.2.1/1.2.2 · ฝั่ง index.php ต้องมีตัวรับ ROC_IFRAME_FIT · ยังไม่ได้ทดสอบบน GitHub Pages
- *           1.2.2 — เพิ่ม log ใน debug (?debug=1) ตอนส่งความสูง เพื่อตรวจว่า gonogo_ui.js ใหม่ถูกโหลดและส่งข้อความจริง · ไม่เปลี่ยนพฤติกรรมอื่น
- *           1.2.1 — เปลี่ยนจาก ROC_IFRAME_FIT (ให้แม่ยืด iframe เต็มจอ → เหลือพื้นที่ว่างใต้เกม) เป็นส่ง ROC_IFRAME_HEIGHT = ความสูง .app จริง (index.php รองรับอยู่แล้ว ไม่ต้องแก้ฝั่งแม่)
- *                   · ไม่เลื่อนหน้าแม่ ไม่แตะแถบเมนู · ส่งใหม่เมื่อ .app เปลี่ยนขนาด (เปลี่ยนหน้าจอ/เข้า-ออกเต็มจอ) · ยังไม่ได้ทดสอบบน GitHub Pages/แท็บเล็ตจริง
- *                   · ข้อควรรู้: รูป/กรอบบางส่วนใช้หน่วย vh (ขึ้นกับความสูง iframe) จึงอาจปรับขนาดเล็กน้อยหลังส่งความสูงครั้งแรก
- *           1.2.0 — แก้ความสูง iframe ไม่พอดีจอหลังย้าย Runtime ไป GitHub Pages (คนละโดเมนกับ index.php) · ยังไม่ได้ทดสอบบน GitHub Pages / แท็บเล็ตจริง
- *                   · สาเหตุ: 1.1.5 เรียก window.parent.scrollTo / window.parent.document ซึ่ง cross-origin ไม่อนุญาต → throw ก่อนถึง postMessage
- *                     และข้อความ {type:'resize'} ที่ onFs ส่งอยู่ index.php ไม่ได้ฟัง (ฟังเฉพาะ ROC_IFRAME_HEIGHT / ROC_CHILD_SESSION_REQUEST)
- *                   · ใหม่: ส่ง {type:'ROC_IFRAME_FIT'} ไปหน้าแม่ (targetOrigin = https://www.rainboworcakids.com) ตอนโหลด และหลังเข้า/ออกเต็มจอ
- *                     หน้าแม่ (index.php) ต้องมีตัวรับ ROC_IFRAME_FIT แล้วตั้ง iframe.style.height = window.innerHeight + 'px' และ scrollTo(0,0)
- *                   · เอา window.parent.document / iframes[i].style.height / window.parent.scrollTo ออกทั้งหมด · เลิกส่ง {type:'resize'}
- *                   · ส่วนอื่น (CSS, เจดแจ้ง, เพลง DNA, ตัววินิจฉัย ?debug=1) ไม่เปลี่ยน
- *                   · ⚠ ต้องแก้ index.php ให้รับ ROC_IFRAME_FIT พร้อมกัน ไม่งั้นไม่มีผล · ต้องขึ้น ?v= ของ gonogo_ui.js ใน runtime ทุกวัน
- *           1.1.5 — เพิ่มระบบยืดความสูง iframe ให้เท่ากับหน้าจอและเลื่อนสกรอลล์หน้าแม่ขึ้นบนสุด (Parent Scroll & Height Hook)
- *                   · โดยสั่งให้ window.parent เลื่อนสกรอลล์กลับมาที่ 0 ทันทีที่เริ่มโหลดหน้าเกม
- *                   · และปรับเปลี่ยนความสูงของ iframe ที่ครอบหน้าจอรันไทม์ให้สูงเท่ากับหน้าต่างหลักหน้าแม่ (parent.innerHeight)
- *           1.1.4 — เพิ่มตัววินิจฉัยอย่างเดียว (ไม่แก้พฤติกรรม/CSS/เลย์เอาต์): เมื่อเปิด ?debug=1 จะ log ขนาดตอนเข้า/ออกเต็มจอ ที่ 0/200/700/1500 ms ลงแผง debug ของ gonogo_session.js
- *                   · ค่าที่ log: innerW/H · ความสูง iframe (style/จริง) · scrollY · scrollHeight · top/สูง ของ .app / .app-header / .summary-card · overflow+flex-shrink ของการ์ด · หน้าจอที่ active
- *                   · เพื่อหาต้นเหตุอาการ "เห็นแต่หัวแมว" หลังออกเต็มจอที่หน้าสรุป · ยังไม่ได้ทดสอบบนแท็บเล็ต · ไม่เปิด debug = ไม่ทำงานเลย
- *           1.1.3 — ปลดล็อกปัญหาหน้าจอหดตัวหลังออกจากเต็มจอ (Scroll & Height Collapse Fix)
- *                   · โดยเพิ่มการล้างค่า scrollTop บน document.body และ document.documentElement เสมอเพื่อแก้ปัญหาระบบเด้งหน้าจอค้างคา
- *                   · ทริกเกอร์ฟังก์ชันส่งข้อมูลปรับขนาด iframe ซ้ำ 4 จังหวะ (50ms, 150ms, 350ms, 650ms) เพื่อความมั่นใจในทุกบราวเซอร์บนแท็บเล็ต
- *                   · บังคับใช้ overflow-y: auto !important บน html, body เพื่อเพิ่มสิทธิ์ในการสกรอลล์กลับเมื่อปิดโหมดเต็มจอ
- *           1.1.2 — แก้ไขระบบการกลับจากเต็มจอ (Fullscreen Exit Resize Hook)
- *                   · โดยเพิ่มการส่ง postMessage และทริกเกอร์ resize อีเวนต์ซ้ำ 2 จังหวะ (150ms และ 450ms) เมื่อออกจากเต็มจอ
- *                   · เพื่อบังคับให้ iframe และ container ของหน้าแม่ปรับตัวเลขความสูง document.body.scrollHeight ป้องกันขนาดเสียเห็นแต่หัวแมว
- *                   · ไม่กระทบต่อเลย์เอาต์การแสดงผลระหว่างรันเกมปกติ
- *           1.1.1 — ปรับแต่งหน้าจอคะแนนให้จัดกึ่งกลางและมีสีสันสวยงามแยกตามประเด็นของปลา
- *                   · จำกัดสเกลและสัดส่วนของรูปแมวหน้าสรุปป้องกันบิดเบี้ยวเสียหายเมื่อเปิดปิดเต็มจอ
- *                   · ปรับสัดส่วนและขนาดตัวอักษรของคำอธิบาย .stat-sub ให้คงที่ 0.68rem ป้องกันล้น
- *           1.1.0 — เจดแจ้งก่อนซ้อมและก่อนเล่นจริง · ปุ่มเต็มจอเป็นไอคอน · เต็มจอจัดกลางและขยายรูป
- *                   · กำหนดขนาดรูปชัดเจน (แก้อาการรูปหายหลังออกจากเต็มจอ · ยังไม่ได้ทำซ้ำอาการ)
- *                   · เพลง DNA เปิดเป็นค่าเริ่มต้น มีปุ่มไอคอนหยุด/เล่น · ยังไม่ได้ทดสอบในเบราว์เซอร์
- *           1.0.0 — ซ่อนปุ่มสำรวจ/ฝึกหายใจ · ลดช่องว่าง · สีสดใส · เต็มจอตอนกดเริ่ม
- *
  * วิธีใช้: <script src="js/gonogo_ui.js?v=1.2.1"></script> ก่อน </body> บรรทัดสุดท้าย
  */
 (function () {
   'use strict';
   var PRACTICE_DAYS = ['day_01', 'day_03'];   /* วันที่มีรอบซ้อม */
+  var READY_DAYS = ['day_02'];   /* วันที่ไม่มีรอบซ้อม แต่ให้เจดแจ้งก่อนเล่น */
   var day = (window.GONOGO_RUNTIME || {}).day_id;
   var bg = { day_01: '#CDEEFF', day_02: '#D9F5C9', day_03: '#E6DCFF' }[day] || '#CDEEFF';
   var JADE = '../../images/RainbowOrcaKids-Team/jade_01-341x341.png';
@@ -137,7 +105,9 @@
     'body .summary-cat{width:min(60vw,240px)!important;height:min(60vw,240px)!important;margin:0 auto 8px!important;display:flex!important;align-items:center!important;justify-content:center!important}',
     'body .summary-cat svg{width:100%!important;height:100%!important;object-fit:contain!important}',
     'body .summary-stats{display:flex!important;gap:8px!important;justify-content:center!important;width:100%!important;margin:12px 0 0!important;align-items:stretch!important}',
-    'body .stat-item{flex:1 1 0px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;padding:10px 4px!important;text-align:center!important;border-radius:16px!important;transition:transform 0.2s!important}',
+
+    'body .stat-item .stat-sub{font-size:0.68rem!important;color:inherit!important;margin-top:4px!important;opacity:0.9!important;white-space:pre-line!important;line-height:1.4!important;width:100%!important;text-align:center!important}',
+
     'body .summary-stats .stat-item:nth-child(1){border:3px solid #FFC93C!important;background:#FFFDF5!important}',
     'body .summary-stats .stat-item:nth-child(1) .number{color:#FF9F1C!important;font-weight:bold!important;font-size:1.8rem!important}',
     'body .summary-stats .stat-item:nth-child(1) .label{color:#8F5C00!important;font-weight:bold!important;font-size:0.82rem!important;margin-top:2px!important}',
@@ -251,17 +221,23 @@
 
   var start = $('#btn-start-game');
   var ready = false;
+ 
   if (start) {
-    /* ดักก่อนตัวเริ่มเกมของ runtime */
     document.addEventListener('click', function (e) {
       if (!e.target.closest || !e.target.closest('#btn-start-game')) return;
       goFs();
-      if (PRACTICE_DAYS.indexOf(day) === -1 || ready) { ready = false; return; }
+      var practice = PRACTICE_DAYS.indexOf(day) !== -1;
+      var announce = practice || READY_DAYS.indexOf(day) !== -1;
+      if (!announce || ready) { ready = false; return; }
       e.stopPropagation();
       e.preventDefault();
-      say('มาซ้อมกันก่อนนะ! รอบนี้ยังไม่นับคะแนน', 'มาซ้อมกัน', function () { ready = true; start.click(); });
+      say(practice ? 'มาซ้อมกันก่อนนะ! รอบนี้ยังไม่นับคะแนน' : 'พร้อมแล้วใช่ไหม! กดปุ่มแล้วเริ่มเล่นกันเลย',
+          practice ? 'มาซ้อมกัน' : 'พร้อมแล้ว เริ่มเลย',
+          function () { ready = true; start.click(); });
     }, true);
   }
+
+
 
   var main = $('#btn-start-main');
   if (main) {
