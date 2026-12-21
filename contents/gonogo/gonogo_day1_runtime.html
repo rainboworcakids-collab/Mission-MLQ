@@ -5,8 +5,12 @@
   FILE    : mlq-create/contents/gonogo/gonogo_day1_runtime.html
             เรียกใช้โดย  mlq-create/contents/gonogo/gonogo_day1_BaseCalm.html
   SAVE IN : mlq-create/contents/gonogo/   (ใช้ร่วมกับ js/gonogo_day_config.js · js/gonogo_assets.js · js/gonogo_game.js · js/gonogo_report_mapper.js · js/mascot_talk.js · js/gonogo_session.js · js/gonogo_dna.js · js/gonogo_day1_play.js)
-  VERSION : 2.7.6 · 2026-12-17   (ก่อนหน้า: 2.7.4)
-  CHANGES : 2.7.6 · ปรับให้ session แม่ index.php ที่ rainboworcakids ติดต่อกับ goongo_session.js บน github  และ ปรับ ความสูง iframe ตาม load
+  VERSION : 2.7.7 · 2026-12-17   (ก่อนหน้า: 2.7.6)
+  CHANGES : 2.7.7 · แก้ pointerdown แก้ปัญหาบางครั้งแตะตัวปลาแล้วไม่นับการแตะ
+$('#stimulus-container').addEventListener('pointerdown', function(e) 
+$('#screen-game').addEventListener('pointerdown', function(e) 
+
+            2.7.6 · ปรับให้ session แม่ index.php ที่ rainboworcakids ติดต่อกับ goongo_session.js บน github  และ ปรับ ความสูง iframe ตาม load
             2.7.5  —  เพิ่มให้ mascot พูดเองหลังจบเกมหลังแสดง showScreen('summary')
             2.7.4 — ปิดงาน Day 1 ตามแผน (D1) · แก้เฉพาะ header/ป้ายเวอร์ชัน ไม่เปลี่ยนพฤติกรรมเกม · ยังไม่ได้ทดสอบบนแท็บเล็ตจริง
                   · แก้ข้อความ FILE ที่มีคำ "ดย" ตกค้าง · ป้ายเวอร์ชันใน HTML (v2.7.2) → v2.7.4 (ค่าจริงบนจอมาจาก GONOGO_RUNTIME.version อยู่แล้ว)
@@ -37,54 +41,7 @@
                   · เลข ?v= ของไฟล์ js ที่เรียก: gonogo_session.js 1.1.0 → 1.2.0 · เพิ่มการโหลด js/gonogo_day1_play.js ?v=1.0.0 (ไม่พบไฟล์ = หน้าสรุปไม่มีแมว เกม/บันทึกผลยังทำงาน)
                   · ⚠ ความเข้ากัน: ต้องมี js/gonogo_day1_play.js และ js/gonogo_session.js ≥ 1.1.0 (แนะนำ 1.2.0) · catMessage (ข้อความสรุป) และแมวข่วนตอนเล่น (Clean Cat Controller/Lottie) ยังอยู่ในไฟล์นี้ · ไม่แตะเกม/การบันทึกผล/เจด
                   · ย้อนกลับได้: ใช้ gonogo_day1_runtime.html v2.5.0 ตัวเดิม (ไม่ต้องใช้ไฟล์ play)
-            2.5.0 · ย้ายสคริปต์ id="roc-embed" (ปุ่มเต็มจอ #roc-fs + ปรับความสูง iframe) ออกจากไฟล์นี้ไปไว้ท้าย js/gonogo_session.js v1.1.0 (โค้ดเหมือนเดิม เพิ่มแค่การรอ DOM พร้อม) · ไม่ได้ทดสอบในเบราว์เซอร์/แท็บเล็ตจริง
-                  · เปลี่ยนเลข ?v= ของไฟล์ js ที่เรียก: gonogo_session.js 1.0.0 → 1.1.0 · gonogo_assets.js 1.1 → 1.3.0 (1.3.0 เพิ่มเสียงตอนแตะ Go/NoGo — Day 1 ยังไม่เรียกใช้ ใช้เสียงข่วนใน Clean Cat Controller ตามเดิม)
-                  · APP_VERSION 2.4.0 → 2.5.0 (ผ่าน GONOGO_RUNTIME.version)
-                  · ⚠ ความเข้ากัน: ต้องใช้ js/gonogo_session.js ตั้งแต่ v1.1.0 — ถ้าใช้ v1.0.0 ปุ่มเต็มจอ/ปรับความสูง iframe จะหายไป (ฟังก์ชันนี้ไม่อยู่ในไฟล์นี้แล้ว)
-                  · ไม่แตะ: เกม, แมวลูบ/ป้อน, มุกตอนท้าย, Clean Cat Controller, เจด (mascot_talk)
-            2.4.0 · แยกบล็อก "SessionStore & DNA System" ออกเป็น js/gonogo_session.js v1.0.0 (RocChildPlay + SessionStore) และ js/gonogo_dna.js v1.0.0 (เพลง DNA) ใช้ร่วมทุก runtime · ไม่ได้ทดสอบในเบราว์เซอร์/Supabase/เสียงจริง
-                  · โค้ดที่ย้ายเหมือนเดิมทุกบรรทัด ข้อมูลที่ส่งเข้า DB ไม่เปลี่ยน (ไม่แตะ schema/RPC) · เปลี่ยนแค่: APP_VERSION อ่านจาก GONOGO_RUNTIME.version (เพิ่มคีย์ version ที่บนสุดของไฟล์) แทนการฝังในโค้ด
-                  · ต้องมีไฟล์ js/gonogo_session.js และ js/gonogo_dna.js ในโฟลเดอร์ contents/gonogo/js/ · APP_VERSION 2.3.0 → 2.4.0
-            2.3.0 · เจดใช้ js/mascot_talk.js v1.0.0 แทนสคริปต์เจดที่ฝังในไฟล์ (ตัวละคร/กล่องคำพูด/toast/เสียง/ขยับเฟรมสร้างโดย MascotTalk.create) · ไม่ได้ทดสอบในเบราว์เซอร์/เสียงภาษาไทยจริง
-                  · เปลี่ยนตัวละคร/จำนวนเฟรม/โหมดขยับ (talk|auto|click|off)/โหมดลาก (off|free|read) ที่บล็อก MASCOT_OPTS ในสคริปต์ id="jade-script" (ท้ายไฟล์) ที่เดียว
-                  · เก็บมุกตอนท้าย (แมวระเบิด/เจดละลาย/รถดูดฝุ่น/ตู้เย็น/ตัวหนังสือหล่น) ไว้ครบ — ต่อกับ mascot_talk ผ่านฟังก์ชัน readSentence/stopReading (ตัวต่อ) · พฤติกรรมแตะเจดเดิมคงไว้ (หน้าสรุป = พูดประโยคล่าสุดซ้ำ, หน้าอื่น = อธิบายวิธีเล่นซ้ำ)
-                  · ลบออก: CSS/HTML/สคริปต์เจดเดิม (.mascot-wrapper, .jade-bubble, .jade-toast, การลาก-ไปวางบนประโยค, เสียงพูด, หลบประโยค) · ตัดโหมด dragToRead:false เดิมออก เพราะ mascot_talk ตั้ง drag:'off' เป็นค่าเริ่มต้น (ผลเท่าเดิม)
-                  · ต้องมีไฟล์ js/mascot_talk.js ในโฟลเดอร์ contents/gonogo/js/ · ป้ายเวอร์ชันบนจอ (APP_VERSION) 2.2.0 → 2.3.0 · ไม่แตะ <h1> ที่ตายตัว v2.1.3
-            2.2.0 · ใช้ js/gonogo_day_config.js v2.0.1 แบบแยกตามวัน (ร่วมกับ day 2) · ไม่ได้ทดสอบกับ Supabase / gonogo_game.js / gonogo_report_mapper.js จริง
-                  · runtime บอกวันของตัวเองที่ GONOGO_RUNTIME (บนสุดของไฟล์) · startGame เลิกเขียนทับ DAY_CONFIG (config ที่ส่งให้เกม/รายงานยังเป็นรูปเดิม)
-                  · ข้อความพูดของเจด (แนะนำตัว/อธิบายเกม) อ่านจาก DAY_CONFIG.jade แทนที่เขียนตายตัวในโค้ด · ถ้าไม่มี config ใช้ข้อความเดิมของวัน 1
-                  · ยังใช้สคริปต์เจดเดิมในไฟล์นี้ (ไม่สลับไป js/gonogo_jade_talk.js) เพราะวัน 1 ยังมีมุกตอนท้าย (แมวระเบิด/ตัวหนังสือหล่น) ที่ไฟล์นั้นไม่มี
-                  · ปุ่ม "กลับมาสำรวจ" ส่ง ?day=<day_id> ให้ explore.html v2.3.0 · ผู้ใช้ guest ไม่บันทึกลง DB (user_missions) — เกณฑ์ guest เดาจาก Supabase user (แก้ที่ _isGuestUser หรือประกาศ window.isGuestUser)
-            2.1.3 · แก้ตัวเชื่อม Supabase ของเกม: เดิมต้องมี window.getSupabaseClient จาก ../../config/supabase-config-mlq.js (ไฟล์นี้อาจไม่มีจริง)
-                    ซึ่งต่างจาก child_mission.html/index.php ที่ใช้ ../hub/config/ → ถ้า client สร้างไม่ได้ save_child_play_result จะไม่ถูกเรียก (เงียบ)
-                    ตอนนี้ลองตามลำดับ: getSupabaseClient → supabaseClient → createClient(SUPABASE_URL/KEY) ของตัวเอง → ของหน้าแม่ (index.php, same-origin)
-                  · อ่าน session เด็กจาก ChildSession.get() (ตัวเอง/หน้าแม่) ก่อน แล้วค่อย sessionStorage (ตัวเอง/หน้าแม่) · ยังต้องมี token + child_id
-                  · แสดงชื่อเด็กใต้หัวเรื่อง (#roc-who) พร้อมตรวจเชื่อมต่อด้วย touch_child_session: "✓ เชื่อมต่อแล้ว" / "⚠ ..." ;
-                    ถ้าเปิดใน iframe แต่ไม่พบ session จะแจ้งว่าไม่พบ Child session
-                  · แสดงบรรทัดเล็ก ๆ หลังเล่นจบ: บันทึกผลแล้ว / ยังบันทึกไม่ได้ (ไม่แสดงคะแนน) · ปิดได้ด้วย SHOW_SAVE_NOTE=false
-                  · ปุ่ม "เต็มจอ" (Fullscreen API) + ปรับความสูง iframe ให้พอดีเนื้อหา (เพิ่มอย่างเดียว ไม่ย่อ)
-                  · <h1> ใช้เลขเวอร์ชันตายตัว (v2.1.3) ตามที่ Owner ต้องการ · APP_VERSION=2.1.3 · ไม่ได้ทดสอบในเบราว์เซอร์
-            2.1.2 · โหมด debug (?debug=1) แสดงแผงสถานะมุมจอ: โหมดเด็กหรือไม่, ชื่อเด็ก, child_id/assignment_id (ตัดสั้น), มี token หรือไม่,
-                    Supabase client พร้อมหรือไม่, ผล touch_child_session, ผลบันทึก save_child_play_result ทุกครั้งที่เล่นจบ
-                  · แก้จุดบอด: เดิมถ้าเปิดหน้าเกมตรง ๆ โดยไม่มี roc_child_session ในแท็บนั้น (ไม่ได้ผ่าน kids_pass → child_mission) จะไม่บันทึกและไม่แสดงข้อความใด ๆ
-                    ตอนนี้ debug จะบอกชัดว่า "ไม่พบ session เด็ก" และบอกเส้นทางที่ถูก · เด็กปกติ (ไม่เปิด debug) ไม่เห็นอะไรเปลี่ยน
-                  · syncToSupabase (Parent/Student) ไม่เปลี่ยนพฤติกรรม แค่เขียนผลลง debug panel เมื่อเปิด debug
-                  · ไม่ได้ทดสอบในเบราว์เซอร์
-            2.1.1 · ลบ <meta name="version" content="1.39.0"> และตั้ง version-badge เป็น "v2.1.1 - ( ชื่อเด็กที่ login )" จาก APP_VERSION ตัวเดียวในโค้ด
-                  · เอาข้อความสถานะการบันทึกออกจากสายตาเด็ก (เด็กไม่ต้องรู้ว่ามีการเก็บรายงาน) · ยังเก็บการเล่นทุกครั้งเหมือนเดิม
-                  · เพิ่มโหมด debug สำหรับ Owner: เปิดหน้าเกมด้วย ?debug=1 (จำไว้ใน sessionStorage, ปิดด้วย ?debug=0) จะแสดงผลบันทึก/ข้อผิดพลาดบนหน้าจอ
-                  · ไม่ได้ทดสอบในเบราว์เซอร์ · คอมเมนต์ภายในที่เขียน (v1.39.0) เป็นชื่อส่วนประกอบเดิม ไม่ได้แก้
-            2.1.0 · บันทึกผลของเด็ก (Kids Pass) ผ่าน RPC save_child_play_result → ตาราง play_results (Parent Report)
-                  · เพิ่มบล็อก RocChildPlay: อ่าน roc_child_session จาก sessionStorage, ส่ง session token + assignment_id,
-                    เก็บผลค้างใน localStorage (roc_pending_play_results, สูงสุด 20) แล้วส่งใหม่เมื่อมี session ถูกต้อง
-                  · โหมดเด็ก: ซ่อนเปอร์เซ็นต์ "ถูกต้อง" และปุ่ม "ดูรายงาน" ในหน้าสรุป (ซ่อนด้วย display ไม่ลบ element)
-                  · เด็กไม่เขียน user_missions แล้ว (กัน Parent ที่ล็อกอินค้างถูกบันทึกแทนเด็ก)
-                  · syncToSupabase เดิมของผู้ใช้ที่ล็อกอิน (Parent/Student) ไม่เปลี่ยนพฤติกรรม แต่ catch เปลี่ยนจากเงียบเป็น console.warn
-                  · startGame: บันทึกเวลาเริ่ม (__rocPlayStartedAt) และเรียก touch_child_session
-                  · เพิ่ม #save-status ในหน้าสรุป (แสดงเฉพาะโหมดเด็ก)
-                  · ไม่ได้ทดสอบกับเบราว์เซอร์จริง · ไม่เปลี่ยน Jade, เกม, หน้าสรุปอื่น ๆ
-            2.0.0 · ปรับปรุงจาก mlq-create/contents/gonogo-student/  โดย Student
--->
+ -->
 
     <!-- ============================================================ -->
     <!-- ⚙️ ตั้งค่าของ runtime นี้ — แก้ตรงนี้ที่เดียว                  -->
@@ -133,17 +90,17 @@
           user-select: none;
           -webkit-user-select: none;
       }
-      #stimulus-container:active {
-          transform: scale(0.95);
-      }
 
-     /* ลบกรอบนอกสุด (summary-card) */
-     #screen-summary .summary-card {
-      border: none !important;
-      background: transparent !important;
-      box-shadow: none !important;
-      padding: 0 !important;
-    }
+      #stimulus-container { touch-action: none; -webkit-touch-callout: none; }
+      #stimulus-container img { pointer-events: none; -webkit-user-drag: none; }
+
+      /* ลบกรอบนอกสุด (summary-card) */
+      #screen-summary .summary-card {
+       border: none !important;
+       background: transparent !important;
+       box-shadow: none !important;
+       padding: 0 !important;
+     }
 
     </style>
     <style id="bigger-text">
@@ -862,19 +819,24 @@
             $('#btn-view-report-summary').addEventListener('click', () => window.open('../../../hub/parent_dashboard.html?v=0.3.0', '_blank'));
 
             /* ✅ แตะที่ตัวปลา: ส่งให้เกม (เกมจะรับเฉพาะตอนรอคำตอบ จึงไม่นับแตะซ้ำระหว่างแมวเล่น) */
-            $('#stimulus-container').addEventListener('click', function(e) {
+
+            $('#stimulus-container').addEventListener('pointerdown', function(e) {
+                if (e.button !== 0) return;
+                e.preventDefault();
                 e.stopPropagation();
                 if (!game || !game.isRunning) return;
                 game.handleTap();
+            });
+
+            $('#screen-game').addEventListener('pointerdown', function(e) {
+                if (game && !e.target.closest('#stimulus-container, #btn-start-main')) game.handleOffTarget();
             });
 
             $('#btn-start-main').addEventListener('click', function() {
                 this.style.display = 'none';
                 if (game) game.startMain();
             });
-            $('#screen-game').addEventListener('click', function(e) {
-                if (game && !e.target.closest('#stimulus-container, #btn-start-main')) game.handleOffTarget();
-            });
+
 
             showScreen('instruction');
         })();
