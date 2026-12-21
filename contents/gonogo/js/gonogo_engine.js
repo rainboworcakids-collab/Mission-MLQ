@@ -3,8 +3,10 @@
  *
  * FILE    : mlq-create/contents/gonogo/js/gonogo_engine.js
  * SAVE IN : mlq-create/contents/gonogo/js/
- * VERSION : 1.0.0 · 2026-12-14   (ก่อนหน้า: ไม่มี — ไฟล์ใหม่)
- * CHANGES : 1.0.0 — ย้าย class PacedGoNoGo ที่ฝังซ้ำใน gonogo_day1/2/3_runtime.html มาไว้ไฟล์เดียว แล้วเพิ่ม:
+ * VERSION : 1.1.0 · 2026-12-21   (ก่อนหน้า:  1.0.0)
+ * CHANGES : 1.1.0 · ย้ายปัญหาแตะตัว ละครแล้วไม่นับการแตะ
+ *                   PacedGoNoGo.bindInput = function (getGame) 
+ *           1.0.0 — ย้าย class PacedGoNoGo ที่ฝังซ้ำใน gonogo_day1/2/3_runtime.html มาไว้ไฟล์เดียว แล้วเพิ่ม:
  *                   · practice block (แยก log · ไม่นับผล) แล้วรอเรียก startMain()
  *                   · Go-run ก่อน No-Go แบบสุ่ม min–max + log go_run_length
  *                   · สัญญาณอนุญาตให้แตะ (signalDelayMs) + premature / before_signal / RT นับจากสัญญาณ
@@ -317,6 +319,19 @@
             if (this.onComplete) this.onComplete(summary);
         }
     }
+    
+    PacedGoNoGo.bindInput = function (getGame) {
+        const stim = document.getElementById('stimulus-container');
+        stim.style.touchAction = 'none';
+        stim.style.webkitTouchCallout = 'none';
+        document.getElementById('screen-game').addEventListener('pointerdown', function (e) {
+            const game = getGame();
+            if (!game || e.button !== 0 || e.target.closest('#btn-start-main')) return;
+            e.preventDefault();
+            if (e.target.closest('#stimulus-container')) game.handleTap();
+            else game.handleOffTarget();
+        });
+    };
 
     w.PacedGoNoGo = PacedGoNoGo;
 })(window);
