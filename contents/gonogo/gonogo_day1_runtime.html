@@ -5,8 +5,9 @@
   FILE    : mlq-create/contents/gonogo/gonogo_day1_runtime.html
             เรียกใช้โดย  mlq-create/contents/gonogo/gonogo_day1_BaseCalm.html
   SAVE IN : mlq-create/contents/gonogo/   (ใช้ร่วมกับ js/gonogo_day_config.js · js/gonogo_assets.js · js/gonogo_game.js · js/gonogo_report_mapper.js · js/mascot_talk.js · js/gonogo_session.js · js/gonogo_dna.js · js/gonogo_day1_play.js)
-  VERSION : 2.7.7 · 2026-12-17   (ก่อนหน้า: 2.7.6)
-  CHANGES : 2.7.7 · แก้ pointerdown แก้ปัญหาบางครั้งแตะตัวปลาแล้วไม่นับการแตะ
+  VERSION : 2.7.8 · 2026-12-21   (ก่อนหน้า: 2.7.7)
+  CHANGES : 2.7.8 · แก้ปัญหาบางครั้งแตะตัวปลาแล้วไม่นับการแตะย้ายไป js/gonogo_engine.js เพิ่ม PacedGoNoGo.bindInput
+            2.7.7 · แก้ pointerdown แก้ปัญหาบางครั้งแตะตัวปลาแล้วไม่นับการแตะ
             $('#stimulus-container').addEventListener('pointerdown', function(e) 
             $('#screen-game').addEventListener('pointerdown', function(e) 
             2.7.6 · ปรับให้ session แม่ index.php ที่ rainboworcakids ติดต่อกับ goongo_session.js บน github  และ ปรับ ความสูง iframe ตาม load
@@ -811,24 +812,12 @@
             $('#btn-view-report-summary').addEventListener('click', () => window.open('../../../hub/parent_dashboard.html?v=0.3.0', '_blank'));
 
             /* ✅ แตะที่ตัวปลา: ส่งให้เกม (เกมจะรับเฉพาะตอนรอคำตอบ จึงไม่นับแตะซ้ำระหว่างแมวเล่น) */
-
-            $('#stimulus-container').addEventListener('pointerdown', function(e) {
-                if (e.button !== 0) return;
-                e.preventDefault();
-                e.stopPropagation();
-                if (!game || !game.isRunning) return;
-                game.handleTap();
-            });
-
-            $('#screen-game').addEventListener('pointerdown', function(e) {
-                if (game && !e.target.closest('#stimulus-container, #btn-start-main')) game.handleOffTarget();
-            });
+             PacedGoNoGo.bindInput(() => game);
 
             $('#btn-start-main').addEventListener('click', function() {
                 this.style.display = 'none';
                 if (game) game.startMain();
             });
-
 
             showScreen('instruction');
             $('#version-badge').textContent = 'v' + window.GONOGO_RUNTIME.version + ' · pointer';
