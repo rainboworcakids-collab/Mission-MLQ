@@ -20,35 +20,6 @@
                   · ย้าย PacedGoNoGo ออกไป js/gonogo_engine.js (แก้การอ่าน theme_day_2) · บันทึก Go-hit RT แยก · extra_taps / off_target_taps
                   · ค่าเวลา/จำนวนข้อเดิม (30 ข้อ 24:6, 1,500 ms, พัก 1,000 ms) ไม่เปลี่ยน
                   · ต้องมี js/gonogo_engine.js v1.0.0 และ gonogo_day_config.js v2.3.0 · ทดสอบใน Chromium headless เท่านั้น ยังไม่ทดสอบบนแท็บเล็ต/ลำโพง/Supabase จริง
-            1.4.1 — เปลี่ยนเลข ?v= ของ js/gonogo_session.js 1.1.0 → 1.2.0 (v1.2.0 เพิ่ม ctx.mascot ให้ runPlayground) · APP_VERSION 1.4.0 → 1.4.1 (GONOGO_RUNTIME.version) · โค้ดส่วนอื่นไม่เปลี่ยน · ไม่ได้ทดสอบในเบราว์เซอร์
-            1.4.0 — ไม่ได้ทดสอบในเบราว์เซอร์/ลำโพง/แท็บเล็ต/Supabase จริง
-                      (1) เสียงตลกตอนแตะ: แตะกบจริง = เสียงงูกลืน (บ๊อย~ อึ๊ก! ป๊อก) · แตะกบหิน = ตุ๊บ + หวีดร่วง + ติ๊ง — สังเคราะห์ด้วย Web Audio ไม่ต้องมีไฟล์ · เรียกใน game.onResponse ผ่าน playReactSound · ตั้งที่ ASSETS.snake_frog.sounds ใน js/gonogo_assets.js v1.3.0 · ปิด/ปรับเสียงที่ GONOGO_RUNTIME.sfx / sfx_volume
-                      (2) จุดเกี่ยวหน้าสรุปให้ Student แต่งเติม: showSummary เรียก runPlayground('onSummary') หลังบันทึกผลแล้ว · showScreen เรียก 'onLeaveSummary' ตอนออกจากหน้าสรุป · ไม่เรียกระหว่างเล่น · ไฟล์ปลายทาง js/gonogo_day2_play.js (ว่างเปล่า มีตัวอย่างในคอมเมนต์) · เด็ก Kids Pass ไม่รันไฟล์นี้
-                      (3) ย้ายสคริปต์ id="roc-embed" (ปุ่มเต็มจอ + ปรับความสูง iframe) ไปท้าย js/gonogo_session.js v1.1.0 (โค้ดเหมือนเดิม)
-                      · เลข ?v= ของไฟล์ js ที่เรียก: gonogo_session.js 1.0.0 → 1.1.0 · gonogo_assets.js 1.1 → 1.3.0 · เพิ่มการโหลด js/gonogo_day2_play.js ?v=1.0.0 (ไม่พบไฟล์ = ข้ามเงียบ ๆ)
-                      · ⚠ ความเข้ากัน: ต้องใช้ gonogo_session.js ≥ 1.1.0 (ไม่งั้นปุ่มเต็มจอหาย + runPlayground ไม่มี) และ gonogo_assets.js ≥ 1.3.0 (ไม่งั้นไม่มีเสียง)
-                      · ไม่แตะบล็อกแมวที่ comment ไว้เดิมในไฟล์นี้ (ยังอยู่ครบ) · APP_VERSION 1.3.0 → 1.4.0 (ผ่าน GONOGO_RUNTIME.version)
-            1.3.0 — แยกบล็อก "SessionStore & DNA System" ออกเป็น js/gonogo_session.js v1.0.0 (RocChildPlay + SessionStore) และ js/gonogo_dna.js v1.0.0 (เพลง DNA) ใช้ร่วมทุก runtime · ไม่ได้ทดสอบในเบราว์เซอร์/Supabase/เสียงจริง
-                      · โค้ดที่ย้ายเหมือนเดิมทุกบรรทัด ข้อมูลที่ส่งเข้า DB ไม่เปลี่ยน (ไม่แตะ schema/RPC) · เปลี่ยนแค่: APP_VERSION อ่านจาก GONOGO_RUNTIME.version (เพิ่มคีย์ version ที่บนสุดของไฟล์) แทนการฝังในโค้ด
-                      · ต้องมีไฟล์ js/gonogo_session.js และ js/gonogo_dna.js ในโฟลเดอร์ contents/gonogo/js/ · APP_VERSION 1.2.0 → 1.3.0
-            1.2.0 — เจดใช้ js/mascot_talk.js v1.0.0 แทน js/gonogo_jade_talk.js (ตัวละคร/กล่องคำพูด/toast สร้างโดย MascotTalk.create) · ไม่ได้ทดสอบในเบราว์เซอร์/เสียงภาษาไทยจริง
-                      · เปลี่ยนตัวละคร/จำนวนเฟรม/โหมดขยับ (talk|auto|click|off)/โหมดลาก (off|free|read) ที่บล็อก MASCOT_OPTS ในสคริปต์ id="jade-script" (ท้ายไฟล์) ที่เดียว
-                      · ลบออก: CSS เจดเดิม (.mascot-wrapper, .jade-bubble, .jade-toast, .jade-s) และแท็ก HTML ของเจด · เก็บ CSS .fw/.lw ไว้ตามเดิม (ไม่ได้ใช้แล้วแต่ไม่ได้ลบ)
-                      · ⚠ ไม่ได้เห็นไฟล์ gonogo_jade_talk.js เดิม: ตั้งหน้าสรุปให้แตะเจดแล้วอ่าน #summary-message (perScreen) · พฤติกรรมอื่นของไฟล์เดิม (ถ้ามี) ที่ต่างไป ให้ปรับที่ MASCOT_OPTS
-                      · ต้องมีไฟล์ js/mascot_talk.js ในโฟลเดอร์ contents/gonogo/js/ · APP_VERSION 1.1.1 → 1.2.0
-            1.1.1 — แก้: config ที่ส่งให้เกม/ตัวแมปรายงานกลับมาเป็นรูปเดิม (day_id, theme, จำนวนข้อ, level…) ไม่ส่งทั้ง DAY_CONFIG
-                      (1.1.0 ส่งทั้งก้อน ทำให้ค่าจังหวะ/ข้อความรายงานใน config ไหลเข้า gonogo_game.js และ gonogo_report_mapper.js โดยไม่ตั้งใจ) · ข้อความหน้าจอยังอ่านจาก DAY_CONFIG ตามเดิม
-            1.1.0 — ไม่ได้ทดสอบกับ Supabase / gonogo_game.js / gonogo_report_mapper.js จริง
-                      · เจดแยกเป็นไฟล์ js/gonogo_jade_talk.js (ข้อความพูดอยู่ใน DAY_CONFIG.jade ของ gonogo_day_config.js) · ตัดโค้ด "ตัวหนังสือหล่น/ตัวน้อย" ที่ไม่มีอีเวนต์เรียกแล้วออก
-                      · gonogo_day_config.js ใช้ร่วมได้ทั้ง 2 runtime: runtime บอกวันของตัวเองที่ GONOGO_RUNTIME (ด้านล่าง) · เดิม startGame เขียนทับ DAY_CONFIG ทำให้ค่าในไฟล์ config ไม่ถูกใช้
-                      · ข้อความหน้าจอ (กติกา/ปุ่ม/สรุป/สถานะตอนเล่น) อ่านจาก DAY_CONFIG ผ่าน data-cfg และ T(key, ข้อความเดิม) · ไม่มีคีย์ = ใช้ข้อความใน HTML เดิม
-                      · แก้ข้อความสถานะ "สังเกตปลาให้ดี..." (ตกค้างจากวันแมวจับปลา) เป็น "สังเกตกบให้ดี..."
-                      · ปุ่ม "กลับมาสำรวจ" ส่ง ?day=<day_id> ให้ explore.html v2.3.0 (เลือก HOME / MISSION_ID ตามวัน)
-                      · ผู้ใช้ guest ไม่บันทึกลง DB (user_missions) · เก็บ localStorage เท่านั้น · เด็ก Kids Pass ไม่กระทบ · ❓ เกณฑ์ guest เดาจาก Supabase user (is_anonymous/metadata)
-                        แก้ที่ _isGuestUser ที่เดียว หรือประกาศ window.isGuestUser(user) · (ทั้ง 2 ข้อนี้เคยทำใน 1.0.2 ของไฟล์ที่ไม่ได้ใช้ต่อ → ใส่ซ้ำ)
-                      · APP_VERSION (ป้ายเวอร์ชันบนจอ) 2.1.3 → 1.1.0 ให้ตรง VERSION ในหัวไฟล์
-            1.0.0–1.0.1 — คัดลอกจาก gonogo_day1_runtime.html (ภารกิจแมวจับปลา) · แตะ Go/NoGo แสดง assets/snake_frog/go|nogo/*.png แทน Lottie แมวข่วน
-                      · ลบ "มุกตอนท้าย" · ปิดบล็อกแมวหน้าสรุป · ไอคอน 🐍/🐸 · ข้อความสถานะธีมงูกินกบ
 -->
 
     <!-- ============================================================ -->
@@ -59,7 +30,7 @@
     window.GONOGO_RUNTIME = {
         day_id: 'day_02',        // วันของ runtime นี้ → เลือกข้อความ/เจดใน gonogo_day_config.js (DAYS.day_02) · ใช้เป็น mission_id ตอนบันทึกผล
         theme:  'snake_frog',    // ชุดรูปที่ใช้ → ต้องเป็นชื่อที่มีใน gonogo_assets.js (ASSETS.snake_frog)
-        version: '1.5.4',      // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์ (gonogo_session.js อ่านค่านี้) · ตัวเลือกอื่น: project_id, activity_type, show_save_note
+        version: '1.5.5',      // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์ (gonogo_session.js อ่านค่านี้) · ตัวเลือกอื่น: project_id, activity_type, show_save_note
         playground_for_child: true  // ให้เด็ก Kids Pass เห็นแมวหน้าสรุปจาก js/gonogo_day2_play.js (โค้ดของแพลตฟอร์ม) · สำเนาที่ Student แก้เองให้ตั้ง false
 
     };
@@ -434,7 +405,7 @@
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day_config.js?v=2.3.0" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_assets.js?v=1.3.0" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_game.js?v=1.12.0" onerror="handleScriptError(this.src, this)"></script>
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_engine.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_engine.js?v=1.1.0" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_report_mapper.js?v=1.13.0" onerror="handleScriptError(this.src, this)"></script>
 
     <!-- ============================================================ -->
@@ -839,7 +810,7 @@
     MascotTalk.create(MASCOT_OPTS);
   })();
   </script>
-  <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_ui.js?v=1.3.2"></script>
+  <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_ui.js?v=1.3.3"></script>
 
   </body>
 </html>
