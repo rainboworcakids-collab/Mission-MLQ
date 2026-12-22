@@ -3,8 +3,9 @@
  *
  * FILE    : mlq-create/contents/gonogo/js/gonogo_ui.js
  * SAVE IN : mlq-create/contents/gonogo/js/
- * VERSION : 1.3.3 · 2026-12-21   (ก่อนหน้า: 1.3.2)
- * CHANGES : 1.3.3 · READY_DAYS = ['day_02'];   - วันที่ไม่มีรอบซ้อม แต่ให้เจดแจ้งก่อนเล่น 
+ * VERSION : 1.3.4 · 2026-12-22   (ก่อนหน้า: 1.3.3)
+ * CHANGES : 1.3.4 ·
+ *           1.3.3 · READY_DAYS = ['day_02'];   — วันที่ไม่มีรอบซ้อม แต่ให้เจดแจ้งก่อนเล่น 
  *           1.3.2  แก้หน้าสุดท้ายแสดงสรุปผล ให้ แสดงหลายบรรทัดเพื่อตัวอักษรไม่ตกหาย
  *           1.3.1 — askParentFit ส่งไปทั้ง https://www.rainboworcakids.com และ https://rainboworcakids.com (กัน targetOrigin ไม่ตรง ทำให้ข้อความถูกทิ้งเงียบ ๆ)
  *           1.3.0 — กลับมาใช้เป้าหมายเดิมของ 1.1.5 (iframe สูง = ความสูงหน้าต่างแม่ · ที่ทำงานดีบน localhost) โดยขอผ่าน postMessage ROC_IFRAME_FIT
@@ -14,6 +15,10 @@
   'use strict';
   var PRACTICE_DAYS = ['day_01', 'day_03'];   /* วันที่มีรอบซ้อม */
   var READY_DAYS = ['day_02'];   /* วันที่ไม่มีรอบซ้อม แต่ให้เจดแจ้งก่อนเล่น */
+  /* บรรทัดย่อยในการ์ดคะแนนหน้าสรุป (ทุก Day เรียกใช้ sd) */
+  window.sd = window.sd || function (cls, text) {
+    return '<div' + (cls ? ' class="' + cls + '" style="color:#D93A2B"' : '') + '>' + text + '</div>';
+  };
   var day = (window.GONOGO_RUNTIME || {}).day_id;
   var bg = { day_01: '#CDEEFF', day_02: '#D9F5C9', day_03: '#E6DCFF' }[day] || '#CDEEFF';
   var JADE = '../../images/RainbowOrcaKids-Team/jade_01-341x341.png';
@@ -236,8 +241,6 @@
           function () { ready = true; start.click(); });
     }, true);
   }
-
-
 
   var main = $('#btn-start-main');
   if (main) {
