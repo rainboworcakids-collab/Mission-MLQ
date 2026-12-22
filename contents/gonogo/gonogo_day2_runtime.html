@@ -538,7 +538,7 @@
             startBtn.disabled = true;
             let LEVEL;
             try {
-                const res = await fetch(window.SUPABASE_URL + '/functions/v1/gonogo_config?day=' + DAY_ID, {
+                const res = await fetch(window.SUPABASE_URL + '/functions/v1/gonogo-config?day=' + DAY_ID, {
                     cache: 'no-store',
                     signal: AbortSignal.timeout(10000),
                     headers: { apikey: window.SUPABASE_ANON_KEY }

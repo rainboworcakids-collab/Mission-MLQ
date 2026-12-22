@@ -5,8 +5,10 @@
   FILE    : mlq-create/contents/gonogo/gonogo_day4_runtime.html   (ภารกิจช่วยน้องผึ้งหนีกบ · day_04 · บทเรียนที่ 4)
             เรียกใช้โดย  mlq-create/contents/gonogo/gonogo_day4_BaseCalm.html
   SAVE IN : mlq-create/contents/gonogo/   (ใช้ร่วมกับ js/gonogo_day_config.js · js/gonogo_assets.js · js/gonogo_game.js · js/gonogo_report_mapper.js · js/mascot_talk.js · js/gonogo_session.js · js/gonogo_dna.js · js/gonogo_day4_play.js)
-  VERSION : 1.5.4 · 2026-12-17   (ก่อนหน้า: 1.5.3)
-  CHANGES : 1.5.4  — เปลี่ยนเวลาพักเป็นสุ่มช่วงรอ  game.onGap = function()
+  VERSION : 1.5.5 · 2026-12-22   (ก่อนหน้า: 1.5.4)
+  CHANGES : 1.5.5  — ค่า LEVEL ย้ายไป Supabase Edge Function gonogo_config (ไม่มีค่าสำรอง: โหลดไม่ได้ = เริ่มเกมไม่ได้)
+                 เรียก gonogo_ui.js ?v=1.3.4
+            1.5.4  — เปลี่ยนเวลาพักเป็นสุ่มช่วงรอ  game.onGap = function()
                  PACE.gapMs = 800 + Math.round(Math.random() * 1700); // 0.8–2.5 วินาที
                  บันทึกช่วงรอ ใน game.onTrialEnd ใต้บรรทัด early_taps 
                  game._record_.foreperiod_ms = game.currentIndex === 0 ? null : PACE.gapMs;
@@ -56,7 +58,7 @@
     window.GONOGO_RUNTIME = {
         day_id: 'day_04',        // วันของ runtime นี้ → เลือกข้อความ/เจดใน gonogo_day_config.js (DAYS.day_04) · ใช้เป็น mission_id ตอนบันทึกผล
         theme:  'bee_frog',    // ชุดรูปที่ใช้ → ต้องเป็นชื่อที่มีใน gonogo_assets.js (สร้างในไฟล์นี้จาก ASSETS.snake_frog)
-        version: '1.5.4',      // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์ (gonogo_session.js อ่านค่านี้) · ตัวเลือกอื่น: project_id, activity_type, show_save_note
+        version: '1.5.5',      // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์ (gonogo_session.js อ่านค่านี้) · ตัวเลือกอื่น: project_id, activity_type, show_save_note
         playground_for_child: true  // ให้เด็ก Kids Pass เห็นแมวหน้าสรุปจาก js/gonogo_day4_play.js (โค้ดของแพลตฟอร์ม) · สำเนาที่ Student แก้เองให้ตั้ง false
 
     };
@@ -815,7 +817,7 @@ render();
             go:   [1,2,3,4,5].map(function(n) { return 'assets/snake_frog/go/snake_frog_go_0' + n + '.png'; }),
             nogo: [1,2,3,4,5].map(function(n) { return 'assets/snake_frog/nogo/snake_frog_nogo_0' + n + '.png'; })
         };
-        (function() {
+        (async function() {
             'use strict';
             const $ = sel => document.querySelector(sel);
             const screens = { instruction: $('#screen-instruction'), game: $('#screen-game'), summary: $('#screen-summary') };
@@ -846,22 +848,31 @@ render();
                ⏱️ ปรับจังหวะเกมตรงนี้ (หน่วย: มิลลิวินาที)
                ============================================================ */
             /* 🌱 ระดับของเกม — แก้ตัวเลขตรงนี้ได้ (การ์ดหน้าแรกจะอัปเดตตามเอง) */
-            const LEVEL = {
-                id: 1,
-                lessons: 7,                       // Level 1 มี 7 บทเรียน (7 วัน)
-                dnaMusic: true,                  // One Channel: เปิดเพลง DNA ตั้งต้น (ผู้ปกครองกดเปิดเองได้ที่ช่องด้านบน)
-                lesson: 4,                        // 👈 บทที่ (เปลี่ยนเลขนี้เมื่อขึ้นบทเรียนถัดไป)
-                icon: '🌱',
-                name: 'Base Calm',
-                nameTh: 'ฐานนิ่ง',
-                skill: 'Slow is Smooth + One Channel',
-                stimulusMs: 1500,                 // หน้าต่างตอบ นับจากกบโผล่
-                signalDelayMs: null,              // รูปกบ + เสียง คือสัญญาณเอง
-                practice: { go: 3, nogo: 3 },     // PROPOSED (เท่า Day 1) · null = ไม่ซ้อม
-                goRatio: 80, nogoRatio: 20,       // อัตราส่วน Go : No-Go
-                totalTrials: 30,                  // 30 ข้อ → กบจริง 24 : กบหิน 6 พอดี 80:20
-                goal: 'ฝึกสมองรอคอย ไม่ออกตัวเร็วเกินไป สร้างสมาธินิ่งก่อนก้าวสู่โจทย์ยาก'
-            };
+            const startBtn = $('#btn-start-game');
+            startBtn.disabled = true;
+            let LEVEL;
+            try {
+                const res = await fetch(window.SUPABASE_URL + '/functions/v1/gonogo_config?day=' + DAY_ID, {
+                    cache: 'no-store',
+                    signal: AbortSignal.timeout(10000),
+                    headers: { apikey: window.SUPABASE_ANON_KEY }
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                LEVEL = await res.json();
+                const missing = ['id', 'lessons', 'lesson', 'dnaMusic', 'icon', 'name',
+                    'stimulusMs', 'goRatio', 'nogoRatio', 'totalTrials']
+                    .filter(k => LEVEL[k] == null)
+                    .concat(['practice', 'goRun', 'signalDelayMs'].filter(k => LEVEL[k] === undefined));
+                if (missing.length) throw new Error('ไม่มีค่า: ' + missing.join(', '));
+            } catch (e) {
+                const msg = 'โหลด config ไม่สำเร็จ (' + DAY_ID + '): ' + e.message;
+                console.error(msg, e);
+                startBtn.textContent = '❌ โหลดค่าเกมไม่ได้';
+                alert(msg);
+                return;
+            }
+            startBtn.disabled = false;
+            console.log('[config]', LEVEL);
             LEVEL.goCount = Math.round(LEVEL.totalTrials * LEVEL.goRatio / (LEVEL.goRatio + LEVEL.nogoRatio));
             LEVEL.nogoCount = LEVEL.totalTrials - LEVEL.goCount;
             const PACE = {
@@ -1182,6 +1193,6 @@ render();
     MascotTalk.create(MASCOT_OPTS);
   })();
   </script>
-  <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_ui.js?v=1.3.3"></script>
+  <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_ui.js?v=1.3.4"></script>
   </body>
 </html>
