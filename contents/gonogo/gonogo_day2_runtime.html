@@ -541,7 +541,7 @@
                 stimulusMs: 1500,                 // ระยะเวลาแสดงวัตถุ
                 goRun: { min: 3, max: 5 },        // D2: Go นำหน้า No-Go 3–5 ตัว
                 goRatio: 80, nogoRatio: 20,       // อัตราส่วน Go : No-Go
-                totalTrials: 3,                  // กบจริง 24 : กบหิน 6 (80:20)
+                totalTrials: 6,                  // กบจริง 24 : กบหิน 6 (80:20)
                 goal: 'ฝึกสมองรอคอย ไม่ออกตัวเร็วเกินไป สร้างสมาธินิ่งก่อนก้าวสู่โจทย์ยาก'
             };
 
@@ -794,8 +794,7 @@
                 this.style.display = 'none';
                 if (game) game.startMain();
             });
-
-     
+          
             showScreen('instruction');
             $('#version-badge').textContent = 'v' + window.GONOGO_RUNTIME.version + ' · pointer';
 
