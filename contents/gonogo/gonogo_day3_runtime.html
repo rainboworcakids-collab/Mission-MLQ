@@ -5,8 +5,9 @@
   FILE    : mlq-create/contents/gonogo/gonogo_day3_runtime.html   (ภารกิจนกฮูกจับงู · day_03 · บทเรียนที่ 3)
             เรียกใช้โดย  mlq-create/contents/gonogo/gonogo_day3_BaseCalm.html
   SAVE IN : mlq-create/contents/gonogo/   (ใช้ร่วมกับ js/gonogo_day_config.js · js/gonogo_assets.js · js/gonogo_game.js · js/gonogo_report_mapper.js · js/mascot_talk.js · js/gonogo_session.js · js/gonogo_dna.js · js/gonogo_day3_play.js)
-  VERSION : 1.2.4 · 2026-12-22   (ก่อนหน้า: 2.7.9)
-  CHANGES : 1.2.4 · ย้ายค่า LEVEL ไป Edge Function gonogo_config · ไม่มีค่าสำรอง
+  VERSION : 1.2.5 · 2026-12-22   (ก่อนหน้า: 1.2.4)
+  CHANGES : 1.2.5 · ใส่ T() และ applyDayTexts คืน (แก้ T is not defined) · ลบ listener ปุ่ม btn-start-main ที่ซ้ำ
+            1.2.4 · ย้ายค่า LEVEL ไป Edge Function gonogo_config · ไม่มีค่าสำรอง
   CHANGES : 1.2.3 · เปลี่ยนสี sub-title และ ลดขนาด หน้า คำสั่ง 
             1.2.2  —  เพิ่มให้ mascot พูดเองหลังจบเกมหลังแสดง showScreen('summary')
             1.2.1 — หน้าสรุป: แสดงรายละเอียดใต้ตัวเลข Go / No-Go ครบทุกสถานะ ทีละบรรทัด · ไม่แตะเกม/การบันทึกผล/ค่าสัญญาณ D3 · ยังไม่ได้ทดสอบบนแท็บเล็ตจริง
@@ -51,7 +52,7 @@
     window.GONOGO_RUNTIME = {
         day_id: 'day_03',        // วันของ runtime นี้ → เลือกข้อความ/เจดใน gonogo_day_config.js (DAYS.day_03) · ใช้เป็น mission_id ตอนบันทึกผล
         theme:  'owl_snake',    // ชุดรูปที่ใช้ → ต้องเป็นชื่อที่มีใน gonogo_assets.js (ASSETS.owl_snake)
-        version: '1.2.3',      // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์ (gonogo_session.js อ่านค่านี้) · ตัวเลือกอื่น: project_id, activity_type, show_save_note
+        version: '1.2.5',      // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์ (gonogo_session.js อ่านค่านี้) · ตัวเลือกอื่น: project_id, activity_type, show_save_note
         playground_for_child: true  // ให้เด็ก Kids Pass เห็นแมวหน้าสรุปจาก js/gonogo_day3_play.js (โค้ดของแพลตฟอร์ม) · สำเนาที่ Student แก้เองให้ตั้ง false
 
     };
@@ -661,6 +662,18 @@
             }
             const DAY_ID = window.DAY_CONFIG.day_id;
 
+            /* ข้อความของวันนี้มาจาก DAY_CONFIG · ไม่มีคีย์ = ใช้ข้อความสำรองในโค้ด/HTML */
+            const T = function(key, fallback) {
+                const v = window.DAY_CONFIG[key];
+                return (typeof v === 'string' && v) ? v : fallback;
+            };
+            (function applyDayTexts() {
+                document.querySelectorAll('[data-cfg]').forEach(function(el) {
+                    const v = window.DAY_CONFIG[el.getAttribute('data-cfg')];
+                    if (typeof v === 'string' && v) el.textContent = v;
+                });
+            })();
+
             /* 🌱 ค่า LEVEL โหลดจาก Edge Function gonogo_config (แก้ค่าที่ Supabase) */
             const startBtn = $('#btn-start-game');
             startBtn.disabled = true;
@@ -940,12 +953,6 @@
 
             /* ✅ แตะที่ตัวงู: ส่งให้เกม (เกมจะรับเฉพาะตอนรอคำตอบ จึงไม่นับแตะซ้ำระหว่างแมวเล่น) */
              PacedGoNoGo.bindInput(() => game);
-
-            $('#btn-start-main').addEventListener('click', function() {
-                this.style.display = 'none';
-                if (game) game.startMain();
-            });
-
 
             $('#btn-start-main').addEventListener('click', function() {
                 this.style.display = 'none';
