@@ -5,9 +5,8 @@
   FILE    : mlq-create/contents/gonogo/gonogo_day3_runtime.html   (ภารกิจนกฮูกจับงู · day_03 · บทเรียนที่ 3)
             เรียกใช้โดย  mlq-create/contents/gonogo/gonogo_day3_BaseCalm.html
   SAVE IN : mlq-create/contents/gonogo/   (ใช้ร่วมกับ js/gonogo_day_config.js · js/gonogo_assets.js · js/gonogo_game.js · js/gonogo_report_mapper.js · js/mascot_talk.js · js/gonogo_session.js · js/gonogo_dna.js · js/gonogo_day3_play.js)
-  VERSION : 1.2.6 · 2026-12-22   (ฐานจาก 1.2.2 Localhost ที่ทำงานได้)
-  CHANGES : 1.2.6 · เปลี่ยนเฉพาะการโหลด LEVEL จาก Edge Function gonogo_config
-            1.2.2  —  เพิ่มให้ mascot พูดเองหลังจบเกมหลังแสดง showScreen('summary')
+  VERSION : 1.2.2 · 2026-12-17   (ก่อนหน้า: 1.2.1)
+  CHANGES : 1.2.2  —  เพิ่มให้ mascot พูดเองหลังจบเกมหลังแสดง showScreen('summary')
 
             1.2.1 — หน้าสรุป: แสดงรายละเอียดใต้ตัวเลข Go / No-Go ครบทุกสถานะ ทีละบรรทัด · ไม่แตะเกม/การบันทึกผล/ค่าสัญญาณ D3 · ยังไม่ได้ทดสอบบนแท็บเล็ตจริง
                   · สาเหตุที่ "พลาดไปจับ…" ไม่ขึ้น: CSS ร่วม (gonogo_ui.js และ css/gonogo.css) ตั้ง .stat-sub เป็น white-space:nowrap + overflow:hidden + text-overflow:ellipsis
@@ -51,7 +50,7 @@
     window.GONOGO_RUNTIME = {
         day_id: 'day_03',        // วันของ runtime นี้ → เลือกข้อความ/เจดใน gonogo_day_config.js (DAYS.day_03) · ใช้เป็น mission_id ตอนบันทึกผล
         theme:  'owl_snake',    // ชุดรูปที่ใช้ → ต้องเป็นชื่อที่มีใน gonogo_assets.js (ASSETS.owl_snake)
-        version: '1.2.6',      // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์ (gonogo_session.js อ่านค่านี้) · ตัวเลือกอื่น: project_id, activity_type, show_save_note
+        version: '1.2.1',      // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์ (gonogo_session.js อ่านค่านี้) · ตัวเลือกอื่น: project_id, activity_type, show_save_note
         playground_for_child: true  // ให้เด็ก Kids Pass เห็นแมวหน้าสรุปจาก js/gonogo_day3_play.js (โค้ดของแพลตฟอร์ม) · สำเนาที่ Student แก้เองให้ตั้ง false
 
     };
@@ -640,7 +639,7 @@
             go:   [1,2,3,4,5].map(function(n) { return 'assets/owl_snake/go/owl_snake_go_0' + n + '.png'; }),
             nogo: [1,2,3,4,5].map(function(n) { return 'assets/owl_snake/nogo/owl_snake_nogo_0' + n + '.png'; })
         };
-        (async function() {
+        (function() {
             'use strict';
             const $ = sel => document.querySelector(sel);
             const screens = { instruction: $('#screen-instruction'), game: $('#screen-game'), summary: $('#screen-summary') };
@@ -668,32 +667,22 @@
                ⏱️ ปรับจังหวะเกมตรงนี้ (หน่วย: มิลลิวินาที)
                ============================================================ */
             /* 🌱 ระดับของเกม — แก้ตัวเลขตรงนี้ได้ (การ์ดหน้าแรกจะอัปเดตตามเอง) */
-            /* 🌱 ค่า LEVEL โหลดจาก Edge Function gonogo_config (แก้ค่าที่ Supabase) */
-            const startBtn = $('#btn-start-game');
-            startBtn.disabled = true;
-            let LEVEL;
-            try {
-                const res = await fetch(window.SUPABASE_URL + '/functions/v1/gonogo_config?day=' + DAY_ID, {
-                    cache: 'no-store',
-                    signal: AbortSignal.timeout(10000),
-                    headers: { apikey: window.SUPABASE_ANON_KEY }
-                });
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                LEVEL = await res.json();
-                const missing = ['id', 'lessons', 'lesson', 'dnaMusic', 'icon', 'name',
-                    'stimulusMs', 'goRatio', 'nogoRatio', 'totalTrials']
-                    .filter(k => LEVEL[k] == null)
-                    .concat(['practice', 'goRun', 'signalDelayMs'].filter(k => LEVEL[k] === undefined));
-                if (missing.length) throw new Error('ไม่มีค่า: ' + missing.join(', '));
-            } catch (e) {
-                const msg = 'โหลด config ไม่สำเร็จ (' + DAY_ID + '): ' + e.message;
-                console.error(msg, e);
-                startBtn.textContent = '❌ โหลดค่าเกมไม่ได้';
-                alert(msg);
-                return;
-            }
-            startBtn.disabled = false;
-            console.log('[config]', LEVEL);
+            const LEVEL = {
+                id: 1,
+                lessons: 7,                       // Level 1 มี 7 บทเรียน (7 วัน)
+                dnaMusic: true,                  // One Channel: เปิดเพลง DNA ตั้งต้น (ผู้ปกครองกดเปิดเองได้ที่ช่องด้านบน)
+                lesson: 3,                        // 👈 บทที่ (เปลี่ยนเลขนี้เมื่อขึ้นบทเรียนถัดไป)
+                icon: '🌱',
+                name: 'Base Calm',
+                nameTh: 'ฐานนิ่ง',
+                skill: 'Slow is Smooth + One Channel',
+                stimulusMs: 1500,                 // D3: หน้าต่างตอบ หลังสัญญาณ
+                signalDelayMs: 1000,              // D3: สัญญาณหลังงูโผล่
+                practice: { go: 3, nogo: 3 },     // PROPOSED (เท่า Day 1) · null = ไม่ซ้อม
+                goRatio: 80, nogoRatio: 20,       // อัตราส่วน Go : No-Go
+                totalTrials: 30,                  // 30 ข้อ → งูจริง 24 : งูเชือก 6 พอดี 80:20
+                goal: 'ฝึกสมองรอคอย ไม่ออกตัวเร็วเกินไป สร้างสมาธินิ่งก่อนก้าวสู่โจทย์ยาก'
+            };
             LEVEL.goCount = Math.round(LEVEL.totalTrials * LEVEL.goRatio / (LEVEL.goRatio + LEVEL.nogoRatio));
             LEVEL.nogoCount = LEVEL.totalTrials - LEVEL.goCount;
             const PACE = {
