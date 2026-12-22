@@ -541,10 +541,12 @@
                 stimulusMs: 1500,                 // ระยะเวลาแสดงวัตถุ
                 goRun: { min: 3, max: 5 },        // D2: Go นำหน้า No-Go 3–5 ตัว
                 goRatio: 80, nogoRatio: 20,       // อัตราส่วน Go : No-Go
-                totalTrials: 30,                 // กบจริง 24 : กบหิน 6 (80:20)
+                totalTrials: 3,                  // กบจริง 24 : กบหิน 6 (80:20)
                 goal: 'ฝึกสมองรอคอย ไม่ออกตัวเร็วเกินไป สร้างสมาธินิ่งก่อนก้าวสู่โจทย์ยาก'
             };
+
             LEVEL.goCount = Math.round(LEVEL.totalTrials * LEVEL.goRatio / (LEVEL.goRatio + LEVEL.nogoRatio));
+
             LEVEL.nogoCount = LEVEL.totalTrials - LEVEL.goCount;
             const PACE = {
                 stimulusMs: LEVEL.stimulusMs,   // เวลาให้ตัดสินใจต่อปลาหนึ่งตัว (หยุดทันทีที่แตะ)
@@ -555,6 +557,7 @@
                 practice: LEVEL.practice || null,   // ข้อซ้อม (null = ไม่มี)
                 waitReaction: function(cb) { if (typeof window.afterReact === 'function') window.afterReact(cb); else cb(); }
             };
+
             (function applyLevelDefaults() {  // การ์ดระดับสำหรับผู้ปกครองถูกนำออกจากหน้าเด็กแล้ว
                 const dnaBox = document.getElementById('enableDna');
                 if (dnaBox) dnaBox.checked = !!LEVEL.dnaMusic;
@@ -826,7 +829,7 @@
     MascotTalk.create(MASCOT_OPTS);
   })();
   </script>
-  <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_ui.js?v=1.3.2.1"></script>
+  <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_ui.js?v=1.3.4.0"  onerror="handleScriptError(this.src, this)></script>
 
   </body>
 </html>
