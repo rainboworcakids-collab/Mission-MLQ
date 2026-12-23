@@ -963,6 +963,9 @@
                     if (typeof window.dropPendingAfterReact === 'function') window.dropPendingAfterReact();
                     if (typeof window.clearReact === 'function') window.clearReact();
 
+                    const assets = window.ASSETS || {};
+                    if (!assets.owl_snake) assets.owl_snake = OWL_SNAKE_FALLBACK;
+
                     const sessionPace = Object.assign({}, PACE, {
                         practice: null // Skip practice block
                     });

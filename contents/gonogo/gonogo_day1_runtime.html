@@ -836,6 +836,13 @@
                     if (typeof window.dropPendingAfterCat === 'function') window.dropPendingAfterCat();
                     if (typeof window.clearCatReact === 'function') window.clearCatReact();
 
+                    const assets = window.ASSETS || {
+                        cat_fish: {
+                            go: ['assets/cat_fish/go/cat_catch_fish_go_01.png'],
+                            nogo: ['assets/cat_fish/nogo/fish_nogo_01.png']
+                        }
+                    };
+
                     const sessionPace = Object.assign({}, PACE, {
                         practice: null // Skip practice block
                     });
