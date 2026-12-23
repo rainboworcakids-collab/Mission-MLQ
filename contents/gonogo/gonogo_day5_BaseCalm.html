@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<!--
+  FILE             : gonogo_day5_BaseCalm.html
+  SAVE IN          : mlq-create/contents/gonogo/
+  VERSION          : 0.2.0 · 2026-12-23
+  PREVIOUS VERSION : 0.1.0 · 2026-12-22
+  CHANGES          : 0.2.0 — เปลี่ยนจากอุปกรณ์ไฟฟ้าเป็นสิ่งของทั่วไป (ชื่อรูปกลาง) · แทนรายการอ้างอิง
+                     ด้วยงาน Go/No-Go ที่ตรงเรื่อง · เปิดปุ่มเริ่มภารกิจ · ยังไม่ได้ทดสอบ
+  PREVIOUS CHANGES : 0.1.0 — Initial Day 5 introduction page (อุปกรณ์ไฟฟ้า)
+-->
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eef5f3">
+<title>Day 5 · นักสืบของใช้</title>
+<style>
+:root{--ink:#35453f;--muted:#718078;--green:#4f9874;--green-dark:#347653;--green-pale:#edf8f0;--amber:#d18a38;--amber-dark:#89591f;--amber-pale:#fff5e7;--paper:#fff;--line:#dce8df;--shadow:0 9px 26px rgba(44,76,56,.09)}
+*{box-sizing:border-box}
+body{margin:0;padding:0 0 34px;color:var(--ink);background:linear-gradient(180deg,#eaf5f2 0%,#f6f5e9 54%,#edf2f8 100%);font:17px/1.6 system-ui,"Noto Sans Thai","Leelawadee UI",sans-serif}
+.wrap{width:min(100% - 28px,720px);margin:auto}
+.hero{position:relative;margin:18px 0 14px;padding:22px 18px 18px;overflow:hidden;border:1px solid var(--line);border-radius:25px;background:linear-gradient(145deg,#f7ffed,#e7f7ef 58%,#e9f2fb);box-shadow:var(--shadow);text-align:center}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.hero:before{width:160px;height:160px;right:-65px;top:-75px;background:#cdebd477}.hero:after{width:120px;height:120px;left:-55px;bottom:-65px;background:#f7d99b66}
+.eyebrow{position:relative;color:#54836a;font-size:13px;font-weight:850;letter-spacing:.04em}
+h1{position:relative;margin:5px 0 4px;font-size:clamp(25px,6vw,34px);line-height:1.25}.subtitle{position:relative;margin:0;color:#718477;font-size:15px}
+.hero-scene{position:relative;height:160px;max-width:460px;margin:13px auto 0;overflow:hidden;border-radius:19px;background:linear-gradient(#d9eff3 0 68%,#b8d9ad 68% 100%)}
+.scene-sun{position:absolute;right:12%;top:15px;width:39px;height:39px;border-radius:50%;background:#ffe18a;box-shadow:0 0 0 9px #ffe18a35}.scene-cloud{position:absolute;left:12%;top:14px;font-size:29px}.scene-table{position:absolute;left:13%;right:13%;bottom:22px;height:14px;border-radius:8px;background:#b47b55;box-shadow:0 9px 0 #8d6349}.scene-card{position:absolute;left:50%;bottom:38px;transform:translateX(-50%);width:100px;height:67px;border:4px solid #fff;border-radius:12px;background:#f7faf5;box-shadow:0 5px 12px #405b4b25;display:grid;place-items:center;font-size:42px}.scene-glass{position:absolute;left:calc(50% - 88px);bottom:40px;font-size:42px;filter:drop-shadow(0 3px 2px #40504425)}.scene-magnify{position:absolute;right:calc(50% - 105px);bottom:46px;font-size:35px;transform:rotate(-12deg)}.scene-spark{position:absolute;left:48%;top:34px;font-size:18px}
+.card{margin-top:13px;padding:17px;background:var(--paper);border:1px solid var(--line);border-radius:21px;box-shadow:var(--shadow)}
+h2{margin:0 0 9px;font-size:19px;line-height:1.4}h3{font-size:16px;margin:15px 0 5px}.intro{margin:0;font-size:16px}.card ul,.card ol{padding-left:22px;margin:8px 0}.card li{margin:6px 0}.note{margin:10px 0 0;color:var(--muted);font-size:13px;line-height:1.55}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:13px}.rule{min-width:0;padding:13px 10px 12px;border-radius:17px;text-align:center;border:2px solid transparent}.rule.go{background:var(--green-pale);border-color:#c8e6d0}.rule.stop{background:var(--amber-pale);border-color:#f0d9b6}.rule img{display:block;width:100%;height:104px;max-width:100%;margin:0 auto 8px;object-fit:contain;border-radius:10px}.rule .symbol{display:grid;place-items:center;height:104px;font-size:55px;line-height:1}.rule strong{display:block;font-size:17px}.rule p{margin:3px 0 0;font-size:14px;line-height:1.45}.rule .action{display:inline-block;margin-top:8px;padding:5px 11px;border-radius:99px;font-weight:800;font-size:14px}.go .action{background:#d9f0df;color:#286844}.stop .action{background:#ffe7c8;color:#86531f}
+.remember{margin:12px 0 0;padding:12px 13px;border-radius:13px;background:#f2f7ef;color:#426d50;text-align:center;font-weight:750}.safety{margin:13px 0 0;padding:13px 14px;border-radius:14px;border:1px solid #f0d4a9;background:#fff8ec;color:#79501f;font-size:14px;line-height:1.55}.safety strong{display:block;margin-bottom:3px}
+.flow{display:grid;grid-template-columns:1fr 34px 1fr;gap:7px;align-items:stretch;margin-top:12px}.flow-box{padding:12px;border:1px solid var(--line);border-radius:14px;background:#fbfdf9;font-size:14px}.flow-box strong{display:block;margin-bottom:4px}.flow-arrow{display:grid;place-items:center;color:#6f9a7c;font-size:24px;font-weight:800}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;background:#e8f4e9;color:#477653;font-size:13px;font-weight:800}.play{display:block;width:100%;margin-top:15px;padding:15px 18px;border:0;border-radius:16px;background:#e8ece9;color:#78847c;text-align:center;font:inherit;font-size:18px;font-weight:850;cursor:not-allowed}.play small{display:block;font-size:13px;font-weight:500}.footer{text-align:center;margin:15px 0 0;color:var(--muted);font-size:13px}
+body.modal-open{overflow:hidden}.refbtn{display:block;width:100%;margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fbfdf9;color:#52785f;font:inherit;font-weight:750;text-align:left;cursor:pointer}.refbtn:focus-visible,.modal-close:focus-visible{outline:3px solid #9ac9a5;outline-offset:3px}.modal[hidden]{display:none}.modal{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:15px}.modal-backdrop{position:absolute;inset:0;background:#24372e88}.modal-panel{position:relative;z-index:1;width:min(100%,740px);max-height:min(90vh,calc(100dvh - 30px));display:flex;flex-direction:column;background:#fffdf9;border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 60px #0004;overflow:hidden}.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);background:#f0f7ef;flex:0 0 auto}.modal-head h2{margin:0;font-size:17px}.modal-close{flex:0 0 auto;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--ink);font-size:20px;line-height:1;cursor:pointer}.modal-body{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 16px 20px}.refcontent{font-size:14px;line-height:1.6}.refcontent h3{font-size:15px;margin:14px 0 5px}.refcontent p{margin:5px 0}.refcontent a{color:#39734d;overflow-wrap:anywhere}.refcontent .scope{padding:10px 12px;border-radius:11px;background:#f4f7f1;border:1px solid var(--line)}
+@media(max-width:390px){.wrap{width:min(100% - 20px,720px)}.card{padding:14px}.rule{padding:10px 7px}.rule img,.rule .symbol{height:88px}.rule .symbol{font-size:47px}.flow{grid-template-columns:1fr 22px 1fr;gap:4px}.flow-box{padding:9px;font-size:13px}.modal{padding:9px}.modal-panel{max-height:calc(100dvh - 18px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="hero">
+    <div class="eyebrow">DAY 5 · BASE CALM · LEVEL 1</div>
+    <h1>🔎 นักสืบของใช้</h1>
+    <p class="subtitle">สังเกตสภาพของสิ่งของ แล้วเลือกตอบสนองตามกติกาเดิม</p>
+    <div class="hero-scene" role="img" aria-label="โต๊ะนักสืบมีสิ่งของและแว่นขยาย">
+      <span class="scene-sun"></span><span class="scene-cloud">☁️</span><span class="scene-glass">📦</span><span class="scene-table"></span><span class="scene-card">🔍</span><span class="scene-magnify">✨</span><span class="scene-spark">✦</span>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>🧰 ภารกิจวันนี้</h2>
+    <p class="intro">ดูสภาพของในภาพ <strong>ดูให้ชัดก่อน แล้วค่อยตัดสินใจ</strong></p>
+    <div class="rules">
+      <div class="rule go"><img src="assets/day5/check/d5_check_go_01.png" alt="ตัวอย่างของสภาพดี" style="max-width:100%;height:90px;object-fit:contain" onerror="this.outerHTML='<span class=symbol>📦</span>'"><strong>สภาพดี</strong><span class="action">✅ แตะภาพ</span></div>
+      <div class="rule stop"><img src="assets/day5/check/d5_check_nogo_01.png" alt="ตัวอย่างของชำรุด" style="max-width:100%;height:90px;object-fit:contain" onerror="this.outerHTML='<span class=symbol>⚠️</span>'"><strong>ชำรุด</strong><span class="action">✋ ไม่แตะภาพ</span></div>
+    </div>
+    <p class="remember">ของสภาพดี = แตะ · ของชำรุด = ไม่แตะ</p>
+    <p class="note">แตะเฉพาะภาพบนจอ ถ้าเจอของแตกหรือชำรุดจริง อย่าจับ ให้บอกผู้ใหญ่</p>
+    <p class="intro">เริ่มจากตรวจกติกา 4 ภาพ แล้วเล่นจริงด้วยภาพอีกชุดที่ยังไม่เคยเห็น</p>
+    <a class="play" style="display:block;text-align:center;text-decoration:none" href="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/gonogo_day5_runtime.html?v=1.0.0">▶ เริ่มภารกิจ</a>
+  </section>
+  <section class="card">
+    <h2>🔬 เบื้องหลังการฝึก</h2>
+    <p class="intro">ใช้กติกา แตะ / ไม่แตะ แบบเดิม กับภาพชุดใหม่</p>
+    <p class="note">ผลการเล่นไม่ได้ยืนยันว่าเด็กจะปลอดภัยขึ้นหรือควบคุมตัวเองได้ดีขึ้นในชีวิตจริง</p>
+    <button type="button" class="refbtn" id="refOpenDay5" aria-haspopup="dialog" aria-controls="refModalDay5" aria-expanded="false">ดูงานวิจัยและขอบเขตของหลักฐาน</button>
+  </section>
+  <p class="footer"><span class="pill">Base Calm · Level 1</span></p>
+</main>
+
+<div class="modal" id="refModalDay5" role="dialog" aria-modal="true" aria-labelledby="refModalTitleDay5" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel" role="document">
+    <div class="modal-head"><h2 id="refModalTitleDay5">งานวิจัย แนวคิด และข้อมูลอ้างอิง</h2><button type="button" class="modal-close" data-close aria-label="ปิด">✕</button></div>
+    <div class="modal-body"><div class="refcontent">
+      <h3>1. Zhao, Chen &amp; Maes (2018), Developmental Science</h3>
+      <p><em>Training and transfer effects of response inhibition training in children and adults.</em> เด็ก 10–12 ปีและผู้ใหญ่ที่ฝึก Go/No-Go แบบปรับระดับหลายครั้ง ทำงานยับยั้งที่คล้ายกันซึ่งใช้สิ่งเร้าอื่นได้ดีขึ้น</p>
+      <p><a href="https://doi.org/10.1111/desc.12511" target="_blank" rel="noopener noreferrer">doi.org/10.1111/desc.12511</a></p>
+      <h3>2. Psychological Research 88, 786–802 (2024)</h3>
+      <p><em>Stimulus variability improves generalization following response inhibition training.</em> ในผู้ใหญ่ตอนต้น การฝึกด้วยภาพหลายแบบใช้กับภาพใหม่ได้ดีกว่าฝึกด้วยภาพเดียว</p>
+      <p><a href="https://doi.org/10.1007/s00426-023-01913-w" target="_blank" rel="noopener noreferrer">doi.org/10.1007/s00426-023-01913-w</a></p>
+      <h3>ขอบเขตของหลักฐาน</h3>
+      <p>ทั้งสองงานไม่ได้ทดสอบเกมนี้ งานแรกฝึกหลายครั้ง งานที่สองศึกษาในผู้ใหญ่ การเล่นวันเดียวจึงยังสรุปผลการฝึกไม่ได้</p>
+    </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var openBtn=document.getElementById('refOpenDay5');
+  var modal=document.getElementById('refModalDay5');
+  if(!openBtn||!modal)return;
+  var closeBtn=modal.querySelector('.modal-close');
+  var lastFocus=null;
+  function open(){lastFocus=document.activeElement;modal.hidden=false;document.body.classList.add('modal-open');openBtn.setAttribute('aria-expanded','true');if(closeBtn)closeBtn.focus();}
+  function close(){modal.hidden=true;document.body.classList.remove('modal-open');openBtn.setAttribute('aria-expanded','false');if(lastFocus&&typeof lastFocus.focus==='function')lastFocus.focus();}
+  openBtn.addEventListener('click',open);
+  modal.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-close]'))close();});
+  document.addEventListener('keydown',function(e){if(!modal.hidden&&e.key==='Escape')close();});
+})();
+</script>
+</body>
+</html>
