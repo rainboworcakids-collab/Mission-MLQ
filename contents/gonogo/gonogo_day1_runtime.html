@@ -5,7 +5,7 @@
   FILE    : mlq-create/contents/gonogo/gonogo_day1_runtime.html
             เรียกใช้โดย  mlq-create/contents/gonogo/gonogo_day1_BaseCalm.html
   SAVE IN : mlq-create/contents/gonogo/   (ใช้ร่วมกับ js/gonogo_day_config.js · js/gonogo_assets.js · js/gonogo_game.js · js/gonogo_report_mapper.js · js/mascot_talk.js · js/gonogo_session.js · js/gonogo_dna.js · js/gonogo_day1_play.js)
-  VERSION : 2.9.0 · 2026-12-23
+  VERSION : 2.9.1 · 2026-12-23
   CHANGES : 2.9.0 — เพิ่มปุ่ม 'ข้ามการซ้อม 3+3' (Skip Practice) ในหน้าแรก
                  · เมื่อกดข้ามซ้อม จะตั้งค่าให้ Jade Mascot และปุ่มเริ่มเล่นจริงโผล่ขึ้นมาถามทันทีตามคำตัดสิน   (ก่อนหน้า: 2.7.9)
   CHANGES : 2.8.0 · ย้ายค่า LEVEL ไป Edge Function gonogo_config · ไม่มีค่าสำรอง
@@ -45,7 +45,7 @@
     window.GONOGO_RUNTIME = {
         day_id: 'day_01',        // วันของ runtime นี้ → เลือกค่า/เจดใน gonogo_day_config.js (DAYS.day_01) · ใช้เป็น mission_id ตอนบันทึกผล
         theme:  'cat_fish',      // ชุดรูปที่ใช้ → ต้องเป็นชื่อที่มีใน gonogo_assets.js (ASSETS.cat_fish)
-        version: '2.9.0',        // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์ (gonogo_session.js อ่านค่านี้) · ตัวเลือกอื่น: project_id, activity_type, show_save_note
+        version: '2.9.1',        // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์ (gonogo_session.js อ่านค่านี้) · ตัวเลือกอื่น: project_id, activity_type, show_save_note
         playground_for_child: true  // ให้เด็ก Kids Pass เห็นแมวหน้าสรุปจาก js/gonogo_day1_play.js (โค้ดของแพลตฟอร์ม) · สำเนาที่ Student แก้เองให้ตั้ง false
     };
     </script>
@@ -817,37 +817,6 @@
                     e.preventDefault();
                     skipPractice = true;
                     
-                    // Initialize the game directly in skip-practice mode
-                    const config = {
-                        day_id: window.DAY_CONFIG.day_id,
-                        theme: window.DAY_CONFIG.theme,
-                        goCount: LEVEL.goCount,
-                        nogoCount: LEVEL.nogoCount,
-                        totalTrials: LEVEL.totalTrials,
-                        level: LEVEL.id,
-                        lesson: LEVEL.lesson,
-                        stimulusMs: LEVEL.stimulusMs
-                    };
-                    effectiveConfig = config;
-                    window.__rocPlayStartedAt = Date.now();
-                    if (window.RocChildPlay) window.RocChildPlay.touch();
-
-                    if (game) { game.stop(); }
-                    if (typeof window.dropPendingAfterCat === 'function') window.dropPendingAfterCat();
-                    if (typeof window.clearCatReact === 'function') window.clearCatReact();
-
-                    const assets = window.ASSETS || {
-                        cat_fish: {
-                            go: ['assets/cat_fish/go/cat_catch_fish_go_01.png'],
-                            nogo: ['assets/cat_fish/nogo/fish_nogo_01.png']
-                        }
-                    };
-
-                    const sessionPace = Object.assign({}, PACE, {
-                        practice: null // Skip practice block
-                    });
-                    game = new PacedGoNoGo(config, assets, sessionPace);
-                    
                     // Show start-main screen and show btn-start-main (triggers Jade automatically)
                     showScreen('game');
                     $('#trial-counter').textContent = 'ซ้อมเสร็จแล้ว';
@@ -881,7 +850,11 @@
 
             $('#btn-start-main').addEventListener('click', function() {
                 this.style.display = 'none';
-                if (game) game.startMain();
+                if (skipPractice) {
+                    startGame();
+                } else {
+                    if (game) game.startMain();
+                }
             });
 
             showScreen('instruction');
