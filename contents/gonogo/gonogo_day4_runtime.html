@@ -5,7 +5,9 @@
   FILE    : mlq-create/contents/gonogo/gonogo_day4_runtime.html   (ภารกิจช่วยน้องผึ้งหนีกบ · day_04 · บทเรียนที่ 4)
             เรียกใช้โดย  mlq-create/contents/gonogo/gonogo_day4_BaseCalm.html
   SAVE IN : mlq-create/contents/gonogo/   (ใช้ js/gonogo_config_common.js · js/gonogo_day4_config.js · js/gonogo_engine.js · js/gonogo_report_mapper.js · js/mascot_talk.js · js/gonogo_session.js · js/gonogo_dna.js · js/gonogo_day4_play.js)
-  VERSION : 1.5.7 · 2026-12-23
+  VERSION : 1.6.0 · 2026-12-23
+  CHANGES : 1.6.0 — เพิ่มปุ่ม 'ข้ามการซ้อม 3+3' (Skip Practice) ในหน้าเริ่มแรก
+                 · เมื่อกดปุ่มข้ามซ้อม จะเด้งไปที่คำถามของ Jade Mascot และปุ่มเริ่มเล่นจริงทันที (ตรงกับความต้องการของ Owner)
   PREVIOUS VERSION : 1.5.6 · 2026-12-23
   CHANGES : 1.5.7 — แยก Config เป็น gonogo_config_common.js + gonogo_day4_config.js · Day 4 ไม่โหลด gonogo_day_config.js / gonogo_assets.js / gonogo_game.js
                  · เอา FROG_FALLBACK, การแทนรูป Go→No-Go, emoji fallback และ T(key, fallback) ออก
@@ -66,7 +68,7 @@
     <script>
     window.GONOGO_RUNTIME = {
         day_id: 'day_04',
-        version: '1.5.7',      // VERSION ของ Runtime นี้ · ใช้ใน session/debug
+        version: '1.6.0',      // VERSION ของ Runtime นี้ · ใช้ใน session/debug
         playground_for_child: true  // ให้เด็ก Kids Pass เห็นมินิเกมเค้กหน้าสรุปจาก js/gonogo_day4_play.js
 
     };
@@ -349,6 +351,7 @@
             <!-- ปุ่มควบคุม -->
             <div class="btn-group btn-group-row">
                 <button class="btn-primary" id="btn-start-game" data-cfg="startGameText">เริ่มเล่น</button>
+                <button class="btn-secondary small" id="btn-skip-practice">ข้ามการซ้อม 3+3</button>
                 <button class="btn-secondary" id="btn-explore" data-cfg="exploreText">🧭 กลับมาสำรวจ</button>
                 <button class="btn-secondary small" id="btn-view-report" data-cfg="viewReportText">📊 ดูรายงาน</button>
                 <button class="btn-secondary small" id="btn-breathing-instruction" data-cfg="breathingText">🧘 ฝึกหายใจ</button>
@@ -829,6 +832,7 @@ render();
             const screens = { instruction: $('#screen-instruction'), game: $('#screen-game'), summary: $('#screen-summary') };
             let game = null;
             let effectiveConfig = null;
+            let skipPractice = false;
             let pendingEarly = 0;     // v1.4.0: แตะตอนยังไม่มีกบ สะสมไว้ให้ข้อถัดไป
             let gapAt = 0;            // เวลาเริ่มช่วงพักล่าสุด
             let earlyBusy = false;    // กันท่า/เสียงซ้อนกัน
@@ -992,7 +996,10 @@ render();
                     beeReset();
                     $('#bee-tap').classList.remove('frog-on');
 
-                    game = new PacedGoNoGo(config, dayAssets, PACE);
+                    const sessionPace = Object.assign({}, PACE, {
+                        practice: skipPractice ? null : PACE.practice
+                    });
+                    game = new PacedGoNoGo(config, dayAssets, sessionPace);
 
                     game.onTrialStart = function(index, total) {
                         $('#trial-counter').textContent = (game.blockType === 'practice' ? 'ซ้อมข้อที่ ' : 'ข้อที่ ') + (index + 1) + ' / ' + total;
@@ -1212,7 +1219,44 @@ render();
             if (btnStartGame) {
                 btnStartGame.addEventListener('click', function(e) {
                     e.preventDefault();
+                    skipPractice = false;
                     startGame();
+                });
+            }
+
+            const btnSkipPractice = $('#btn-skip-practice');
+            if (btnSkipPractice) {
+                btnSkipPractice.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    skipPractice = true;
+                    
+                    // Initialize the game directly in skip-practice mode
+                    const config = Object.assign({}, window.DAY_CONFIG, {
+                        goCount: LEVEL.goCount,
+                        nogoCount: LEVEL.nogoCount,
+                        totalTrials: LEVEL.totalTrials,
+                        level: LEVEL.id,
+                        lesson: LEVEL.lesson,
+                        stimulusMs: LEVEL.stimulusMs
+                    });
+                    effectiveConfig = config;
+                    window.__rocPlayStartedAt = Date.now();
+                    if (window.RocChildPlay) window.RocChildPlay.touch();
+
+                    if (game) { game.stop(); }
+                    beeReset();
+                    $('#bee-tap').classList.remove('frog-on');
+
+                    const sessionPace = Object.assign({}, PACE, {
+                        practice: null // Skip practice block
+                    });
+                    game = new PacedGoNoGo(config, dayAssets, sessionPace);
+                    
+                    // Show start-main screen and show btn-start-main (triggers Jade automatically)
+                    showScreen('game');
+                    $('#trial-counter').textContent = 'ซ้อมเสร็จแล้ว';
+                    $('#game-status').textContent = 'ต่อไปเล่นจริง พร้อมแล้วกดปุ่มได้เลย';
+                    $('#btn-start-main').style.display = ''; // triggers gonogo_ui.js Mascot popup!
                 });
             }
 
