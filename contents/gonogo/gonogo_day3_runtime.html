@@ -5,7 +5,11 @@
   FILE    : mlq-create/contents/gonogo/gonogo_day3_runtime.html   (ภารกิจนกฮูกจับงู · day_03 · บทเรียนที่ 3)
             เรียกใช้โดย  mlq-create/contents/gonogo/gonogo_day3_BaseCalm.html
   SAVE IN : mlq-create/contents/gonogo/   (ใช้ร่วมกับ js/gonogo_day_config.js · js/gonogo_assets.js · js/gonogo_game.js · js/gonogo_report_mapper.js · js/mascot_talk.js · js/gonogo_session.js · js/gonogo_dna.js · js/gonogo_day3_play.js)
-  VERSION : 1.2.7 · 2026-12-22   (ก่อนหน้า: 1.2.6 ทดลองบน Localhost)
+  VERSION : 1.3.0 · 2026-12-23
+  CHANGES : 1.3.0 · อัปเดตโหลดข้อมูลจาก gonogo_day3_config.js แทน Config กลาง
+            · เพิ่มปุ่ม 'ข้ามการซ้อม 3+3' (Skip Practice) เพื่อข้ามการซ้อมและเข้าสู่ข้อเล่นจริงโดยตรง
+            · ตั้งค่า LEVEL.dnaMusic = true ตามคำตัดสินของ Owner
+            · ล้างการทำงานแบบ fallback เมื่อบันทึกรายงานผิดพลาด และแสดง Emoji Warning ตรวจจับ Asset Error อย่างชัดเจน   (ก่อนหน้า: 1.2.6 ทดลองบน Localhost)
   CHANGES : 1.2.7 · ใช้ path เต็มของ supabase-config และ JS กลาง · แจ้ง error ชัดเจนถ้า config ไม่ถูกโหลด
             1.2.5 · ใส่ T() และ applyDayTexts คืน (แก้ T is not defined) · ลบ listener ปุ่ม btn-start-main ที่ซ้ำ
             1.2.4 · ย้ายค่า LEVEL ไป Edge Function gonogo_config · ไม่มีค่าสำรอง
@@ -53,7 +57,7 @@
     window.GONOGO_RUNTIME = {
         day_id: 'day_03',        // วันของ runtime นี้ → เลือกข้อความ/เจดใน gonogo_day_config.js (DAYS.day_03) · ใช้เป็น mission_id ตอนบันทึกผล
         theme:  'owl_snake',    // ชุดรูปที่ใช้ → ต้องเป็นชื่อที่มีใน gonogo_assets.js (ASSETS.owl_snake)
-        version: '1.2.7',      // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์ (gonogo_session.js อ่านค่านี้) · ตัวเลือกอื่น: project_id, activity_type, show_save_note
+        version: '1.3.0',      // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์ (gonogo_session.js อ่านค่านี้) · ตัวเลือกอื่น: project_id, activity_type, show_save_note
         playground_for_child: true  // ให้เด็ก Kids Pass เห็นแมวหน้าสรุปจาก js/gonogo_day3_play.js (โค้ดของแพลตฟอร์ม) · สำเนาที่ Student แก้เองให้ตั้ง false
 
     };
@@ -331,6 +335,7 @@
             <!-- ปุ่มควบคุม -->
             <div class="btn-group btn-group-row">
                 <button class="btn-primary" id="btn-start-game" data-cfg="startGameText">เริ่มเล่น</button>
+                <button class="btn-secondary small" id="btn-skip-practice">ข้ามการซ้อม 3+3</button>
                 <button class="btn-secondary" id="btn-explore" data-cfg="exploreText">🧭 กลับมาสำรวจ</button>
                 <button class="btn-secondary small" id="btn-view-report" data-cfg="viewReportText">📊 ดูรายงาน</button>
                 <button class="btn-secondary small" id="btn-breathing-instruction" data-cfg="breathingText">🧘 ฝึกหายใจ</button>
@@ -430,8 +435,8 @@
     <script src="https://mlq-music.rainboworcakids.com/www/js/music-audio.js?v=6.10.10" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://mlq-music.rainboworcakids.com/www/js/giftcard-render.js" onerror="handleScriptError(this.src, this)"></script>
 
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day_config.js?v=2.3.0" onerror="handleScriptError(this.src, this)"></script>
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_assets.js?v=1.3.0" onerror="handleScriptError(this.src, this)"></script>
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_config_common.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day3_config.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
 
     <!-- ============================================================ -->
     <!-- 🔊 เสียงตอนแตะของธีมนกฮูกจับงู (สังเคราะห์ด้วย Web Audio · ไม่ต้องมีไฟล์เสียง) -->
@@ -553,7 +558,7 @@
     </script>
 
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_game.js?v=1.12.0" onerror="handleScriptError(this.src, this)"></script>
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_engine.js?v=1.1.0" onerror="handleScriptError(this.src, this)"></script>
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_engine.js?v=1.2.0" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_report_mapper.js?v=1.13.0" onerror="handleScriptError(this.src, this)"></script>
 
     <!-- ============================================================ -->
@@ -655,6 +660,7 @@
             const screens = { instruction: $('#screen-instruction'), game: $('#screen-game'), summary: $('#screen-summary') };
             let game = null;
             let effectiveConfig = null;
+            let skipPractice = false;
 
             /* วันของ runtime นี้มาจาก DAY_CONFIG (gonogo_day_config.js ← GONOGO_RUNTIME) */
             if (!window.DAY_CONFIG) {
@@ -761,7 +767,10 @@
                     if (typeof window.dropPendingAfterReact === 'function') window.dropPendingAfterReact();
                     if (typeof window.clearReact === 'function') window.clearReact();
 
-                    game = new PacedGoNoGo(config, assets, PACE);
+                    const sessionPace = Object.assign({}, PACE, {
+                        practice: skipPractice ? null : PACE.practice
+                    });
+                    game = new PacedGoNoGo(config, assets, sessionPace);
 
                     game.onTrialStart = function(index, total) {
                         $('#trial-counter').textContent = (game.blockType === 'practice' ? 'ซ้อมข้อที่ ' : 'ข้อที่ ') + (index + 1) + ' / ' + total;
@@ -772,7 +781,7 @@
                         img.src = trial.stimulus;
                         img.alt = trial.stimulusType === 'go' ? T('goLabel', 'งูจริง') : T('nogoLabel', 'งูเชือก');
                         img.onerror = function() {
-                            $('#stimulus-container').innerHTML = '<div class="placeholder-stim">🐍</div>';
+                            console.error('[Day3 Asset Error] โหลดรูปไม่สำเร็จ:', trial.stimulus); $('#stimulus-container').innerHTML = '<div class="placeholder-stim">⚠️</div>';
                         };
                         $('#stimulus-container').innerHTML = '';
                         $('#stimulus-container').appendChild(img);
@@ -852,27 +861,21 @@
             }
 
             function showSummary(summary) {
-                let payload;
                 try {
-                    payload = typeof mapToReportPayload === 'function'
-                        ? mapToReportPayload(game.trialLog, effectiveConfig || window.DAY_CONFIG)
-                        : { summary: summary, behavior_flags: {}, parent_friendly_summary: {} };
-                } catch (err) {
-                    console.error('❌ mapToReportPayload error:', err);
-                    payload = { summary: summary, behavior_flags: {}, parent_friendly_summary: {} };
-                }
-                if (payload.summary && game) {
+                    if (typeof mapToReportPayload !== 'function') {
+                        throw new Error('ไม่พบ mapToReportPayload');
+                    }
+                    const payload = mapToReportPayload(game.trialLog, window.DAY_CONFIG);
+                    if (!payload || !payload.summary) {
+                        throw new Error('Report payload ไม่ถูกต้อง');
+                    }
                     Object.assign(payload.summary, game.extraSummary());
                     payload.practice_log = game.practiceLog;
-                }
-                try {
                     const store = new SessionStore();
-                    if (window.DAY_CONFIG?.day_id) {
-                        store.save(window.DAY_CONFIG.day_id, payload);
-                        store.syncToSupabase(window.DAY_CONFIG.day_id, payload);
-                    }
+                    store.save(DAY_ID, payload);
+                    store.syncToSupabase(DAY_ID, payload);
                 } catch (err) {
-                    console.error('❌ save error:', err);
+                    console.error('[REPORT_SAVE_BLOCKED] ไม่บันทึกผลเนื่องจาก Report Error', err);
                 }
 
                 const accuracy = Math.round((summary.overall_accuracy || 0) * 100);
@@ -929,6 +932,16 @@
             if (btnStartGame) {
                 btnStartGame.addEventListener('click', function(e) {
                     e.preventDefault();
+                    skipPractice = false; // Reset on normal play
+                    startGame();
+                });
+            }
+
+            const btnSkipPractice = $('#btn-skip-practice');
+            if (btnSkipPractice) {
+                btnSkipPractice.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    skipPractice = true; // Skip practice trials
                     startGame();
                 });
             }
@@ -974,14 +987,11 @@
     /* ⚙️ ตั้งค่ามาสคอต — เปลี่ยนตัวละคร/จำนวนเฟรม/โหมดขยับ/โหมดลาก แก้ตรงนี้ที่เดียว
        (รายการตัวเลือกทั้งหมดอยู่หัวไฟล์ js/mascot_talk.js ข้อ 2)
        ข้อความพูดอ่านจาก DAY_CONFIG[id]  → ถ้าเปลี่ยน id เป็นตัวอื่น ให้เพิ่ม DAY_CONFIG.<id> หรือใส่ linesKey:'jade' */
+    var J = window.DAY_CONFIG.jade;
     var MASCOT_OPTS = {
       id: 'jade', name: 'เจด',
-      frames: [
-        'https://rainboworcakids-collab.github.io/Mission-MLQ/images/RainbowOrcaKids-Team/jade_01-341x341.png',
-        'https://rainboworcakids-collab.github.io/Mission-MLQ/images/RainbowOrcaKids-Team/jade_02-341x341.png',
-        'https://rainboworcakids-collab.github.io/Mission-MLQ/images/RainbowOrcaKids-Team/jade_03-341x341.png'
-      ],   // กี่รูปก็ได้ ขนาดเท่ากัน
-      sequence: [[2, 80], [1, 160], [0, 240]],   // [เลขเฟรม, ms] = จังหวะปากเดิมของเจด (0.48 วินาทีต่อรอบ) · ลบบรรทัดนี้ = ใช้ fps วนตามลำดับ
+      frames: J.frames,
+      sequence: J.sequence,
       animate: 'talk',          // 'talk' ขยับตอนพูด | 'auto' ขยับวนเอง | 'click' คลิกแล้วขยับ | 'off'
       drag: 'off',              // 'off' | 'free' (ลากไปวางที่ไหนก็ได้) | 'read' (ลากไปวางบนประโยคให้อ่าน · ต้องตั้ง MascotTalk.settings.units)
       autoIntro: true,           // เปิดหน้าแล้วแนะนำตัว + อธิบายเกมเอง
