@@ -5,8 +5,15 @@
  *
  * FILE    : mlq-create/contents/gonogo/js/gonogo_report_mapper.js
  * SAVE IN : mlq-create/contents/gonogo/js/
- * VERSION : 1.13.0 · 2026-12-10   (ก่อนหน้า: ไม่ระบุในไฟล์ — HISTORY UNVERIFIED · runtime day 1–3 เรียกไฟล์นี้ด้วย ?v=1.12.0)
- * CHANGES : 1.13.0 — เพิ่มบริบทภารกิจ + ข้อมูลดิบแยกตามทักษะ 5 ด้าน · ไม่ได้ทดสอบในเบราว์เซอร์ (ทดสอบด้วย Node กับ log จำลองเท่านั้น)
+ * VERSION : 1.14.0 · 2026-12-23
+ * PREVIOUS VERSION : 1.13.0
+ * CHANGES : 1.14.0 — รับ config ของวันโดยตรงสำหรับข้อความรายงานและ Mission Spec · validate payload ก่อนคืนค่า
+ *                   · ปฏิเสธ trialLog ว่าง และตรวจชนิดตัวเลขของ summary fields
+ *                   · completed_session คำนวณจากจำนวน trial จริงเทียบจำนวนที่ runtime ตั้ง
+ *                   · ยกเลิกข้อความสำรองและ SKILL_NAME_FALLBACK: config/skill name หาย = error
+ *                   · คง scoring=none และไม่สร้างระดับเก่ง/อ่อน
+ *                   · ยังไม่ทดสอบ Browser/Tablet/Supabase จริง
+ *            1.13.0 — เพิ่มบริบทภารกิจ + ข้อมูลดิบแยกตามทักษะ 5 ด้าน · ทดสอบด้วย Node กับ log จำลองเท่านั้น
  *                   · เพิ่ม payload.session_context: day_id, วันที่, Level, ชื่อ/รูปแบบโจทย์, ทักษะหลัก, secondary_skills, จำนวน trials (ที่บันทึกจริง / ที่ runtime ตั้ง / ที่สเปคกำหนด)
  *                     อ่านจาก window.getDaySpec(day_id) (gonogo_day_config.js ≥ 2.2.0) · ไม่มีสเปค = ค่าเป็น null ไม่เดา · secondary_skills และ trials วัน 8–21 เป็น null ตามสเปค
  *                   · เพิ่ม payload.skill_raw: ตัวนับดิบรายทักษะ (stopsignal, gongonogo, gamified, owltask, cogfun) · scoring = 'none' · ไม่สร้างคะแนนทักษะ ไม่สร้างระดับเก่ง/อ่อน · ไม่ใช้ overall_accuracy แทนทักษะใด
@@ -27,12 +34,25 @@
  * @param {Object} config - DAY_CONFIG
  * @returns {Object} report payload
  */
-function mapToReportPayload(trialLog, config) {
-    const summary = calculateSummary(trialLog);
-    const flags = deriveBehaviorFlags(summary);
-    const parentFriendly = generateParentText(summary, flags);
+function mapToReportPayload(trialLog, config, options) {
+    if (!Array.isArray(trialLog) || trialLog.length === 0) throw new Error('[ReportMapper] trialLog ต้องเป็น Array ที่มีอย่างน้อย 1 trial');
+    if (!config || typeof config !== 'object') throw new Error('[ReportMapper] ไม่พบ config ของวัน');
+    if (typeof config.day_id !== 'string' || !config.day_id) throw new Error('[ReportMapper] config.day_id หาย');
+    if (typeof config.theme !== 'string' || !config.theme) throw new Error('[ReportMapper] config.theme หาย');
 
-    // [1.13.0] บริบทภารกิจ + ข้อมูลดิบรายทักษะ (ไม่มีคะแนน)
+    const strict = !!(options && options.strict === true);
+    if (strict && (!config.spec || config.spec.day_id !== config.day_id)) {
+        throw new Error('[ReportMapper] Mission Spec ของวันไม่ครบหรือไม่ตรง day_id');
+    }
+    if (strict && (!Number.isInteger(config.totalTrials) || config.totalTrials < 1)) {
+        throw new Error('[ReportMapper] config.totalTrials ต้องเป็นจำนวนเต็มบวก');
+    }
+
+    const summary = calculateSummary(trialLog);
+    const flags = deriveBehaviorFlags(summary, config.totalTrials);
+    const parentFriendly = generateParentText(summary, flags, config, strict);
+
+    // Mission Spec ที่ส่งมากับ config มีลำดับความสำคัญสูงสุด; runtime เก่ายังอ่าน getDaySpec ได้
     const sessionContext = buildSessionContext(trialLog, config);
     const skillRaw = buildSkillRaw(trialLog, sessionContext);
 
@@ -43,7 +63,7 @@ function mapToReportPayload(trialLog, config) {
         summary.skill_raw = skillRaw;
     }
 
-    return {
+    const payload = {
         course_id: 'course_a',
         day_id: config.day_id,
         game_id: `gonogo_${config.theme}`,
@@ -56,6 +76,8 @@ function mapToReportPayload(trialLog, config) {
         skill_raw: skillRaw,
         trial_log: trialLog // ใช้ในกรณี debug หรือ analytics เพิ่มเติม
     };
+    validatePayload(payload);
+    return payload;
 }
 
 /**
@@ -113,7 +135,7 @@ function calculateSummary(log) {
 /**
  * สร้าง behavior flags จาก summary
  */
-function deriveBehaviorFlags(summary) {
+function deriveBehaviorFlags(summary, expectedTrials) {
     const {
         go_accuracy,
         nogo_accuracy,
@@ -142,33 +164,43 @@ function deriveBehaviorFlags(summary) {
         // ต้องฝึกหยุดเพิ่มไหม (nogo accuracy < 50%)
         needs_stop_practice: nogo_accuracy < 0.50,
 
-        // เล่นครบทุก trial ไหม
-        completed_session: true // ถ้า log ครบ ใช้จากภายนอกตรวจสอบ
+        // เล่นครบทุก trial ตามจำนวนที่ runtime ตั้งหรือไม่
+        completed_session: Number.isInteger(expectedTrials) && expectedTrials > 0 && summary.total_trials === expectedTrials
     };
 }
 
 /**
  * สร้างข้อความสำหรับ parent report
  */
-function generateParentText(summary, flags) {
-    let strength = '';
-    let nextStep = '';
+function generateParentText(summary, flags, config, strict) {
+    const w = _win();
+    let cfg = config || w.DAY_CONFIG;
+    if (!cfg) throw new Error('[ReportMapper] ไม่พบ config สำหรับข้อความรายงาน');
 
-    // Strength
-    if (flags.followed_rule) {
-        strength = DAY_CONFIG.reportStrengthFollowed || 'สามารถทำตามกติกาพื้นฐานของเกมได้';
-    } else {
-        strength = DAY_CONFIG.reportStrengthLearning || 'กำลังเริ่มเรียนรู้กติกาของเกม';
+    const required = [
+        'reportStrengthFollowed', 'reportStrengthLearning',
+        'reportNextStepImpulsive', 'reportNextStepStop', 'reportNextStepDefault'
+    ];
+    let missing = required.filter(key => typeof cfg[key] !== 'string' || !cfg[key].trim());
+    if (missing.length) {
+        if (strict) throw new Error('[ReportMapper] ข้อความรายงานขาด: ' + missing.join(', '));
+        const globalCfg = w.DAY_CONFIG;
+        if (!globalCfg) throw new Error('[ReportMapper] ไม่พบ DAY_CONFIG สำหรับข้อความรายงาน');
+        const stillMissing = missing.filter(key => typeof globalCfg[key] !== 'string' || !globalCfg[key].trim());
+        if (stillMissing.length) throw new Error('[ReportMapper] ข้อความรายงานขาด: ' + stillMissing.join(', '));
+        cfg = Object.assign({}, globalCfg, cfg);
+        missing = required.filter(key => typeof cfg[key] !== 'string' || !cfg[key].trim());
+        if (missing.length) throw new Error('[ReportMapper] ข้อความรายงานขาด: ' + missing.join(', '));
     }
 
-    // Next step
-    if (flags.impulsive_taps) {
-        nextStep = DAY_CONFIG.reportNextStepImpulsive || 'ฝึกเว้นจังหวะก่อนกดในภาพหลอก';
-    } else if (flags.needs_stop_practice) {
-        nextStep = DAY_CONFIG.reportNextStepStop || 'ฝึกหยุดก่อนตอบสนองให้มั่นคงขึ้น';
-    } else {
-        nextStep = DAY_CONFIG.reportNextStepDefault || 'ชวนเล่นซ้ำแบบสั้น ๆ เพื่อฝึกการหยุดคิดก่อนกด';
-    }
+    let strength;
+    if (flags.followed_rule) strength = cfg.reportStrengthFollowed;
+    else strength = cfg.reportStrengthLearning;
+
+    let nextStep;
+    if (flags.impulsive_taps) nextStep = cfg.reportNextStepImpulsive;
+    else if (flags.needs_stop_practice) nextStep = cfg.reportNextStepStop;
+    else nextStep = cfg.reportNextStepDefault;
 
     return {
         headline: 'วันนี้น้องเริ่มฝึกการหยุดคิดก่อนแตะ',
@@ -191,9 +223,12 @@ function validatePayload(payload) {
 
     const summaryRequired = ['total_trials', 'hits', 'misses', 'correct_rejections', 'false_alarms'];
     const summaryMissing = summaryRequired.filter(field => payload.summary[field] === undefined);
-
     if (summaryMissing.length > 0) {
         throw new Error(`[ReportMapper] Summary ขาดข้อมูล: ${summaryMissing.join(', ')}`);
+    }
+    const summaryInvalid = summaryRequired.filter(field => typeof payload.summary[field] !== 'number' || !Number.isFinite(payload.summary[field]));
+    if (summaryInvalid.length > 0) {
+        throw new Error(`[ReportMapper] Summary ไม่ใช่ตัวเลขที่ถูกต้อง: ${summaryInvalid.join(', ')}`);
     }
 
     return true;
@@ -206,13 +241,6 @@ function validatePayload(payload) {
 // =====================================================================
 
 const SKILL_ORDER = ['stopsignal', 'gongonogo', 'gamified', 'owltask', 'cogfun'];
-const SKILL_NAME_FALLBACK = {
-    stopsignal: '1. ยับยั้งชั่งใจ',
-    gongonogo: '2. คัดกรองสายตา',
-    gamified: '3. ควบคุมกายภาพ',
-    owltask: '4. ตรวจจับรายละเอียด',
-    cogfun: '5. สมาธิจดจ่อ'
-};
 const STATUS_TEXT_TH = {
     data_available: 'มีข้อมูล',
     partial: 'มีข้อมูลบางส่วน',
@@ -281,10 +309,12 @@ function buildSessionContext(log, config) {
     const w = _win();
     const dayId = cfg.day_id || null;
 
-    let spec = null;
-    try {
-        if (dayId && typeof w.getDaySpec === 'function') spec = w.getDaySpec(dayId) || null;
-    } catch (e) { spec = null; }
+    let spec = cfg.spec || null;
+    if (!spec) {
+        try {
+            if (dayId && typeof w.getDaySpec === 'function') spec = w.getDaySpec(dayId) || null;
+        } catch (e) { spec = null; }
+    }
 
     let levelSpec = null;
     try {
@@ -316,8 +346,8 @@ function buildSessionContext(log, config) {
         lesson: _numOrNull(cfg.lesson),
         level: level,
         level_source: spec ? 'spec' : (_numOrNull(cfg.level) !== null ? 'runtime_config' : null),
-        level_key: levelSpec ? levelSpec.key : null,
-        level_name: levelSpec ? levelSpec.name : null,
+        level_key: spec ? (spec.level_key || (levelSpec ? levelSpec.key : null)) : null,
+        level_name: spec ? (spec.level_name || (levelSpec ? levelSpec.name : null)) : null,
         task_title: spec ? spec.title : null,
         task_description: spec ? spec.task : null,
         primary_skill: spec ? spec.primary_skill : null,
@@ -334,8 +364,11 @@ function buildSessionContext(log, config) {
 }
 
 function _skillName(key) {
-    const names = _win().GONOGO_SKILL_NAMES || SKILL_NAME_FALLBACK;
-    return names[key] || SKILL_NAME_FALLBACK[key] || key;
+    const names = _win().GONOGO_SKILL_NAMES;
+    if (!names || typeof names[key] !== 'string' || !names[key].trim()) {
+        throw new Error('[ReportMapper] ไม่พบชื่อทักษะที่จำเป็น: ' + key);
+    }
+    return names[key];
 }
 
 function _skillEntry(key, trained, status, data, missing) {
@@ -444,4 +477,4 @@ function buildSkillRaw(log, context) {
 }
 
 // ===== EXPORT =====
-console.log('[ReportMapper] พร้อมทำงาน v1.13.0');
+console.log('[ReportMapper] พร้อมทำงาน v1.14.0');

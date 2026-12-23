@@ -3,8 +3,12 @@
  *
  * FILE    : mlq-create/contents/gonogo/js/gonogo_engine.js
  * SAVE IN : mlq-create/contents/gonogo/js/
- * VERSION : 1.1.0 · 2026-12-21   (ก่อนหน้า:  1.0.0)
- * CHANGES : 1.1.0 · ย้ายปัญหาแตะตัว ละครแล้วไม่นับการแตะ
+ * VERSION : 1.2.0 · 2026-12-23
+ * PREVIOUS VERSION : 1.1.0
+ * CHANGES : 1.2.0 — ยกเลิก image fallback: ต้องมี assets[config.theme].go/nogo ครบ ไม่เช่นนั้น throw error
+ *                   · ตรวจชนิดข้อมูลและจำนวน Go/No-Go ก่อนสร้าง trial list
+ *                   · ไม่ใช้ pace.fallback อีกต่อไป
+ *           1.1.0 · ย้ายปัญหาแตะตัว ละครแล้วไม่นับการแตะ
  *                   PacedGoNoGo.bindInput = function (getGame) 
  *           1.0.0 — ย้าย class PacedGoNoGo ที่ฝังซ้ำใน gonogo_day1/2/3_runtime.html มาไว้ไฟล์เดียว แล้วเพิ่ม:
  *                   · practice block (แยก log · ไม่นับผล) แล้วรอเรียก startMain()
@@ -16,7 +20,7 @@
  *                   · ทดสอบใน Chromium แบบ headless เท่านั้น ยังไม่ทดสอบบนแท็บเล็ตจริง
  *
  * pace: { stimulusMs, gapMs, maxReactionMs, signalDelayMs|null, goRun:{min,max}|null,
- *         practice:{go,nogo}|null, waitReaction(cb), fallback:{go:[],nogo:[]} }
+ *         practice:{go,nogo}|null, waitReaction(cb) }
  *   signalDelayMs ตั้งค่า → stimulusMs = หน้าต่างตอบ "หลังสัญญาณ"
  */
 (function (w) {
@@ -28,7 +32,7 @@
         constructor(config, assets, pace) {
             this.config = config;
             this.pace = pace;
-            const pool = PacedGoNoGo.imagePool(config, assets, pace.fallback);
+            const pool = PacedGoNoGo.imagePool(config, assets);
             this.trials = PacedGoNoGo.buildTrials(config, pool, pace);
             /* practice: Go ทั้งหมดก่อน แล้วจึง No-Go (ตาม D1) */
             this.practiceTrials = [];
@@ -62,12 +66,22 @@
             return a;
         }
 
-        static imagePool(config, assets, fallback) {
-            const set = (assets && assets[config.theme]) || fallback || {};
-            const go = (set.go && set.go.length) ? set.go : ((fallback && fallback.go) || []);
-            const nogo = (set.nogo && set.nogo.length) ? set.nogo : ((fallback && fallback.nogo) || []);
-            if (!go.length || !nogo.length) throw new Error('ไม่พบรูปของธีม "' + config.theme + '"');
-            return { go: go, nogo: nogo };
+        static imagePool(config, assets) {
+            if (!config || typeof config.theme !== 'string' || !config.theme.trim()) {
+                throw new Error('[PacedGoNoGo] config.theme หายหรือไม่ถูกต้อง');
+            }
+            const set = assets && assets[config.theme];
+            if (!set || !Array.isArray(set.go) || !Array.isArray(set.nogo)) {
+                throw new Error('[PacedGoNoGo] ไม่พบรายการ assets ของธีม "' + config.theme + '"');
+            }
+            const go = set.go;
+            const nogo = set.nogo;
+            const invalidGo = go.some(src => typeof src !== 'string' || !src.trim());
+            const invalidNoGo = nogo.some(src => typeof src !== 'string' || !src.trim());
+            if (!go.length || !nogo.length || invalidGo || invalidNoGo) {
+                throw new Error('[PacedGoNoGo] รายการรูป Go/No-Go ของธีม "' + config.theme + '" ว่างหรือมี path ไม่ถูกต้อง');
+            }
+            return { go: go.slice(), nogo: nogo.slice() };
         }
 
         static preload(pool) {
@@ -80,7 +94,17 @@
         }
 
         static buildTrials(config, pool, pace) {
-            const goN = config.goCount, nogoN = config.nogoCount;
+            const goN = config && config.goCount;
+            const nogoN = config && config.nogoCount;
+            if (!Number.isInteger(goN) || goN < 1 || !Number.isInteger(nogoN) || nogoN < 1) {
+                throw new Error('[PacedGoNoGo] goCount/nogoCount ต้องเป็นจำนวนเต็มบวก');
+            }
+            if (Number.isInteger(config.totalTrials) && goN + nogoN !== config.totalTrials) {
+                throw new Error('[PacedGoNoGo] goCount + nogoCount ไม่ตรง totalTrials');
+            }
+            if (!pace || !Number.isFinite(pace.stimulusMs) || pace.stimulusMs <= 0 || !Number.isFinite(pace.maxReactionMs) || pace.maxReactionMs <= 0) {
+                throw new Error('[PacedGoNoGo] pace.stimulusMs/maxReactionMs ไม่ถูกต้อง');
+            }
             const goList = [], nogoList = [];
             for (let i = 0; i < goN; i++) goList.push(PacedGoNoGo.make(pool, 'go', i));
             for (let i = 0; i < nogoN; i++) nogoList.push(PacedGoNoGo.make(pool, 'nogo', i));
@@ -239,6 +263,9 @@
             if (!this.isRunning || idx !== this.currentIndex) return;
             this.state = 'gap';
             if (this.onGap) this.onGap();
+            if (!Number.isFinite(this.pace.gapMs) || this.pace.gapMs < 0) {
+                throw new Error('[PacedGoNoGo] onGap ต้องกำหนด pace.gapMs เป็นตัวเลขก่อนเริ่มข้อถัดไป');
+            }
             clearTimeout(this._timer);
             /* ข้อที่แตะก่อนสัญญาณ เว้นให้อ่านคำเตือน */
             const extra = (this._record_ && this._record_.before_signal) ? 600 : 0;
