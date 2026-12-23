@@ -5,8 +5,13 @@
   FILE    : mlq-create/contents/gonogo/gonogo_day1_runtime.html
             เรียกใช้โดย  mlq-create/contents/gonogo/gonogo_day1_BaseCalm.html
   SAVE IN : mlq-create/contents/gonogo/   (ใช้ร่วมกับ js/gonogo_day_config.js · js/gonogo_assets.js · js/gonogo_game.js · js/gonogo_report_mapper.js · js/mascot_talk.js · js/gonogo_session.js · js/gonogo_dna.js · js/gonogo_day1_play.js)
-  VERSION : 2.8.1 · 2026-12-23   (ก่อนหน้า: 2.8.0)
-  CHANGES : 2.8.1 · แยกระบบจัดหมวดหมู่สถิติและการตั้งค่าแบบ Single Source (Day1 Config / Common Config)
+  VERSION : 2.8.2 · 2026-12-23   (ก่อนหน้า: 2.8.1)
+  PREVIOUS VERSION : 2.8.1
+  CHANGES : 2.8.2 · แก้ปุ่ม 'เริ่มเล่น' และ 'ข้ามการซ้อม 3+3' กดแล้วไม่มีผล: ประกาศ const DAY_ID ที่ขาดไป (ReferenceError ทำให้สคริปต์หยุดก่อนผูกปุ่ม)
+            · ปุ่ม 'ข้ามการซ้อม' ปิดไว้จนกว่าโหลดค่าเกมสำเร็จ เหมือนปุ่ม 'เริ่มเล่น'
+            · กด 'เริ่มเล่น' หลังเคยกดข้าม จะกลับมามีรอบซ้อม
+            · ตรวจด้วยการจำลองใน Node เท่านั้น ยังไม่ทดสอบบนเบราว์เซอร์/แท็บเล็ต/Supabase จริง
+            2.8.1 · แยกระบบจัดหมวดหมู่สถิติและการตั้งค่าแบบ Single Source (Day1 Config / Common Config)
             · เพิ่มสปินเนอร์ปุ่ม 'ข้ามการซ้อม 3+3' อำนวยความสะดวกในการเล่นตามเป้าหมายของ Owner
             · ตรึงกลไกหลักการยับยั้งความตั้งใจให้ปลอดภัย ไม่มี Asset Fallback ทับซ้อน และห้ามเซฟข้อมูลเสียลง Supabase
             2.8.0 · ย้ายค่า LEVEL ไป Edge Function gonogo_config · ไม่มีค่าสำรอง
@@ -46,7 +51,7 @@
     window.GONOGO_RUNTIME = {
         day_id: 'day_01',
         theme:  'cat_fish',
-        version: '2.8.1',
+        version: '2.8.2',
         playground_for_child: true
     };
     </script>
@@ -585,9 +590,12 @@
             }
             
 
+            const DAY_ID = window.DAY_CONFIG.day_id;
+
             /* 🌱 ค่า LEVEL โหลดจาก Edge Function gonogo_config (แก้ค่าที่ Supabase) */
             const startBtn = $('#btn-start-game');
             startBtn.disabled = true;
+            $('#btn-skip-practice').disabled = true;
             let LEVEL;
             try {
                 const res = await fetch(window.SUPABASE_URL + '/functions/v1/gonogo_config?day=' + DAY_ID, {
@@ -611,6 +619,7 @@
                 return;
             }
             startBtn.disabled = false;
+            $('#btn-skip-practice').disabled = false;
             console.log('[config]', LEVEL);
             LEVEL.goCount = Math.round(LEVEL.totalTrials * LEVEL.goRatio / (LEVEL.goRatio + LEVEL.nogoRatio));
             LEVEL.nogoCount = LEVEL.totalTrials - LEVEL.goCount;
@@ -811,6 +820,7 @@
             if (btnStartGame) {
                 btnStartGame.addEventListener('click', function(e) {
                     e.preventDefault();
+                    skipPractice = false;
                     startGame();
                 });
             }
