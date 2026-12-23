@@ -5,8 +5,9 @@
   FILE    : mlq-create/contents/gonogo/gonogo_day3_runtime.html   (ภารกิจนกฮูกจับงู · day_03 · บทเรียนที่ 3)
             เรียกใช้โดย  mlq-create/contents/gonogo/gonogo_day3_BaseCalm.html
   SAVE IN : mlq-create/contents/gonogo/   (ใช้ร่วมกับ js/gonogo_day_config.js · js/gonogo_assets.js · js/gonogo_game.js · js/gonogo_report_mapper.js · js/mascot_talk.js · js/gonogo_session.js · js/gonogo_dna.js · js/gonogo_day3_play.js)
-  VERSION : 1.3.0 · 2026-12-23
-  CHANGES : 1.3.0 · อัปเดตโหลดข้อมูลจาก gonogo_day3_config.js แทน Config กลาง
+  VERSION : 1.4.0 · 2026-12-23
+  CHANGES : 1.4.0 · ปรับพฤติกรรมข้ามซ้อมให้ดึงมาสคอต Jade ออกมาถามก่อนเริ่มจริง เช่นเดียวกับ Day 4
+            1.3.0 · อัปเดตโหลดข้อมูลจาก gonogo_day3_config.js แทน Config กลาง
             · เพิ่มปุ่ม 'ข้ามการซ้อม 3+3' (Skip Practice) เพื่อข้ามการซ้อมและเข้าสู่ข้อเล่นจริงโดยตรง
             · ตั้งค่า LEVEL.dnaMusic = true ตามคำตัดสินของ Owner
             · ล้างการทำงานแบบ fallback เมื่อบันทึกรายงานผิดพลาด และแสดง Emoji Warning ตรวจจับ Asset Error อย่างชัดเจน   (ก่อนหน้า: 1.2.6 ทดลองบน Localhost)
@@ -57,7 +58,7 @@
     window.GONOGO_RUNTIME = {
         day_id: 'day_03',        // วันของ runtime นี้ → เลือกข้อความ/เจดใน gonogo_day_config.js (DAYS.day_03) · ใช้เป็น mission_id ตอนบันทึกผล
         theme:  'owl_snake',    // ชุดรูปที่ใช้ → ต้องเป็นชื่อที่มีใน gonogo_assets.js (ASSETS.owl_snake)
-        version: '1.3.0',      // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์ (gonogo_session.js อ่านค่านี้) · ตัวเลือกอื่น: project_id, activity_type, show_save_note
+        version: '1.4.0',      // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์ (gonogo_session.js อ่านค่านี้) · ตัวเลือกอื่น: project_id, activity_type, show_save_note
         playground_for_child: true  // ให้เด็ก Kids Pass เห็นแมวหน้าสรุปจาก js/gonogo_day3_play.js (โค้ดของแพลตฟอร์ม) · สำเนาที่ Student แก้เองให้ตั้ง false
 
     };
@@ -941,8 +942,37 @@
             if (btnSkipPractice) {
                 btnSkipPractice.addEventListener('click', function(e) {
                     e.preventDefault();
-                    skipPractice = true; // Skip practice trials
-                    startGame();
+                    skipPractice = true;
+                    
+                    // Initialize the game directly in skip-practice mode
+                    const config = {
+                        day_id: window.DAY_CONFIG.day_id,
+                        theme: window.DAY_CONFIG.theme,
+                        goCount: LEVEL.goCount,
+                        nogoCount: LEVEL.nogoCount,
+                        totalTrials: LEVEL.totalTrials,
+                        level: LEVEL.id,
+                        lesson: LEVEL.lesson,
+                        stimulusMs: LEVEL.stimulusMs
+                    };
+                    effectiveConfig = config;
+                    window.__rocPlayStartedAt = Date.now();
+                    if (window.RocChildPlay) window.RocChildPlay.touch();
+
+                    if (game) { game.stop(); }
+                    if (typeof window.dropPendingAfterReact === 'function') window.dropPendingAfterReact();
+                    if (typeof window.clearReact === 'function') window.clearReact();
+
+                    const sessionPace = Object.assign({}, PACE, {
+                        practice: null // Skip practice block
+                    });
+                    game = new PacedGoNoGo(config, assets, sessionPace);
+                    
+                    // Show start-main screen and show btn-start-main (triggers Jade automatically)
+                    showScreen('game');
+                    $('#trial-counter').textContent = 'ซ้อมเสร็จแล้ว';
+                    $('#game-status').textContent = 'ต่อไปเล่นจริง พร้อมแล้วกดปุ่มได้เลย';
+                    $('#btn-start-main').style.display = ''; // triggers gonogo_ui.js Mascot popup!
                 });
             }
 
