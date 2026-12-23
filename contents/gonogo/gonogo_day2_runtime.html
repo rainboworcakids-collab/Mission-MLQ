@@ -5,7 +5,7 @@
   FILE    : mlq-create/contents/gonogo/gonogo_day2_runtime.html   (ภารกิจงูกินกบ · day_02)
             เรียกใช้โดย  mlq-create/contents/gonogo/gonogo_day2_BaseCalm.html
   SAVE IN : mlq-create/contents/gonogo/   (ใช้ร่วมกับ js/gonogo_day_config.js · js/gonogo_assets.js · js/gonogo_game.js · js/gonogo_report_mapper.js · js/mascot_talk.js · js/gonogo_session.js · js/gonogo_dna.js · js/gonogo_day2_play.js)
-  VERSION : 1.6.0 · 2026-12-23   (ก่อนหน้า: 1.5.7)
+  VERSION : 1.6.1 · 2026-12-23   (ก่อนหน้า: 1.5.7)
   PREVIOUS VERSION : 1.5.7
   CHANGES : 1.6.0 · ใช้ js/gonogo_config_common.js + js/gonogo_day2_config.js แทน gonogo_day_config.js
                   · รูป Go/No-Go รูปตอนแตะ และเฟรมเจด อ่านจาก DAY_CONFIG · โหลด gonogo_assets.js เพื่อเสียงตอนแตะเท่านั้น
@@ -56,7 +56,7 @@
     window.GONOGO_RUNTIME = {
         day_id: 'day_02',        // วันของ runtime นี้ → เลือกข้อความ/เจดใน gonogo_day_config.js (DAYS.day_02) · ใช้เป็น mission_id ตอนบันทึกผล
         theme:  'snake_frog',    // ชุดรูปที่ใช้ → ต้องเป็นชื่อที่มีใน gonogo_assets.js (ASSETS.snake_frog)
-        version: '1.6.0',      // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์ (gonogo_session.js อ่านค่านี้) · ตัวเลือกอื่น: project_id, activity_type, show_save_note
+        version: '1.6.1',      // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์ (gonogo_session.js อ่านค่านี้) · ตัวเลือกอื่น: project_id, activity_type, show_save_note
         playground_for_child: true  // ให้เด็ก Kids Pass เห็นแมวหน้าสรุปจาก js/gonogo_day2_play.js (โค้ดของแพลตฟอร์ม) · สำเนาที่ Student แก้เองให้ตั้ง false
 
     };
@@ -122,7 +122,7 @@
       .roc-who[hidden] { display: none; }
       .roc-who.ok { color: #2f855a; }
       .roc-who.warn { color: #b7791f; }
-      .roc-fs { position: fixed; top: 6px; right: 6px; z-index: 60; min-height: 44px; padding: 6px 12px; border-radius: 12px;
+      .roc-fs { position: fixed; top: 6px; left: 50px; z-index: 60; min-height: 44px; padding: 6px 12px; border-radius: 12px;
           border: 1px solid #d9e6f5; background: rgba(255,255,255,.92); font: inherit; font-size: .85rem; cursor: pointer; }
       .roc-fs[hidden] { display: none; }
       .dna-combined-status { font-size: 1.1rem !important; }
