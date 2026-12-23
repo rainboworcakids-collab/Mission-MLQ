@@ -4,9 +4,18 @@
 <!--
   FILE    : mlq-create/contents/gonogo/gonogo_day4_runtime.html   (ภารกิจช่วยน้องผึ้งหนีกบ · day_04 · บทเรียนที่ 4)
             เรียกใช้โดย  mlq-create/contents/gonogo/gonogo_day4_BaseCalm.html
-  SAVE IN : mlq-create/contents/gonogo/   (ใช้ร่วมกับ js/gonogo_day_config.js · js/gonogo_assets.js · js/gonogo_game.js · js/gonogo_report_mapper.js · js/mascot_talk.js · js/gonogo_session.js · js/gonogo_dna.js · js/gonogo_day4_play.js)
-  VERSION : 1.5.5 · 2026-12-22   (ก่อนหน้า: 1.5.4)
-  CHANGES : 1.5.5  — ค่า LEVEL ย้ายไป Supabase Edge Function gonogo_config (ไม่มีค่าสำรอง: โหลดไม่ได้ = เริ่มเกมไม่ได้)
+  SAVE IN : mlq-create/contents/gonogo/   (ใช้ js/gonogo_config_common.js · js/gonogo_day4_config.js · js/gonogo_engine.js · js/gonogo_report_mapper.js · js/mascot_talk.js · js/gonogo_session.js · js/gonogo_dna.js · js/gonogo_day4_play.js)
+  VERSION : 1.5.7 · 2026-12-23
+  PREVIOUS VERSION : 1.5.6 · 2026-12-23
+  CHANGES : 1.5.7 — แยก Config เป็น gonogo_config_common.js + gonogo_day4_config.js · Day 4 ไม่โหลด gonogo_day_config.js / gonogo_assets.js / gonogo_game.js
+                 · เอา FROG_FALLBACK, การแทนรูป Go→No-Go, emoji fallback และ T(key, fallback) ออก
+                 · ตรวจ Config/ข้อความ/Jade/รูปทุกไฟล์ก่อนเปิดปุ่มเริ่มเกม · รูปหายหรือโหลดไม่ได้ = หยุดพร้อมระบุ path
+                 · ส่ง Config วันเต็มให้ Report Mapper · Mapper/validation ล้มเหลว = ไม่บันทึกในเครื่องและไม่ส่ง Supabase
+                 · เพิ่ม playReactSound ของ Day 4 โดยใช้ beeSound ใน Runtime ไม่พึ่ง gonogo_assets.js
+                 · อัปเดต engine 1.2.0 (imagePool strict) และ mapper 1.14.0
+                 · ยังไม่ได้ทดสอบ Browser/Tablet/Supabase จริง
+            1.5.6 — โหลด gonogo_day_config.js ?v=2.4.1 (แก้ค่าทักษะ Day 4) · ไม่เปลี่ยนพฤติกรรมเกม · ยังไม่ได้ทดสอบในเบราว์เซอร์
+            1.5.5  — ค่า LEVEL ย้ายไป Supabase Edge Function gonogo_config (ไม่มีค่าสำรอง: โหลดไม่ได้ = เริ่มเกมไม่ได้)
                  เรียก gonogo_ui.js ?v=1.3.4
             1.5.4  — เปลี่ยนเวลาพักเป็นสุ่มช่วงรอ  game.onGap = function()
                  PACE.gapMs = 800 + Math.round(Math.random() * 1700); // 0.8–2.5 วินาที
@@ -52,14 +61,13 @@
 
     <!-- ============================================================ -->
     <!-- ⚙️ ตั้งค่าของ runtime นี้ — แก้ตรงนี้ที่เดียว                  -->
-    <!--    (ต้องอยู่เหนือบรรทัดที่โหลด js/gonogo_day_config.js)          -->
+    <!--    GONOGO_RUNTIME ต้องอยู่ก่อน gonogo_config_common.js / gonogo_day4_config.js -->
     <!-- ============================================================ -->
     <script>
     window.GONOGO_RUNTIME = {
-        day_id: 'day_04',        // วันของ runtime นี้ → เลือกข้อความ/เจดใน gonogo_day_config.js (DAYS.day_04) · ใช้เป็น mission_id ตอนบันทึกผล
-        theme:  'bee_frog',    // ชุดรูปที่ใช้ → ต้องเป็นชื่อที่มีใน gonogo_assets.js (สร้างในไฟล์นี้จาก ASSETS.snake_frog)
-        version: '1.5.5',      // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์ (gonogo_session.js อ่านค่านี้) · ตัวเลือกอื่น: project_id, activity_type, show_save_note
-        playground_for_child: true  // ให้เด็ก Kids Pass เห็นแมวหน้าสรุปจาก js/gonogo_day4_play.js (โค้ดของแพลตฟอร์ม) · สำเนาที่ Student แก้เองให้ตั้ง false
+        day_id: 'day_04',
+        version: '1.5.7',      // VERSION ของ Runtime นี้ · ใช้ใน session/debug
+        playground_for_child: true  // ให้เด็ก Kids Pass เห็นมินิเกมเค้กหน้าสรุปจาก js/gonogo_day4_play.js
 
     };
     </script>
@@ -282,17 +290,6 @@
 </head>
 <body>
 
-    <script>
-    /* ชื่อไฟล์กบจริง: ลองชื่อ _go_ ก่อน ถ้าไม่พบให้ลอง _nogo_ ในโฟลเดอร์ go (error ของ img ไม่ bubble จึงดักแบบ capture) */
-    document.addEventListener('error', function (e) {
-        var el = e.target, src = el && el.tagName === 'IMG' ? el.getAttribute('src') : '';
-        if (src && src.indexOf('/go/snake_frog_go_') !== -1) {
-            e.stopImmediatePropagation();
-            el.src = src.replace('/go/snake_frog_go_', '/go/snake_frog_nogo_');
-        }
-    }, true);
-    </script>
-
     <nav style="display:none;">
         <a id="login-link" href="#"></a>
         <span id="user-display" class="hidden"></span>
@@ -342,7 +339,7 @@
                     <img src="assets/bee/bee-48x41.png" style="width: 50px; height: auto;" alt="bee" />             
                     <span class="emoji-big">
                      <img src="assets/snake_frog/nogo/snake_frog_nogo_01.png" alt="กบหิน"
-                         onerror="this.replaceWith(document.createTextNode('🪨'))" />
+                         />
                     </span>
                     <div class="label" data-cfg="nogoLabel">กบหิน</div>
                     <div class="detail" data-cfg="nogoDetail">❌ ห้ามแตะ!</div>
@@ -733,30 +730,12 @@ render();
     <script src="https://mlq-music.rainboworcakids.com/www/js/music-audio.js?v=6.10.10" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://mlq-music.rainboworcakids.com/www/js/giftcard-render.js" onerror="handleScriptError(this.src, this)"></script>
 
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day_config.js?v=2.4.0" onerror="handleScriptError(this.src, this)"></script>
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_assets.js?v=1.3.0" onerror="handleScriptError(this.src, this)"></script>
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_config_common.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day4_config.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
 
-    <!-- ค่าของ day_04 (ทับ day_01 ที่ config ใช้แทนเมื่อยังไม่มี day_04) + เสียงผึ้ง -->
+    <!-- เสียงเฉพาะ Day 4 · ไม่พึ่ง gonogo_assets.js -->
     <script>
     (function () {
-        var jadeIntro = 'สวัสดีจ้ะ! ฉันชื่อเจด วันนี้ฉันจะมาบอกวิธีเล่นเกมให้ฟังนะ';
-        window.DAY_CONFIG = Object.assign({}, window.DAY_CONFIG, {
-            day_id: 'day_04', theme: 'bee_frog', spec: null,
-            title: 'ภารกิจช่วยน้องผึ้งหนีกบ', headerTitle: '🐝 ภารกิจช่วยน้องผึ้งหนีกบ', subtitle: 'รอกบโผล่ แล้วค่อยตัดสินใจ',
-            instructionTitle: '🐝 กติกาง่าย ๆ', instructionSub: 'กบจริงโผล่ 🔔 แตะผึ้ง · กบหินโผล่ ห้ามแตะ ❌',
-            goLabel: 'กบจริง', goDetail: '✅ แตะผึ้ง!', nogoLabel: 'กบหิน', nogoDetail: '❌ ห้ามแตะ!',
-            statusWatch: '👀 สังเกตกบให้ดี...',
-            trialHit: '🐝 ผึ้งม้วนตัวหนีได้แล้ว!', trialFalseAlarm: '🙀 โอ๊ะ! กบหิน ผึ้งตกแล้ว',
-            trialMiss: '⏰ แตะไม่ทัน! กบจริงหนีไปแล้ว', trialCorrectRejection: '👍 เก่งมาก! ไม่แตะตอนเจอกบหิน',
-            statGoLabel: 'ช่วยผึ้งได้', statNogoLabel: 'ไม่แตะกบหิน',
-            reportTitle: 'ภารกิจช่วยน้องผึ้งหนีกบ: ฝึกรอก่อนแตะ',
-            jade: { intro: jadeIntro, explain: [
-                'เกมนี้ชื่อ ภารกิจช่วยน้องผึ้งหนีกบ เป็นเกมฝึกรอก่อนลงมือทำ',
-                'รอให้กบโผล่พร้อมเสียง ถ้าเป็นกบจริง ให้แตะที่ผึ้ง ผึ้งจะม้วนตัวหนี',
-                'ถ้าเป็นกบหิน ห้ามแตะนะ ถ้าแตะ ผึ้งจะตก'
-            ] }
-        });
-
         var ctx = null;
         /* โน้ตเดียวเลื่อนจาก f0 ไป f1 */
         window.beeSound = function (kind) {
@@ -783,13 +762,20 @@ render();
                 });
             } catch (e) { console.warn('[bee sound]', e); }
         };
+        window.playReactSound = function (theme, kind) {
+            if (!window.DAY_CONFIG || theme !== window.DAY_CONFIG.theme) {
+                throw new Error('[Day 4 Sound] theme ไม่ตรงกับ DAY_CONFIG');
+            }
+            if (kind !== 'go' && kind !== 'nogo') return false;
+            window.beeSound(kind);
+            return true;
+        };
         document.addEventListener('pointerdown', function () { window.beeSound(''); }, { capture: true, passive: true });
     })();
     </script>
 
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_game.js?v=1.12.0" onerror="handleScriptError(this.src, this)"></script>
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_engine.js?v=1.1.0" onerror="handleScriptError(this.src, this)"></script>
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_report_mapper.js?v=1.13.0" onerror="handleScriptError(this.src, this)"></script>
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_engine.js?v=1.2.0" onerror="handleScriptError(this.src, this)"></script>
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_report_mapper.js?v=1.14.0" onerror="handleScriptError(this.src, this)"></script>
 
     <!-- ============================================================ -->
     <!-- SessionStore & DNA System — แยกเป็นไฟล์ใช้ร่วมทุก runtime     -->
@@ -800,7 +786,32 @@ render();
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_session.js?v=1.3.0" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_dna.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
     <!-- ลานเล่นของ Student (หน้าสรุป) · ว่างเปล่าตามค่าเริ่มต้น · ไม่พบไฟล์ = ข้ามเงียบ ๆ -->
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day4_play.js?v=2.0.0" onerror="console.warn('[playground] ไม่พบ js/gonogo_day4_play.js')"></script>
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day4_play.js?v=2.0.0" onerror="handleScriptError(this.src, this)"></script>
+
+  <!-- เจด: ใช้ js/mascot_talk.js · ข้อความพูดอยู่ที่ DAY_CONFIG.jade (js/gonogo_day4_config.js) -->
+  <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/mascot_talk.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
+  <script id="jade-script">
+  (function () {
+    'use strict';
+    /* ⚙️ ตั้งค่ามาสคอต — เปลี่ยนตัวละคร/จำนวนเฟรม/โหมดขยับ/โหมดลาก แก้ตรงนี้ที่เดียว
+       (รายการตัวเลือกทั้งหมดอยู่หัวไฟล์ js/mascot_talk.js ข้อ 2)
+       ข้อความพูดอ่านจาก DAY_CONFIG[id]  → ถ้าเปลี่ยน id เป็นตัวอื่น ให้เพิ่ม DAY_CONFIG.<id> หรือใส่ linesKey:'jade' */
+    var MASCOT_OPTS = {
+      id: 'jade', name: 'เจด',
+      frames: DAY_CONFIG.jade.frames.slice(),
+      sequence: DAY_CONFIG.jade.sequence.map(function (frame) { return frame.slice(); }),
+      animate: 'talk',          // 'talk' ขยับตอนพูด | 'auto' ขยับวนเอง | 'click' คลิกแล้วขยับ | 'off'
+      drag: 'off',              // 'off' | 'free' (ลากไปวางที่ไหนก็ได้) | 'read' (ลากไปวางบนประโยคให้อ่าน · ต้องตั้ง MascotTalk.settings.units)
+      autoIntro: true,           // เปิดหน้าแล้วแนะนำตัว + อธิบายเกมเอง
+      hideOn: ['screen-game'],   // ซ่อนตอนเล่น เพื่อไม่บังเกม
+      position: 'bottom-right',
+      size: 'clamp(100px, 20vw, 150px)',
+      perScreen: { 'screen-summary': { read: '#summary-message' } }   // แตะเจดหน้าสรุป = อ่านข้อความสรุป · หน้าอื่น = อธิบายวิธีเล่นซ้ำ
+    };
+
+    MascotTalk.create(MASCOT_OPTS);
+  })();
+  </script>
 
     <!-- ============================================================ -->
     <!-- MAIN APPLICATION LOGIC (v1.39.0)                             -->
@@ -812,11 +823,6 @@ render();
              → พักสั้น ๆ → ข้อถัดไป (จับเวลาเริ่มใหม่)
            - ไม่แตะ → หมดเวลา → พักสั้น ๆ → ข้อถัดไป
            ============================================================ */
-        /* รูปกบใช้ชุดเดียวกับ snake_frog (ไฟล์ละ 5 รูป) */
-        const FROG_FALLBACK = {
-            go:   [1,2,3,4,5].map(function(n) { return 'assets/snake_frog/go/snake_frog_go_0' + n + '.png'; }),
-            nogo: [1,2,3,4,5].map(function(n) { return 'assets/snake_frog/nogo/snake_frog_nogo_0' + n + '.png'; })
-        };
         (async function() {
             'use strict';
             const $ = sel => document.querySelector(sel);
@@ -827,31 +833,52 @@ render();
             let gapAt = 0;            // เวลาเริ่มช่วงพักล่าสุด
             let earlyBusy = false;    // กันท่า/เสียงซ้อนกัน
 
-            /* ข้อความ/ค่าของวันนี้มาจาก DAY_CONFIG (gonogo_day_config.js) · ไม่มีคีย์ = ใช้ข้อความเดิมที่เขียนไว้ใน HTML/โค้ด */
-            if (!window.DAY_CONFIG) {
-                console.error('❌ ไม่พบ DAY_CONFIG (gonogo_day_config.js ไม่ถูกโหลด?) → ใช้เฉพาะค่าใน GONOGO_RUNTIME');
-                window.DAY_CONFIG = Object.assign({}, window.GONOGO_RUNTIME);
-            }
-            const DAY_ID = window.DAY_CONFIG.day_id;
-            const T = function(key, fallback) {
-                const v = window.DAY_CONFIG[key];
-                return (typeof v === 'string' && v) ? v : fallback;
-            };
-            (function applyDayTexts() {
+            /* ปิดปุ่มเริ่มไว้ก่อนเสมอ · Config/ข้อความไม่ครบ = แจ้ง error และหยุด */
+            const startBtn = $('#btn-start-game');
+            if (startBtn) startBtn.disabled = true;
+            let DAY_ID = null;
+            let T = null;
+            try {
+                if (!window.DAY_CONFIG || window.DAY_CONFIG.day_id !== 'day_04' || !window.GONOGO_RUNTIME || window.GONOGO_RUNTIME.day_id !== 'day_04') {
+                    throw new Error('ไม่พบ Config ของ day_04 หรือ day_id ไม่ตรง');
+                }
+                if (!window.MascotTalk || typeof window.MascotTalk.create !== 'function' || typeof window.MascotTalk.get !== 'function') {
+                    throw new Error('ไม่พบ mascot_talk.js หรือ API ของเจดไม่ครบ');
+                }
+                if (typeof window.PacedGoNoGo !== 'function') throw new Error('ไม่พบ gonogo_engine.js / PacedGoNoGo');
+                if (typeof window.mapToReportPayload !== 'function' || typeof window.validatePayload !== 'function') throw new Error('ไม่พบ Report Mapper API');
+                if (typeof window.SessionStore !== 'function' || typeof window.runPlayground !== 'function') throw new Error('ไม่พบ SessionStore / Playground Runner');
+                if (typeof window.beeSound !== 'function' || typeof window.playReactSound !== 'function') throw new Error('ไม่พบเสียงเฉพาะ Day 4');
+                if (window.GONOGO_RUNTIME.playground_for_child === true &&
+                    (!window.GonogoPlayground || typeof window.GonogoPlayground.onSummary !== 'function')) {
+                    throw new Error('ไม่พบ onSummary ของ gonogo_day4_play.js');
+                }
+                DAY_ID = window.GONOGO_RUNTIME.day_id;
+                T = function(key) {
+                    const value = window.DAY_CONFIG[key];
+                    if (typeof value !== 'string' || !value.trim()) {
+                        throw new Error('ข้อความ Config หาย: ' + key);
+                    }
+                    return value;
+                };
                 document.querySelectorAll('[data-cfg]').forEach(function(el) {
-                    const v = window.DAY_CONFIG[el.getAttribute('data-cfg')];
-                    if (typeof v === 'string' && v) el.textContent = v;
+                    el.textContent = T(el.getAttribute('data-cfg'));
                 });
-            })();
+            } catch (configError) {
+                const message = '[Day 4 Config Error] ' + configError.message;
+                console.error(message, configError);
+                if (startBtn) startBtn.textContent = '❌ Config ไม่ครบ';
+                alert(message);
+                return;
+            }
 
             /* ============================================================
-               ⏱️ ปรับจังหวะเกมตรงนี้ (หน่วย: มิลลิวินาที)
+               ⏱️ ค่าจังหวะเกมมาจาก Edge Function gonogo_config เท่านั้น
                ============================================================ */
-            /* 🌱 ระดับของเกม — แก้ตัวเลขตรงนี้ได้ (การ์ดหน้าแรกจะอัปเดตตามเอง) */
-            const startBtn = $('#btn-start-game');
-            startBtn.disabled = true;
             let LEVEL;
             try {
+                if (typeof window.SUPABASE_URL !== 'string' || !window.SUPABASE_URL.trim()) throw new Error('ไม่พบ SUPABASE_URL');
+                if (typeof window.SUPABASE_ANON_KEY !== 'string' || !window.SUPABASE_ANON_KEY.trim()) throw new Error('ไม่พบ SUPABASE_ANON_KEY');
                 const res = await fetch(window.SUPABASE_URL + '/functions/v1/gonogo_config?day=' + DAY_ID, {
                     cache: 'no-store',
                     signal: AbortSignal.timeout(10000),
@@ -859,30 +886,69 @@ render();
                 });
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 LEVEL = await res.json();
-                const missing = ['id', 'lessons', 'lesson', 'dnaMusic', 'icon', 'name',
-                    'stimulusMs', 'goRatio', 'nogoRatio', 'totalTrials']
-                    .filter(k => LEVEL[k] == null)
-                    .concat(['practice', 'goRun', 'signalDelayMs'].filter(k => LEVEL[k] === undefined));
+                const required = ['id', 'lessons', 'lesson', 'dnaMusic', 'icon', 'name',
+                    'stimulusMs', 'goRatio', 'nogoRatio', 'totalTrials', 'practice', 'goRun', 'signalDelayMs'];
+                const missing = required.filter(k => !Object.prototype.hasOwnProperty.call(LEVEL, k));
                 if (missing.length) throw new Error('ไม่มีค่า: ' + missing.join(', '));
+                if (typeof LEVEL.dnaMusic !== 'boolean') throw new Error('dnaMusic ต้องเป็น boolean');
+                ['id', 'lessons', 'lesson', 'stimulusMs', 'goRatio', 'nogoRatio', 'totalTrials'].forEach(function (k) {
+                    if (!Number.isFinite(LEVEL[k])) throw new Error(k + ' ไม่ใช่ตัวเลข');
+                });
+                if (!Number.isInteger(LEVEL.totalTrials) || LEVEL.totalTrials < 1) throw new Error('totalTrials ไม่ถูกต้อง');
+                if (LEVEL.stimulusMs <= 0 || LEVEL.goRatio <= 0 || LEVEL.nogoRatio <= 0) throw new Error('ค่าเวลา/อัตราส่วนต้องมากกว่า 0');
+                if (LEVEL.id !== window.DAY_CONFIG.spec.level || LEVEL.lesson !== window.DAY_CONFIG.spec.day) throw new Error('Level/lesson ไม่ตรงกับ Mission Spec ของ Day 4');
+                if (window.DAY_CONFIG.spec.totalTrials !== LEVEL.totalTrials) throw new Error('จำนวนข้อใน Edge Function ไม่ตรงกับ Mission Spec');
+                if (typeof LEVEL.name !== 'string' || !LEVEL.name.trim() || typeof LEVEL.icon !== 'string' || !LEVEL.icon.trim()) throw new Error('name/icon ไม่ถูกต้อง');
+                if (!Number.isInteger(LEVEL.id) || !Number.isInteger(LEVEL.lesson) || !Number.isInteger(LEVEL.lessons)) throw new Error('id/lesson/lessons ต้องเป็นจำนวนเต็ม');
+                if (LEVEL.practice !== null && (!LEVEL.practice || !Number.isInteger(LEVEL.practice.go) || LEVEL.practice.go < 0 || !Number.isInteger(LEVEL.practice.nogo) || LEVEL.practice.nogo < 0)) throw new Error('practice ไม่ถูกต้อง');
+                if (LEVEL.goRun !== null && (!LEVEL.goRun || !Number.isInteger(LEVEL.goRun.min) || !Number.isInteger(LEVEL.goRun.max) || LEVEL.goRun.min < 1 || LEVEL.goRun.max < LEVEL.goRun.min)) throw new Error('goRun ไม่ถูกต้อง');
+                if (LEVEL.signalDelayMs !== null && (!Number.isFinite(LEVEL.signalDelayMs) || LEVEL.signalDelayMs < 0)) throw new Error('signalDelayMs ไม่ถูกต้อง');
+                if (window.DAY_CONFIG.spec.primary_skill !== null) throw new Error('primary_skill ของ Day 4 ต้องเป็น null ตามคำตัดสิน Owner');
+                const totalRatio = LEVEL.goRatio + LEVEL.nogoRatio;
+                LEVEL.goCount = Math.round(LEVEL.totalTrials * LEVEL.goRatio / totalRatio);
+                LEVEL.nogoCount = LEVEL.totalTrials - LEVEL.goCount;
+                if (LEVEL.goCount < 1 || LEVEL.nogoCount < 1) throw new Error('จำนวน Go/No-Go ที่คำนวณได้ไม่ถูกต้อง');
+
+                const requiredImagePaths = Array.from(new Set([].concat(
+                    window.DAY_CONFIG.assets.go,
+                    window.DAY_CONFIG.assets.nogo,
+                    window.DAY_CONFIG.instructionAssets
+                )));
+                if (!requiredImagePaths.length || requiredImagePaths.some(p => typeof p !== 'string' || !p.trim())) throw new Error('รายการรูปของ Day 4 ไม่ครบ');
+                const loadImage = function (src) {
+                    return new Promise(function (resolve, reject) {
+                        const image = new Image();
+                        image.onload = function () { resolve(src); };
+                        image.onerror = function () { reject(new Error('โหลดรูปไม่สำเร็จ: ' + src)); };
+                        image.src = src;
+                    });
+                };
+                await Promise.all(requiredImagePaths.map(loadImage));
+                document.querySelectorAll('#screen-instruction img[src]').forEach(function (img) {
+                    img.addEventListener('error', function () {
+                        startBtn.disabled = true;
+                        startBtn.textContent = '❌ รูปไม่ครบ';
+                        alert('โหลดรูปประกอบไม่สำเร็จ: ' + img.getAttribute('src') + '\nไม่สามารถเริ่มเกมได้');
+                    }, { once: true });
+                });
             } catch (e) {
-                const msg = 'โหลด config ไม่สำเร็จ (' + DAY_ID + '): ' + e.message;
+                const msg = 'Day 4 ตรวจ Config/รูปไม่ผ่าน (' + DAY_ID + '): ' + e.message;
                 console.error(msg, e);
-                startBtn.textContent = '❌ โหลดค่าเกมไม่ได้';
+                startBtn.textContent = '❌ ตรวจสอบ Config/รูปไม่ผ่าน';
                 alert(msg);
                 return;
             }
             startBtn.disabled = false;
             console.log('[config]', LEVEL);
-            LEVEL.goCount = Math.round(LEVEL.totalTrials * LEVEL.goRatio / (LEVEL.goRatio + LEVEL.nogoRatio));
-            LEVEL.nogoCount = LEVEL.totalTrials - LEVEL.goCount;
+            const dayAssets = {};
+            dayAssets[window.DAY_CONFIG.theme] = window.DAY_CONFIG.assets;
             const PACE = {
                 stimulusMs: LEVEL.stimulusMs,   // เวลาให้ตัดสินใจต่อปลาหนึ่งตัว (หยุดทันทีที่แตะ)
-                gapMs: 1000,                    // พักก่อนกบตัวถัดไป หลังแอนิเมชันผึ้ง / หมดเวลา
+                gapMs: null,                    // game.onGap กำหนดช่วงรอ 800–2500 ms ก่อนเริ่มข้อถัดไป
                 maxReactionMs: 4500,            // เวลาสูงสุดที่รอแอนิเมชันแมว (กันค้าง)
-                signalDelayMs: LEVEL.signalDelayMs || null,   // สัญญาณอนุญาตให้แตะ (null = ไม่มี)
-                goRun: LEVEL.goRun || null,     // Go นำหน้า No-Go (null = ไม่บังคับ)
-                practice: LEVEL.practice || null,   // ข้อซ้อม (null = ไม่มี)
-                fallback: FROG_FALLBACK,
+                signalDelayMs: LEVEL.signalDelayMs,
+                goRun: LEVEL.goRun,
+                practice: LEVEL.practice,
                 waitReaction: function(cb) { setTimeout(cb, 1500); }   // รอท่าผึ้งจบ
             };
             (function applyLevelDefaults() {  // การ์ดระดับสำหรับผู้ปกครองถูกนำออกจากหน้าเด็กแล้ว
@@ -907,21 +973,17 @@ render();
 
             function startGame() {
                 try {
-                    const assets = window.ASSETS || {};
-                    if (!assets.bee_frog) assets.bee_frog = assets.snake_frog || FROG_FALLBACK;
-                    if (!assets[window.DAY_CONFIG.theme]) throw new Error('ไม่พบชุดรูป "' + window.DAY_CONFIG.theme + '" ใน gonogo_assets.js (ตั้งที่ GONOGO_RUNTIME.theme)');
+                    if (!dayAssets[window.DAY_CONFIG.theme]) throw new Error('[Day 4] ไม่มีรายการรูปสำหรับ theme=' + window.DAY_CONFIG.theme);
 
-                    /* ส่งให้เกม/ตัวแมปรายงานเฉพาะค่าเดิม (ไม่ส่งทั้ง DAY_CONFIG) เพื่อไม่ให้ค่าจังหวะ/ข้อความใน config ไปเปลี่ยนพฤติกรรมของ gonogo_game.js และรายงาน */
-                    const config = {
-                        day_id: window.DAY_CONFIG.day_id,
-                        theme: window.DAY_CONFIG.theme,
+                    /* Runtime config มาจาก Edge Function; ข้อความ/Spec/Assets มาจาก Day 4 Config */
+                    const config = Object.assign({}, window.DAY_CONFIG, {
                         goCount: LEVEL.goCount,
                         nogoCount: LEVEL.nogoCount,
                         totalTrials: LEVEL.totalTrials,
                         level: LEVEL.id,
                         lesson: LEVEL.lesson,
                         stimulusMs: LEVEL.stimulusMs
-                    };
+                    });
                     effectiveConfig = config;
                     window.__rocPlayStartedAt = Date.now();
                     if (window.RocChildPlay) window.RocChildPlay.touch();
@@ -930,7 +992,7 @@ render();
                     beeReset();
                     $('#bee-tap').classList.remove('frog-on');
 
-                    game = new PacedGoNoGo(config, assets, PACE);
+                    game = new PacedGoNoGo(config, dayAssets, PACE);
 
                     game.onTrialStart = function(index, total) {
                         $('#trial-counter').textContent = (game.blockType === 'practice' ? 'ซ้อมข้อที่ ' : 'ข้อที่ ') + (index + 1) + ' / ' + total;
@@ -939,10 +1001,15 @@ render();
                         const trial = game.list[index];
                         const img = document.createElement('img');
                         img.src = trial.stimulus;
-                        img.alt = trial.stimulusType === 'go' ? T('goLabel', 'กบจริง') : T('nogoLabel', 'กบหิน');
+                        img.alt = trial.stimulusType === 'go' ? T('goLabel') : T('nogoLabel');
                         img.onerror = function() {
-                            if (img.getAttribute('src').indexOf('/go/snake_frog_go_') !== -1) { img.src = img.getAttribute('src').replace('/go/snake_frog_go_', '/go/snake_frog_nogo_'); return; }
-                            $('#stimulus-container').innerHTML = '<div class="placeholder-stim">🐸</div>';
+                            const failedPath = trial.stimulus;
+                            if (game) game.stop();
+                            window.isGameRunning = false;
+                            startBtn.disabled = true;
+                            $('#game-status').textContent = '❌ รูปสิ่งเร้าโหลดไม่สำเร็จ เกมหยุดเพื่อป้องกันข้อมูลผิด';
+                            console.error('[Day 4 Asset Error] โหลดรูปไม่สำเร็จ:', failedPath);
+                            alert('เกมหยุดเพราะโหลดรูปสิ่งเร้าไม่สำเร็จ:\n' + failedPath + '\nไม่มีการบันทึกผลรอบนี้');
                         };
                         $('#stimulus-container').innerHTML = '';
                         $('#stimulus-container').appendChild(img);
@@ -979,10 +1046,10 @@ render();
                         if (outcome === 'miss') { earlyBusy = true; setTimeout(function() { earlyBusy = false; }, 800); beeShakeX(); window.beeSound('miss'); }   /* กบจริงแต่ไม่แตะ = แตะไม่ทัน */
                         if (early && outcome !== 'false_alarm') { $('#game-status').textContent = '✋ รอสัญญาณก่อนนะ'; return; }
                         const msg = {
-                            hit: T('trialHit', '🐝 ผึ้งม้วนตัวหนีได้แล้ว!'),
-                            false_alarm: T('trialFalseAlarm', '🙀 โอ๊ะ! นั่นคือกบหิน ผึ้งตกแล้ว'),
-                            miss: T('trialMiss', '⏰ แตะไม่ทัน! กบจริงหนีไปแล้ว'),
-                            correct_rejection: T('trialCorrectRejection', '👍 เก่งมาก! ไม่แตะตอนเจอกบหิน')
+                            hit: T('trialHit'),
+                            false_alarm: T('trialFalseAlarm'),
+                            miss: T('trialMiss'),
+                            correct_rejection: T('trialCorrectRejection')
                         }[outcome];
                         if (msg) $('#game-status').textContent = msg;
                     };
@@ -1020,50 +1087,81 @@ render();
             }
 
             function summaryMessage(pct) {
-                if (pct <= 0) return T('summaryZeroScore', 'ไม่เป็นไรนะ ลองใหม่อีกครั้งได้เลย');
-                if (pct <= 50) return T('summaryLowScore', 'ค่อย ๆ ฝึกไปด้วยกันนะ');
-                if (pct <= 75) return T('summaryMidScore', 'เก่งขึ้นเรื่อย ๆ!');
-                return T('summaryHighScore', 'เก่งมาก!');
+                if (pct <= 0) return T('summaryZeroScore');
+                if (pct <= 50) return T('summaryLowScore');
+                if (pct <= 75) return T('summaryMidScore');
+                return T('summaryHighScore');
             }
 
             function showSummary(summary) {
-                let payload;
+                let payload = null;
+                let reportError = null;
+                let nEarly = 0;
+                let nEarlyTrials = 0;
                 try {
-                    payload = typeof mapToReportPayload === 'function'
-                        ? mapToReportPayload(game.trialLog, effectiveConfig || window.DAY_CONFIG)
-                        : { summary: summary, behavior_flags: {}, parent_friendly_summary: {} };
+                    if (typeof mapToReportPayload !== 'function') throw new Error('ไม่พบ gonogo_report_mapper.js');
+                    if (typeof validatePayload !== 'function') throw new Error('ไม่พบ validatePayload');
+                    if (!effectiveConfig) throw new Error('ไม่มี Runtime Config สำหรับสร้างรายงาน');
+                    if (!game || !Array.isArray(game.trialLog) || game.trialLog.length === 0) throw new Error('ไม่มี trialLog สำหรับสร้างรายงาน');
+                    ['overall_accuracy', 'hits', 'misses', 'correct_rejections', 'false_alarms'].forEach(function (key) {
+                        if (!summary || !Number.isFinite(summary[key])) throw new Error('summary.' + key + ' หายหรือไม่ใช่ตัวเลข');
+                    });
+                    nEarly = game.trialLog.reduce(function (sum, record, index) {
+                        if (!Number.isInteger(record.early_taps) || record.early_taps < 0) {
+                            throw new Error('trialLog[' + index + '].early_taps หายหรือไม่ถูกต้อง');
+                        }
+                        return sum + record.early_taps;
+                    }, 0);
+                    nEarlyTrials = game.trialLog.filter(function (record) { return record.early_taps > 0; }).length;
+
+                    payload = mapToReportPayload(game.trialLog, effectiveConfig, { strict: true });
+                    validatePayload(payload);
+                    if (payload.summary.total_trials !== game.trialLog.length) throw new Error('จำนวน trial ในรายงานไม่ตรงกับ trialLog');
+                    if (!payload.session_context || payload.session_context.primary_skill !== null) throw new Error('primary_skill ในรายงานไม่ตรงคำตัดสิน Owner');
+                    if (!payload.skill_raw || payload.skill_raw.scoring !== 'none') throw new Error('skill_raw ต้องใช้ scoring=none');
                 } catch (err) {
-                    console.error('❌ mapToReportPayload error:', err);
-                    payload = { summary: summary, behavior_flags: {}, parent_friendly_summary: {} };
+                    reportError = err;
+                    payload = null;
+                    console.error('❌ Report generation failed; result will not be saved:', err);
                 }
-                const nEarly = (game && game.trialLog) ? game.trialLog.reduce(function(a, r) { return a + (r.early_taps || 0); }, 0) : 0;
-                const nEarlyTrials = (game && game.trialLog) ? game.trialLog.filter(function(r) { return r.early_taps > 0; }).length : 0;
-                if (payload.summary && game) {
+                let locallySaved = false;
+                const saveStatus = $('#save-status');
+                if (payload && payload.summary && game) {
                     Object.assign(payload.summary, game.extraSummary());
-                    payload.summary.early_taps = nEarly;              /* v1.4.0: แตะก่อนกบโผล่ (ข้อเล่นจริง) */
+                    payload.summary.early_taps = nEarly;
                     payload.summary.early_tap_trials = nEarlyTrials;
                     payload.practice_log = game.practiceLog;
-                }
-                try {
-                    const store = new SessionStore();
-                    if (window.DAY_CONFIG?.day_id) {
-                        store.save(window.DAY_CONFIG.day_id, payload);
-                        store.syncToSupabase(window.DAY_CONFIG.day_id, payload);
+                    try {
+                        const store = new SessionStore();
+                        store.save(DAY_ID, payload);
+                        locallySaved = true;
+                        Promise.resolve(store.syncToSupabase(DAY_ID, payload)).catch(function (err) {
+                            console.error('❌ Supabase sync error:', err);
+                        });
+                        if (saveStatus) {
+                            saveStatus.style.display = 'block';
+                            saveStatus.textContent = 'บันทึกผลในอุปกรณ์แล้ว';
+                        }
+                    } catch (err) {
+                        reportError = err;
+                        console.error('❌ local save error:', err);
                     }
-                } catch (err) {
-                    console.error('❌ save error:', err);
+                }
+                if (!locallySaved && saveStatus) {
+                    saveStatus.style.display = 'block';
+                    saveStatus.textContent = 'ไม่สามารถสร้าง/บันทึกรายงานได้ จึงไม่บันทึกผลรอบนี้: ' + (reportError ? reportError.message : 'ไม่ทราบสาเหตุ');
                 }
 
-                const accuracy = Math.round((summary.overall_accuracy || 0) * 100);
+                const accuracy = Math.round(summary.overall_accuracy * 100);
                 $('#stat-accuracy').textContent = accuracy + '%';
               
                 /* คะแนนแบบ ได้ / ทั้งหมด เหมือนหน้ารายงาน + บรรทัดอธิบายให้ชัดว่า "พลาด" หมายถึงอะไรในแต่ละฝั่ง */
-                const nHit = summary.hits || 0, nMiss = summary.misses || 0, nCR = summary.correct_rejections || 0, nFA = summary.false_alarms || 0;
-                const nPrem = (game && game.trialLog) ? game.trialLog.filter(function(t) { return t.premature; }).length : 0;   /* Go ที่แตะก่อนสัญญาณ: ไม่ใช่ hit/miss แต่ต้องอยู่ในตัวหาร */
+                const nHit = summary.hits, nMiss = summary.misses, nCR = summary.correct_rejections, nFA = summary.false_alarms;
+                const nPrem = game.trialLog.filter(function(t) { return t.premature === true; }).length;   /* Go ที่แตะก่อนสัญญาณ: ไม่ใช่ hit/miss แต่ต้องอยู่ในตัวหาร */
                 $('#stat-go').textContent = nHit + ' / ' + (nHit + nMiss + nPrem);
                 $('#stat-nogo').textContent = nCR + ' / ' + (nCR + nFA);
                 /* v1.2.1: แสดงทุกสถานะ ทีละบรรทัด · No-Go ที่แตะก่อนสัญญาณ = false_alarm ที่มี before_signal (engine ไม่นับเป็น premature) */
-                const nFAearly = (game && game.trialLog) ? game.trialLog.filter(function(t) { return t.outcome === 'false_alarm' && t.before_signal; }).length : 0;
+                const nFAearly = game.trialLog.filter(function(t) { return t.outcome === 'false_alarm' && t.before_signal === true; }).length;
                 const sd = function(cls, text) { return '<span class="sd ' + cls + '">' + text + '</span>'; };
                 $('#stat-go-detail').innerHTML =
                     sd('', '✅ ช่วยผึ้งได้ ' + nHit + ' ครั้ง') +
@@ -1075,9 +1173,9 @@ render();
                
                 const sumTitle = document.querySelector('#screen-summary .summary-card h2');
                 /* ชื่อตอนจบตามคะแนน: 100 = ดีที่สุด · 51–99 = ดี · 1–50 = ไม่ดี · 0 = แย่ที่สุด */
-                const endingTitle = accuracy >= 100 ? T('endingBest', 'ตอนจบที่ดีที่สุด') : accuracy > 50 ? T('endingGood', 'ตอนจบที่ดี') : accuracy > 0 ? T('endingBad', 'ตอนจบที่ไม่ดี') : T('endingWorst', 'ตอนจบที่แย่ที่สุด');
+                const endingTitle = accuracy >= 100 ? T('endingBest') : accuracy > 50 ? T('endingGood') : accuracy > 0 ? T('endingBad') : T('endingWorst');
                 if (sumTitle) { sumTitle.textContent = endingTitle; sumTitle.dataset.normal = endingTitle; }
-                $('#summary-message').textContent = accuracy >= 100 ? T('summaryPerfect', 'เยี่ยมมาก! ได้คะแนนเต็ม!') : summaryMessage(accuracy);
+                $('#summary-message').textContent = accuracy >= 100 ? T('summaryPerfect') : summaryMessage(accuracy);
                 
                 const lvDone = $('#summary-level');
                 if (lvDone) lvDone.textContent = LEVEL.icon + ' Level ' + LEVEL.id + ' · ' + LEVEL.name + ' — บทเรียนที่ ' + LEVEL.lesson + ' / ' + LEVEL.lessons;
@@ -1091,15 +1189,21 @@ render();
                 // ให้เจดอ่านข้อความสรุปโดยอัตโนมัติเมื่อจบเกม
                 setTimeout(function () {
                     const jade = MascotTalk.get('jade');
-                    const summaryText = $('#summary-message')?.textContent || '';
-    
-                    if (jade && summaryText.trim()) {
-                        jade.say(summaryText);
+                    const summaryElement = $('#summary-message');
+                    const summaryText = summaryElement ? summaryElement.textContent : null;
+                    if (!summaryText || !summaryText.trim()) {
+                        console.error('[Day 4] ข้อความสรุปหาย จึงไม่สั่งเจดอ่านข้อความ');
+                        return;
                     }
+                    if (!jade) {
+                        console.error('[Day 4] ไม่พบ Jade mascot');
+                        return;
+                    }
+                    jade.say(summaryText);
                 }, 300);
 
                 /* จุดให้ Student แต่งเติมหน้าสรุป (js/gonogo_day4_play.js) · เรียกหลังบันทึกผลแล้ว · ไม่เรียกระหว่างเล่น · error ไม่กระทบเกม */
-                if (typeof window.runPlayground === 'function') {
+                if (locallySaved && typeof window.runPlayground === 'function') {
                     window.runPlayground('onSummary', { accuracy: accuracy, summary: summary, container: $('#summary-cat'), hint: $('#feed-hint') });
                 }
             }
@@ -1165,34 +1269,6 @@ render();
 
         })();
     </script>
-  <!-- เจด: ใช้ js/mascot_talk.js · ข้อความพูดอยู่ที่ DAY_CONFIG.jade (js/gonogo_day_config.js) -->
-  <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/mascot_talk.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
-  <script id="jade-script">
-  (function () {
-    'use strict';
-    /* ⚙️ ตั้งค่ามาสคอต — เปลี่ยนตัวละคร/จำนวนเฟรม/โหมดขยับ/โหมดลาก แก้ตรงนี้ที่เดียว
-       (รายการตัวเลือกทั้งหมดอยู่หัวไฟล์ js/mascot_talk.js ข้อ 2)
-       ข้อความพูดอ่านจาก DAY_CONFIG[id]  → ถ้าเปลี่ยน id เป็นตัวอื่น ให้เพิ่ม DAY_CONFIG.<id> หรือใส่ linesKey:'jade' */
-    var MASCOT_OPTS = {
-      id: 'jade', name: 'เจด',
-      frames: [
-        'https://rainboworcakids-collab.github.io/Mission-MLQ/images/RainbowOrcaKids-Team/jade_01-341x341.png',
-        'https://rainboworcakids-collab.github.io/Mission-MLQ/images/RainbowOrcaKids-Team/jade_02-341x341.png',
-        'https://rainboworcakids-collab.github.io/Mission-MLQ/images/RainbowOrcaKids-Team/jade_03-341x341.png'
-      ],   // กี่รูปก็ได้ ขนาดเท่ากัน
-      sequence: [[2, 80], [1, 160], [0, 240]],   // [เลขเฟรม, ms] = จังหวะปากเดิมของเจด (0.48 วินาทีต่อรอบ) · ลบบรรทัดนี้ = ใช้ fps วนตามลำดับ
-      animate: 'talk',          // 'talk' ขยับตอนพูด | 'auto' ขยับวนเอง | 'click' คลิกแล้วขยับ | 'off'
-      drag: 'off',              // 'off' | 'free' (ลากไปวางที่ไหนก็ได้) | 'read' (ลากไปวางบนประโยคให้อ่าน · ต้องตั้ง MascotTalk.settings.units)
-      autoIntro: true,           // เปิดหน้าแล้วแนะนำตัว + อธิบายเกมเอง
-      hideOn: ['screen-game'],   // ซ่อนตอนเล่น เพื่อไม่บังเกม
-      position: 'bottom-right',
-      size: 'clamp(100px, 20vw, 150px)',
-      perScreen: { 'screen-summary': { read: '#summary-message' } }   // แตะเจดหน้าสรุป = อ่านข้อความสรุป · หน้าอื่น = อธิบายวิธีเล่นซ้ำ
-    };
-
-    MascotTalk.create(MASCOT_OPTS);
-  })();
-  </script>
   <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_ui.js?v=1.3.4"></script>
   </body>
 </html>
