@@ -5,8 +5,8 @@
   FILE    : mlq-create/contents/gonogo/gonogo_day4_runtime.html   (ภารกิจช่วยน้องผึ้งหนีกบ · day_04 · บทเรียนที่ 4)
             เรียกใช้โดย  mlq-create/contents/gonogo/gonogo_day4_BaseCalm.html
   SAVE IN : mlq-create/contents/gonogo/   (ใช้ js/gonogo_config_common.js · js/gonogo_day4_config.js · js/gonogo_engine.js · js/gonogo_report_mapper.js · js/mascot_talk.js · js/gonogo_session.js · js/gonogo_dna.js · js/gonogo_day4_play.js)
-  VERSION : 1.6.6 · 2026-12-24
-  CHANGES : 1.6.6 · ใช้ GONOGO_SD จาก gonogo_engine.js (shared UI helper) แทน local sd
+  VERSION : 1.6.7 · 2026-12-24
+  CHANGES : 1.6.7 · ใช้ GONOGO_SD จาก gonogo_engine.js (shared UI helper) แทน local sd
                    · ลบ window.ASSETS + OWL_SNAKE_FALLBACK → ใช้ DAY_CONFIG.assets เท่านั้น (fail-fast)
                    · image error → console.error + ⚠️ (instruction + placeholder + react overlay)
                    · 🔴 FIX: <script gonogo_day1_config.js> → gonogo_day3_config.js (บั๊กโหลด config ผิดวัน)
@@ -739,7 +739,8 @@ render();
     })();
     </script>
 
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_engine.js?v=1.2.0" onerror="handleScriptError(this.src, this)"></script>
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_engine.js?v=1.4.3" onerror="handleScriptError(this.src, this)"></script>
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day4_config.js?v=1.0.1" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_report_mapper.js?v=1.14.0" onerror="handleScriptError(this.src, this)"></script>
 
     <!-- ============================================================ -->
@@ -747,8 +748,6 @@ render();
     <!--   js/gonogo_session.js (RocChildPlay + SessionStore)         -->
     <!-- ============================================================ -->
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_session.js?v=1.3.0" onerror="handleScriptError(this.src, this)"></script>
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_dna.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
-    <!-- ลานเล่นของ Student (หน้าสรุป) · ว่างเปล่าตามค่าเริ่มต้น · ไม่พบไฟล์ = ข้ามเงียบ ๆ -->
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day4_play.js?v=1.0.0" onerror="console.warn('[playground] ไม่พบ js/gonogo_day4_play.js')"></script>
 
 
@@ -1030,6 +1029,18 @@ render();
                         if (img) img.style.visibility = 'hidden';
                     };
 
+                    game.onGap = function() {
+                        gapAt = Date.now();
+                        const img = $('#stimulus-container img');
+                        const newGap = 800 + Math.round(Math.random() * 1700);
+
+                        PACE.gapMs = newGap;          // สำหรับ foreperiod_ms ใน onTrialEnd
+                        sessionPace.gapMs = newGap;   // ✅ สำคัญ — ให้ engine เห็น (ถ้า engine ใช้ this.pace)
+
+                        if (img) img.style.visibility = 'hidden';
+                    };
+
+
                     game.onPracticeEnd = function() {
                         $('#trial-counter').textContent = 'ซ้อมเสร็จแล้ว';
                         $('#game-status').textContent = 'ต่อไปเล่นจริง พร้อมแล้วกดปุ่มได้เลย';
@@ -1133,7 +1144,7 @@ render();
 
                 /* ✅ [v1.4.3] sd มาจาก gonogo_engine.js v1.4.3 (GONOGO_SD) — ไม่ประกาศ local · fail-fast */
                 if (typeof window.GONOGO_SD !== 'function') {
-                    throw new Error('[Day3] ไม่พบ GONOGO_SD — ตรวจสอบว่า gonogo_engine.js?v=1.4.3 โหลดสำเร็จ');
+                    throw new Error('[Day4] ไม่พบ GONOGO_SD — ตรวจสอบว่า gonogo_engine.js?v=1.4.3 โหลดสำเร็จ');
                 }
                 const sd = window.GONOGO_SD;
 
