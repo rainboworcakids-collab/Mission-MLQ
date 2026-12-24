@@ -4,16 +4,12 @@
 <!--
   FILE    : mlq-create/contents/gonogo/gonogo_day1_runtime.html
             เรียกใช้โดย  mlq-create/contents/gonogo/gonogo_day1_BaseCalm.html
-  SAVE IN : mlq-create/contents/gonogo/   (ใช้ร่วมกับ js/gonogo_day_config.js · js/gonogo_assets.js · js/gonogo_game.js · js/gonogo_report_mapper.js · js/mascot_talk.js · js/gonogo_session.js · js/gonogo_dna.js · js/gonogo_day1_play.js)
-  VERSION : 2.9.2 · 2026-12-24
-  CHANGES : 2.9.2 · เปลี่ยน gonogo_day_config  เป็น gonogo_config_common + gonogo_day1_config
+  SAVE IN : mlq-create/contents/gonogo/ 
+  VERSION : 2.9.3 · 2026-12-24
+  CHANGES : 2.9.3 · เปลี่ยน gonogo_day_config  เป็น gonogo_config_common + gonogo_day1_config
                     ลบ gonogo_game.js 
             2.9.1 
-            2.9.0 — เพิ่มปุ่ม 'ข้ามการซ้อม 3+3' (Skip Practice) ในหน้าแรก
-                 · เมื่อกดข้ามซ้อม จะตั้งค่าให้ Jade Mascot และปุ่มเริ่มเล่นจริงโผล่ขึ้นมาถามทันทีตามคำตัดสิน   (ก่อนหน้า: 2.7.9)
-            2.8.0 · ย้ายค่า LEVEL ไป Edge Function gonogo_config · ไม่มีค่าสำรอง
- -->
-
+  -->
     <!-- ============================================================ -->
     <!-- ⚙️ ตั้งค่าของ runtime นี้ — แก้ตรงนี้ที่เดียว                  -->
     <!--    (ต้องอยู่เหนือบรรทัดที่โหลด js/gonogo_day_config.js)          -->
@@ -22,7 +18,7 @@
     window.GONOGO_RUNTIME = {
         day_id: 'day_01',        // วันของ runtime นี้ → เลือกค่า/เจดใน gonogo_day_config.js (DAYS.day_01) · ใช้เป็น mission_id ตอนบันทึกผล
         theme:  'cat_fish',      // ชุดรูปที่ใช้ → ต้องเป็นชื่อที่มีใน gonogo_assets.js (ASSETS.cat_fish)
-        version: '2.9.2',        // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์ (gonogo_session.js อ่านค่านี้) · ตัวเลือกอื่น: project_id, activity_type, show_save_note
+        version: '2.9.3',        // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์ (gonogo_session.js อ่านค่านี้) · ตัวเลือกอื่น: project_id, activity_type, show_save_note
         playground_for_child: true  // ให้เด็ก Kids Pass เห็นแมวหน้าสรุปจาก js/gonogo_day1_play.js (โค้ดของแพลตฟอร์ม) · สำเนาที่ Student แก้เองให้ตั้ง false
     };
     </script>
@@ -285,13 +281,10 @@
     <script src="https://mlq-music.rainboworcakids.com/www/js/music-audio.js?v=6.10.10" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://mlq-music.rainboworcakids.com/www/js/giftcard-render.js" onerror="handleScriptError(this.src, this)"></script>
 
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_config_common.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
+    <!-- โหลด Engine ก่อนวันคู่กับ Config รายด่าน (พฤติกรรม Strict ใหม่) -->
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_engine.js?v=1.4.0" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day1_config.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
-  
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_assets.js?v=1.3.0" onerror="handleScriptError(this.src, this)"></script>
-
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_engine.js?v=1.1.0" onerror="handleScriptError(this.src, this)"></script>
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_report_mapper.js?v=1.13.0" onerror="handleScriptError(this.src, this)"></script>
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_report_mapper.js?v=1.14.0" onerror="handleScriptError(this.src, this)"></script>
 
     <!-- ============================================================ -->
     <!-- Clean Cat Controller & Audio (v1.39.0)                       -->
@@ -622,7 +615,7 @@
                     };
                     if (!assets[window.DAY_CONFIG.theme]) throw new Error('ไม่พบชุดรูป "' + window.DAY_CONFIG.theme + '" ใน gonogo_assets.js (ตั้งที่ GONOGO_RUNTIME.theme)');
 
-                    /* ส่งให้เกม/ตัวแมปรายงานเฉพาะค่าเดิม (ไม่ส่งทั้ง DAY_CONFIG) เพื่อไม่ให้ค่าจังหวะ/ข้อความใน config ไปเปลี่ยนพฤติกรรมของ gonogo_game.js และรายงาน */
+                    /* ส่งให้เกม/ตัวแมปรายงานเฉพาะค่าเดิม (ไม่ส่งทั้ง DAY_CONFIG) เพื่อไม่ให้ค่าจังหวะ/ข้อความใน config ไปเปลี่ยนพฤติกรรมของและรายงาน */
                     const config = {
                         day_id: window.DAY_CONFIG.day_id,
                         theme: window.DAY_CONFIG.theme,
@@ -897,6 +890,6 @@
     }
   })();
   </script>
-  <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_ui.js?v=1.3.4"></script>
+  <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_ui.js?v=1.5.0"></script>
   </body>
 </html>
