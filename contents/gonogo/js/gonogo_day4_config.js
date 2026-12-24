@@ -17,7 +17,7 @@
   var runtime = w.GONOGO_RUNTIME;
 
   if (!common) {
-    throw new Error('[Day 1 Config] ไม่พบ GONOGO_CONFIG_COMMON — ตรวจสอบว่า gonogo_engine.js โหลดสำเร็จ');
+    throw new Error('[Day 4 Config] ไม่พบ GONOGO_CONFIG_COMMON — ตรวจสอบว่า gonogo_engine.js โหลดสำเร็จ');
   }    
   if (!runtime || runtime.day_id !== 'day_04') {
     throw new Error('[Day 4 Config] GONOGO_RUNTIME.day_id ต้องเป็น day_04');
