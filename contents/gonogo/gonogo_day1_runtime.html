@@ -5,36 +5,13 @@
   FILE    : mlq-create/contents/gonogo/gonogo_day1_runtime.html
             เรียกใช้โดย  mlq-create/contents/gonogo/gonogo_day1_BaseCalm.html
   SAVE IN : mlq-create/contents/gonogo/   (ใช้ร่วมกับ js/gonogo_day_config.js · js/gonogo_assets.js · js/gonogo_game.js · js/gonogo_report_mapper.js · js/mascot_talk.js · js/gonogo_session.js · js/gonogo_dna.js · js/gonogo_day1_play.js)
-  VERSION : 2.9.1 · 2026-12-23
-  CHANGES : 2.9.0 — เพิ่มปุ่ม 'ข้ามการซ้อม 3+3' (Skip Practice) ในหน้าแรก
+  VERSION : 2.9.2 · 2026-12-24
+  CHANGES : 2.9.2 · เปลี่ยน gonogo_day_config  เป็น gonogo_config_common + gonogo_day1_config
+                    ลบ gonogo_game.js 
+            2.9.1 
+            2.9.0 — เพิ่มปุ่ม 'ข้ามการซ้อม 3+3' (Skip Practice) ในหน้าแรก
                  · เมื่อกดข้ามซ้อม จะตั้งค่าให้ Jade Mascot และปุ่มเริ่มเล่นจริงโผล่ขึ้นมาถามทันทีตามคำตัดสิน   (ก่อนหน้า: 2.7.9)
-  CHANGES : 2.8.0 · ย้ายค่า LEVEL ไป Edge Function gonogo_config · ไม่มีค่าสำรอง
-            2.7.9 · เปลี่ยนสี sub-title และ ลดขนาด หน้า คำสั่ง 
-            2.7.8 · แก้ปัญหาบางครั้งแตะตัวปลาแล้วไม่นับการแตะย้ายไป js/gonogo_engine.js เพิ่ม PacedGoNoGo.bindInput
-            2.7.7 · แก้ pointerdown แก้ปัญหาบางครั้งแตะตัวปลาแล้วไม่นับการแตะ
-            $('#stimulus-container').addEventListener('pointerdown', function(e) 
-            $('#screen-game').addEventListener('pointerdown', function(e) 
-            2.7.6 · ปรับให้ session แม่ index.php ที่ rainboworcakids ติดต่อกับ goongo_session.js บน github  และ ปรับ ความสูง iframe ตาม load
-            2.7.5  —  เพิ่มให้ mascot พูดเองหลังจบเกมหลังแสดง showScreen('summary')
-            2.7.4 — ปิดงาน Day 1 ตามแผน (D1) · แก้เฉพาะ header/ป้ายเวอร์ชัน ไม่เปลี่ยนพฤติกรรมเกม · ยังไม่ได้ทดสอบบนแท็บเล็ตจริง
-                  · แก้ข้อความ FILE ที่มีคำ "ดย" ตกค้าง · ป้ายเวอร์ชันใน HTML (v2.7.2) → v2.7.4 (ค่าจริงบนจอมาจาก GONOGO_RUNTIME.version อยู่แล้ว)
-                  · ⚠ HISTORY UNVERIFIED (รายการ 2.7.3 ด้านล่าง): ข้อความระบุว่ายุบ CSS ของ gonogo_ui.js เข้า css/gonogo.css v2.0.0 และลบ postMessage resize hack แต่ไฟล์ที่ตรวจ (gonogo.css 2.1.2 · gonogo_ui.js 1.1.5) ยังมี CSS และ resize hook ใน gonogo_ui.js อยู่ · ไม่ได้ลบ/แก้ข้อความเดิม
-                  · พบว่าโหลด js/gonogo_day1_play.js ?v=1.1.0 แต่ไม่มีรายการใน CHANGES ก่อนหน้า (ไม่ได้เปลี่ยนในรอบนี้)
-                  · ค้างให้ Owner ตัดสิน: ข้อความบอกชนิดสิ่งเร้าตอนเล่นจริง ("ปลาสด! แตะเลย" / "ปลาเน่า! ห้ามแตะ") · ค่าเริ่มต้นเพลง DNA (LEVEL.dnaMusic=false ขัดกับ gonogo_ui.js ที่บังคับเปิด)
-            2.7.3 — ยุบ CSS ของ gonogo_ui.js v1.1.4 เข้า css/gonogo.css v2.0.0 (single source)
-                  · ลบ postMessage resize hack (ต้นเหตุ "เห็นแต่หัวแมว" หลังออกเต็มจอ)
-                  · .summary-cat: height:auto + SVG aspect-ratio → responsive
-                  · gonogo_ui.js: เหลือแค่ JS behaviors (หรือลบออกแล้ว inline ใน runtime)
-            2.7.2 — ปรับปรุง UI หน้าสรุปคะแนนร่วมกับ gonogo_ui.js ให้จัดกึ่งกลางและไล่เฉดสีสันสวยงามตามลักษณะปลา ไม่ล้นตกขอบ
-                  · ปรับปรุงขนาดแมวหน้าสรุป .summary-cat ให้คงที่ ป้องกันรูปหดตัวหรือพังทลายหลังออกจากเต็มจอ
-            2.7.1 — หน้าสรุปแสดงคะแนนแบบ "ได้ / ทั้งหมด" เหมือนหน้ารายงาน เช่น 10 / 24 และ 4 / 6 พร้อมบรรทัดอธิบายใต้ตัวเลข
-                  · จับสิ่งเร้า Go: "จับได้ N ตัว · พลาดไม่จับ M ตัว" · ไม่จับ No-Go: "ไม่จับ N ตัว · พลาดไปจับ M ตัว" (เพราะ "ไม่จับ" กับ "พลาด" ความหมายสลับกัน เด็กสับสน)
-                  · ตัวเลขนับเฉพาะข้อเล่นจริง (hits+misses / correct_rejections+false_alarms จาก engine) · ไม่แตะเกม/การบันทึกผล/รายงาน · เพิ่มคลาส .stat-sub และ white-space:nowrap ที่ .number
-                  · ทดสอบ syntax + ตรรกะตัวเลขด้วย Node เท่านั้น ยังไม่ทดสอบบนเบราว์เซอร์/แท็บเล็ต
-            2.7.0 — Implementation Day 1 (D1): เพิ่มข้อซ้อม ปลาสด 3 → ปลาเน่า 3 (ไม่นับผล) แล้วกด "เริ่มเล่นจริง" ก่อนเล่นจริง 30 ข้อ
-                  · ย้าย PacedGoNoGo ออกไป js/gonogo_engine.js · บันทึก Go-hit RT แยกจากแตะผิด (go_hit_rt_mean_ms) · extra_taps / off_target_taps
-                  · summary เดิมคีย์เดิมครบ นับเฉพาะข้อเล่นจริง · เพิ่มคีย์ go_hit_rt_mean_ms, go_hit_rt_n, extra_taps, off_target_taps, practice_trials
-                  · ต้องมี js/gonogo_engine.js v1.0.0 และ gonogo_day_config.js v2.3.0 · ทดสอบใน Chromium headless เท่านั้น ยังไม่ทดสอบบนแท็บเล็ต/ลำโพง/Supabase จริง
+            2.8.0 · ย้ายค่า LEVEL ไป Edge Function gonogo_config · ไม่มีค่าสำรอง
  -->
 
     <!-- ============================================================ -->
@@ -308,9 +285,11 @@
     <script src="https://mlq-music.rainboworcakids.com/www/js/music-audio.js?v=6.10.10" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://mlq-music.rainboworcakids.com/www/js/giftcard-render.js" onerror="handleScriptError(this.src, this)"></script>
 
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day_config.js?v=2.3.0" onerror="handleScriptError(this.src, this)"></script>
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_config_common.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day1_config.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
+  
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_assets.js?v=1.3.0" onerror="handleScriptError(this.src, this)"></script>
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_game.js?v=1.12.0" onerror="handleScriptError(this.src, this)"></script>
+
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_engine.js?v=1.1.0" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_report_mapper.js?v=1.13.0" onerror="handleScriptError(this.src, this)"></script>
 
@@ -542,7 +521,9 @@
     <!--   ค่าของแต่ละวัน (version ฯลฯ) ตั้งที่ window.GONOGO_RUNTIME บนสุดของไฟล์ -->
     <!-- ============================================================ -->
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_session.js?v=1.3.0" onerror="handleScriptError(this.src, this)"></script>
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_dna.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
+    
+   <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_dna.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
+    
     <!-- แมวหน้าสรุป/ป้อน/ลูบ/มุกตอนท้าย (ตัวอย่างเต็มของ Student) · ไม่พบไฟล์ = หน้าสรุปไม่มีแมว เกมยังเล่นและบันทึกผลได้ -->
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day1_play.js?v=1.1.0" onerror="console.warn('[playground] ไม่พบ js/gonogo_day1_play.js')"></script>
 

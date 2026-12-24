@@ -5,9 +5,9 @@
   FILE    : mlq-create/contents/gonogo/gonogo_day2_runtime.html   (ภารกิจงูกินกบ · day_02)
             เรียกใช้โดย  mlq-create/contents/gonogo/gonogo_day2_BaseCalm.html
   SAVE IN : mlq-create/contents/gonogo/   (ใช้ร่วมกับ js/gonogo_day_config.js · js/gonogo_assets.js · js/gonogo_game.js · js/gonogo_report_mapper.js · js/mascot_talk.js · js/gonogo_session.js · js/gonogo_dna.js · js/gonogo_day2_play.js)
-  VERSION : 1.6.1 · 2026-12-23   (ก่อนหน้า: 1.5.7)
-  PREVIOUS VERSION : 1.5.7
-  CHANGES : 1.6.0 · ใช้ js/gonogo_config_common.js + js/gonogo_day2_config.js แทน gonogo_day_config.js
+  VERSION : 1.6.2 · 2026-12-24   (ก่อนหน้า: 1.6.1)
+  CHANGES : 1.6.2 · ลบ gonogo_assets.js
+             1.6.0 · ใช้ js/gonogo_config_common.js + js/gonogo_day2_config.js แทน gonogo_day_config.js
                   · รูป Go/No-Go รูปตอนแตะ และเฟรมเจด อ่านจาก DAY_CONFIG · โหลด gonogo_assets.js เพื่อเสียงตอนแตะเท่านั้น
                   · รูปโหลดไม่ได้ = แสดง ⚠️ พร้อม log path (ไม่ใช้รูป/อีโมจิอื่นแทน)
                   · เอา payload สำรองออก: สร้างรายงานไม่ได้ = ไม่บันทึกและแจ้งบนจอ
@@ -21,30 +21,6 @@
                   · ตรวจ syntax แล้ว ยังไม่ได้ทดสอบกับ Supabase จริง
             1.5.6 · เปลี่ยนสี sub-title และ ลดขนาด หน้า คำสั่ง 
             1.5.5  —  เพิ่มให้ mascot พูดเองหลังจบเกมหลังแสดง showScreen('summary')
-
-            1.5.4 — ปิดงาน Day 2 ตามแผน (D2) · แก้เฉพาะ header/เลขเวอร์ชัน ไม่เปลี่ยนพฤติกรรมเกม · ยังไม่ได้ทดสอบบนแท็บเล็ตจริง
-                  · ⚠ HISTORY UNVERIFIED: ไม่มีรายการ 1.5.2 ใน CHANGES (ไฟล์ก่อนหน้าข้ามจาก 1.5.1 ไป 1.5.3 · เลข 1.5.2 เคยอยู่ใน GONOGO_RUNTIME.version เท่านั้น) · ไม่แต่งประวัติเพิ่ม
-                  · ค้างให้ Owner ตัดสิน: ข้อความบอกชนิดสิ่งเร้าตอนเล่นจริง (statusGo/statusNogo) · ค่าเริ่มต้นเพลง DNA (LEVEL.dnaMusic=false ขัดกับ gonogo_ui.js ที่บังคับเปิด)
-            1.5.3 — แก้ totalTrials 6 → 30 (24 Go : 6 No-Go ตาม D2) · โหลด gonogo_day2_play.js ?v=1.2.0 · ยังไม่ได้ทดสอบในเบราว์เซอร์
-            1.5.1 — หน้าสรุปแสดงคะแนนแบบ "ได้ / ทั้งหมด" เหมือนหน้ารายงาน เช่น 10 / 24 และ 4 / 6 พร้อมบรรทัดอธิบายใต้ตัวเลข
-                  · จับสิ่งเร้า Go: "จับได้ N ตัว · พลาดไม่จับ M ตัว" · ไม่จับ No-Go: "ไม่จับ N ตัว · พลาดไปจับ M ตัว" (เพราะ "ไม่จับ" กับ "พลาด" ความหมายสลับกัน เด็กสับสน)
-                  · ตัวเลขนับเฉพาะข้อเล่นจริง (hits+misses / correct_rejections+false_alarms จาก engine) · ไม่แตะเกม/การบันทึกผล/รายงาน · เพิ่มคลาส .stat-sub และ white-space:nowrap ที่ .number
-                  · ทดสอบ syntax + ตรรกะตัวเลขด้วย Node เท่านั้น ยังไม่ทดสอบบนเบราว์เซอร์/แท็บเล็ต
-            1.5.0 — Implementation Day 2 (D2): กบจริงนำหน้ากบหิน 3–5 ตัว (สุ่ม) · log go_run_length และสรุป fa_by_go_run
-                  · ย้าย PacedGoNoGo ออกไป js/gonogo_engine.js (แก้การอ่าน theme_day_2) · บันทึก Go-hit RT แยก · extra_taps / off_target_taps
-                  · ค่าเวลา/จำนวนข้อเดิม (30 ข้อ 24:6, 1,500 ms, พัก 1,000 ms) ไม่เปลี่ยน
-                  · ต้องมี js/gonogo_engine.js v1.0.0 และ gonogo_day_config.js v2.3.0 · ทดสอบใน Chromium headless เท่านั้น ยังไม่ทดสอบบนแท็บเล็ต/ลำโพง/Supabase จริง
-            1.4.1 — เปลี่ยนเลข ?v= ของ js/gonogo_session.js 1.1.0 → 1.2.0 (v1.2.0 เพิ่ม ctx.mascot ให้ runPlayground) · APP_VERSION 1.4.0 → 1.4.1 (GONOGO_RUNTIME.version) · โค้ดส่วนอื่นไม่เปลี่ยน · ไม่ได้ทดสอบในเบราว์เซอร์
-            1.4.0 — ไม่ได้ทดสอบในเบราว์เซอร์/ลำโพง/แท็บเล็ต/Supabase จริง
-                      (1) เสียงตลกตอนแตะ: แตะกบจริง = เสียงงูกลืน (บ๊อย~ อึ๊ก! ป๊อก) · แตะกบหิน = ตุ๊บ + หวีดร่วง + ติ๊ง — สังเคราะห์ด้วย Web Audio ไม่ต้องมีไฟล์ · เรียกใน game.onResponse ผ่าน playReactSound · ตั้งที่ ASSETS.snake_frog.sounds ใน js/gonogo_assets.js v1.3.0 · ปิด/ปรับเสียงที่ GONOGO_RUNTIME.sfx / sfx_volume
-                      (2) จุดเกี่ยวหน้าสรุปให้ Student แต่งเติม: showSummary เรียก runPlayground('onSummary') หลังบันทึกผลแล้ว · showScreen เรียก 'onLeaveSummary' ตอนออกจากหน้าสรุป · ไม่เรียกระหว่างเล่น · ไฟล์ปลายทาง js/gonogo_day2_play.js (ว่างเปล่า มีตัวอย่างในคอมเมนต์) · เด็ก Kids Pass ไม่รันไฟล์นี้
-                      (3) ย้ายสคริปต์ id="roc-embed" (ปุ่มเต็มจอ + ปรับความสูง iframe) ไปท้าย js/gonogo_session.js v1.1.0 (โค้ดเหมือนเดิม)
-                      · เลข ?v= ของไฟล์ js ที่เรียก: gonogo_session.js 1.0.0 → 1.1.0 · gonogo_assets.js 1.1 → 1.3.0 · เพิ่มการโหลด js/gonogo_day2_play.js ?v=1.0.0 (ไม่พบไฟล์ = ข้ามเงียบ ๆ)
-                      · ⚠ ความเข้ากัน: ต้องใช้ gonogo_session.js ≥ 1.1.0 (ไม่งั้นปุ่มเต็มจอหาย + runPlayground ไม่มี) และ gonogo_assets.js ≥ 1.3.0 (ไม่งั้นไม่มีเสียง)
-                      · ไม่แตะบล็อกแมวที่ comment ไว้เดิมในไฟล์นี้ (ยังอยู่ครบ) · APP_VERSION 1.3.0 → 1.4.0 (ผ่าน GONOGO_RUNTIME.version)
-            1.3.0 — แยกบล็อก "SessionStore & DNA System" ออกเป็น js/gonogo_session.js v1.0.0 (RocChildPlay + SessionStore) และ js/gonogo_dna.js v1.0.0 (เพลง DNA) ใช้ร่วมทุก runtime · ไม่ได้ทดสอบในเบราว์เซอร์/Supabase/เสียงจริง
-                      · โค้ดที่ย้ายเหมือนเดิมทุกบรรทัด ข้อมูลที่ส่งเข้า DB ไม่เปลี่ยน (ไม่แตะ schema/RPC) · เปลี่ยนแค่: APP_VERSION อ่านจาก GONOGO_RUNTIME.version (เพิ่มคีย์ version ที่บนสุดของไฟล์) แทนการฝังในโค้ด
-                      · ต้องมีไฟล์ js/gonogo_session.js และ js/gonogo_dna.js ในโฟลเดอร์ contents/gonogo/js/ · APP_VERSION 1.2.0 → 1.3.0
 
 -->
 
@@ -428,8 +404,9 @@
 
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_config_common.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day2_config.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_assets.js?v=1.3.0" onerror="handleScriptError(this.src, this)"></script>
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_game.js?v=1.12.0" onerror="handleScriptError(this.src, this)"></script>
+  
+    <!-- script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_assets.js?v=1.3.0" onerror="handleScriptError(this.src, this)"></script -->
+
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_engine.js?v=1.2.0" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_report_mapper.js?v=1.14.0" onerror="handleScriptError(this.src, this)"></script>
 
