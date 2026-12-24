@@ -24,8 +24,6 @@
   }
   if (w.DAY_CONFIG) throw new Error('[Day 4 Config] พบ DAY_CONFIG ก่อนโหลด Day 4 Config');
 
-
-/*
   var spec = Object.freeze({
     day: 4,
     day_id: 'day_04',
@@ -36,10 +34,7 @@
     primary_skill: null,
     secondary_skills: null,
     task: 'Go/No-Go ร่วมกับช่วงรอก่อนสิ่งเร้าแบบสุ่ม 800–2500 ms · กบจริงให้แตะผึ้ง · กบหินห้ามแตะ',
-    totalTrials: 30
   });
-*/
-
 
   var day = {
     day_id: runtime.day_id,
