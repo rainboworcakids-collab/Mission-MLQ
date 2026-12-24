@@ -32,7 +32,7 @@
     primary_skill: 'cogfun',
     primary_skill_name: 'Pattern Interrupt',
     secondary_skills: null,
-    task: 'แตะกบจริง (Go) ต่อเนื่อง แล้วหยุดเมื่อกบหิน (No-Go) แทรกเข้ามา',
+    task: 'แตะกบจริง (Go) ต่อเนื่อง แล้วหยุดเมื่อกบหิน (No-Go) แทรกเข้ามา'
   });
 
   function list(kind) {

@@ -40,7 +40,7 @@
     primary_skill: 'stopsignal',
     primary_skill_name: 'Slow is Smooth',
     secondary_skills: null,
-    task: 'แยกงูจริง (Go) ออกจากงูเชือก (No-Go) โดยชะลอการตอบสนองและรอสัญญาณไฟก่อนแตะ',
+    task: 'แยกงูจริง (Go) ออกจากงูเชือก (No-Go) โดยชะลอการตอบสนองและรอสัญญาณไฟก่อนแตะ'
   });
 
   var day = {
