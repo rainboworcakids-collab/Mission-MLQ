@@ -1,31 +1,55 @@
 /**
- * gonogo_engine.js — ตัวคุมจังหวะ Go/No-Go ที่ใช้ร่วมกันทุก runtime (class PacedGoNoGo)
- *
  * FILE    : mlq-create/contents/gonogo/js/gonogo_engine.js
  * SAVE IN : mlq-create/contents/gonogo/js/
- * VERSION : 1.2.0 · 2026-12-23
- * PREVIOUS VERSION : 1.1.0
- * CHANGES : 1.2.0 — ยกเลิก image fallback: ต้องมี assets[config.theme].go/nogo ครบ ไม่เช่นนั้น throw error
- *                   · ตรวจชนิดข้อมูลและจำนวน Go/No-Go ก่อนสร้าง trial list
- *                   · ไม่ใช้ pace.fallback อีกต่อไป
- *           1.1.0 · ย้ายปัญหาแตะตัว ละครแล้วไม่นับการแตะ
- *                   PacedGoNoGo.bindInput = function (getGame) 
- *           1.0.0 — ย้าย class PacedGoNoGo ที่ฝังซ้ำใน gonogo_day1/2/3_runtime.html มาไว้ไฟล์เดียว แล้วเพิ่ม:
- *                   · practice block (แยก log · ไม่นับผล) แล้วรอเรียก startMain()
- *                   · Go-run ก่อน No-Go แบบสุ่ม min–max + log go_run_length
- *                   · สัญญาณอนุญาตให้แตะ (signalDelayMs) + premature / before_signal / RT นับจากสัญญาณ
- *                   · log extra_taps / off_target_taps · Go-hit RT แยกจาก false alarm
- *                   · preload รูปก่อนเริ่ม · อ่านชุดรูปจาก config.theme เท่านั้น (แก้ theme_day_2)
- *                   · เลิกเรียก GoNoGoGame (เดิมได้รายการว่างเสมอ รูปมาจาก ASSETS อยู่แล้ว)
- *                   · ทดสอบใน Chromium แบบ headless เท่านั้น ยังไม่ทดสอบบนแท็บเล็ตจริง
- *
- * pace: { stimulusMs, gapMs, maxReactionMs, signalDelayMs|null, goRun:{min,max}|null,
- *         practice:{go,nogo}|null, waitReaction(cb) }
- *   signalDelayMs ตั้งค่า → stimulusMs = หน้าต่างตอบ "หลังสัญญาณ"
+ * VERSION : 1.4.0 · 2026-12-24
+ * CHANGES : 1.4.0 · ยุบรวมไฟล์ gonogo_config_common.js เข้ามาไว้ด้านบนสุดเป็นหนึ่งเดียว
+ *                   · กำหนดค่าสัญญาร่วมและชื่อทักษะกลางของ GoNoGo ใน window.GONOGO_CONFIG_COMMON
+ *                   · โหลดไฟล์นี้ก่อนไฟล์ Config รายวัน (day?_config.js) ได้ทันทีเพื่อสถาปัตยกรรมที่สะอาดตา
  */
 (function (w) {
-    'use strict';
+  'use strict';
 
+  if (w.GONOGO_CONFIG_COMMON) {
+    throw new Error('[GoNoGo Config] gonogo_config_common.js ถูกโหลดซ้ำ');
+  }
+
+  var common = {
+    startBreathingText: 'เริ่มหายใจ',
+    skipBreathingText: 'ข้าม →',
+    startGameText: 'เริ่มเล่น',
+    exploreText: '🧭 กลับมาสำรวจ',
+    viewReportText: '📊 ดูรายงาน',
+    breathingText: '🧘 ฝึกหายใจ',
+    replayText: '🔄 เล่นอีกครั้ง',
+
+    endingBest: 'ตอนจบที่ดีที่สุด',
+    endingGood: 'ตอนจบที่ดี',
+    endingBad: 'ตอนจบที่ไม่ดี',
+    endingWorst: 'ตอนจบที่แย่ที่สุด',
+
+    reportStrengthFollowed: 'สามารถทำตามกติกาพื้นฐานของเกมได้',
+    reportStrengthLearning: 'กำลังเริ่มเรียนรู้กติกาของเกม',
+    reportNextStepImpulsive: 'ฝึกเว้นจังหวะก่อนกดในภาพหลอก',
+    reportNextStepStop: 'ฝึกหยุดก่อนตอบสนองให้มั่นคงขึ้น',
+    reportNextStepDefault: 'ชวนเล่นซ้ำแบบสั้น ๆ เพื่อฝึกการหยุดคิดก่อนกด',
+
+    skillNames: {
+      stopsignal: '1. ยับยั้งชั่งใจ',
+      gongonogo: '2. คัดกรองสายตา',
+      gamified: '3. ควบคุมกายภาพ',
+      owltask: '4. ตรวจจับรายละเอียด',
+      cogfun: '5. สมาธิจดจ่อ'
+    }
+  };
+
+  Object.freeze(common.skillNames);
+  w.GONOGO_CONFIG_COMMON = Object.freeze(common);
+  w.GONOGO_SKILL_NAMES = common.skillNames;
+  w.GONOGO_SKILL_KEYS = Object.freeze(Object.keys(common.skillNames));
+
+  // ────────────────────────────────────────────────────────
+  // PacedGoNoGo Engine Core Class
+  // ────────────────────────────────────────────────────────
     function now() { return performance.now(); }
 
     class PacedGoNoGo {
@@ -166,6 +190,7 @@
         stop() {
             this.isRunning = false;
             this.state = 'idle';
+            clearTimeout(this._timeoutTimer);
             clearTimeout(this._timer);
             clearTimeout(this._safety);
         }
@@ -196,7 +221,7 @@
             if (this.pace.signalDelayMs != null) {
                 this._timer = setTimeout(() => this._signal(), this.pace.signalDelayMs);
             } else {
-                this._timer = setTimeout(() => this._timeout(), this.pace.stimulusMs);
+                this._timeoutTimer = setTimeout(() => this._timeout(), this.pace.stimulusMs);
             }
         }
 
@@ -204,7 +229,7 @@
             if (!this.isRunning || this.state !== 'waiting') return;
             this._signalAt = now();
             if (this.onSignal) this.onSignal(this.list[this.currentIndex].type);
-            this._timer = setTimeout(() => this._timeout(), this.pace.stimulusMs);
+            this._timeoutTimer = setTimeout(() => this._timeout(), this.pace.stimulusMs);
         }
 
         /* แตะที่ตัวสิ่งเร้า */
@@ -215,9 +240,9 @@
                 return;
             }
             if (this.state !== 'waiting') return;
+            clearTimeout(this._timeoutTimer);
             clearTimeout(this._timer);
             this.state = 'reacting';
-
             const idx = this.currentIndex;
             const trial = this.list[idx];
             const t = now();
@@ -227,10 +252,8 @@
             const rt = early ? null : Math.round(t - origin);
             const outcome = trial.type === 'go' ? (early ? 'premature' : 'hit') : 'false_alarm';
             this._record(idx, trial, true, rt, outcome, early, t);
-
             if (this.onResponse && !early) this.onResponse(trial, outcome);
             if (this.onTrialEnd) this.onTrialEnd(outcome, trial, early);
-
             let done = false;
             const proceed = () => {
                 if (done) return;
@@ -266,6 +289,7 @@
             if (!Number.isFinite(this.pace.gapMs) || this.pace.gapMs < 0) {
                 throw new Error('[PacedGoNoGo] onGap ต้องกำหนด pace.gapMs เป็นตัวเลขก่อนเริ่มข้อถัดไป');
             }
+            clearTimeout(this._timeoutTimer);
             clearTimeout(this._timer);
             /* ข้อที่แตะก่อนสัญญาณ เว้นให้อ่านคำเตือน */
             const extra = (this._record_ && this._record_.before_signal) ? 600 : 0;
@@ -346,11 +370,13 @@
             if (this.onComplete) this.onComplete(summary);
         }
     }
-    
+
     PacedGoNoGo.bindInput = function (getGame) {
         const stim = document.getElementById('stimulus-container');
-        stim.style.touchAction = 'none';
-        stim.style.webkitTouchCallout = 'none';
+        if (stim) {
+            stim.style.touchAction = 'none';
+            stim.style.webkitTouchCallout = 'none';
+        }
         document.getElementById('screen-game').addEventListener('pointerdown', function (e) {
             const game = getGame();
             if (!game || e.button !== 0 || e.target.closest('#btn-start-main')) return;
