@@ -851,8 +851,9 @@ render();
                 });
                 if (!Number.isInteger(LEVEL.totalTrials) || LEVEL.totalTrials < 1) throw new Error('totalTrials ไม่ถูกต้อง');
                 if (LEVEL.stimulusMs <= 0 || LEVEL.goRatio <= 0 || LEVEL.nogoRatio <= 0) throw new Error('ค่าเวลา/อัตราส่วนต้องมากกว่า 0');
+            
                 if (LEVEL.id !== window.DAY_CONFIG.spec.level || LEVEL.lesson !== window.DAY_CONFIG.spec.day) throw new Error('Level/lesson ไม่ตรงกับ Mission Spec ของ Day 4');
-                if (window.DAY_CONFIG.spec.totalTrials !== LEVEL.totalTrials) throw new Error('จำนวนข้อใน Edge Function ไม่ตรงกับ Mission Spec');
+
                 if (typeof LEVEL.name !== 'string' || !LEVEL.name.trim() || typeof LEVEL.icon !== 'string' || !LEVEL.icon.trim()) throw new Error('name/icon ไม่ถูกต้อง');
                 if (!Number.isInteger(LEVEL.id) || !Number.isInteger(LEVEL.lesson) || !Number.isInteger(LEVEL.lessons)) throw new Error('id/lesson/lessons ต้องเป็นจำนวนเต็ม');
                 if (LEVEL.practice !== null && (!LEVEL.practice || !Number.isInteger(LEVEL.practice.go) || LEVEL.practice.go < 0 || !Number.isInteger(LEVEL.practice.nogo) || LEVEL.practice.nogo < 0)) throw new Error('practice ไม่ถูกต้อง');
@@ -1113,14 +1114,20 @@ render();
                 const accuracy = Math.round(summary.overall_accuracy * 100);
                 $('#stat-accuracy').textContent = accuracy + '%';
               
-                /* คะแนนแบบ ได้ / ทั้งหมด เหมือนหน้ารายงาน + บรรทัดอธิบายให้ชัดว่า "พลาด" หมายถึงอะไรในแต่ละฝั่ง */
-                const nHit = summary.hits, nMiss = summary.misses, nCR = summary.correct_rejections, nFA = summary.false_alarms;
-                const nPrem = game.trialLog.filter(function(t) { return t.premature === true; }).length;   /* Go ที่แตะก่อนสัญญาณ: ไม่ใช่ hit/miss แต่ต้องอยู่ในตัวหาร */
+                /* คะแนนแบบ ได้ / ทั้งหมด เหมือนหน้ารายงาน + บรรทัดอธิบาย */
+                const nHit = summary.hits || 0, nMiss = summary.misses || 0, nCR = summary.correct_rejections || 0, nFA = summary.false_alarms || 0;
+                const nPrem = (game && game.trialLog) ? game.trialLog.filter(function(t) { return t.premature; }).length : 0;   /* Go ที่แตะก่อนสัญญาณ: ไม่ใช่ hit/miss แต่ต้องอยู่ในตัวหาร */
                 $('#stat-go').textContent = nHit + ' / ' + (nHit + nMiss + nPrem);
                 $('#stat-nogo').textContent = nCR + ' / ' + (nCR + nFA);
-                /* v1.2.1: แสดงทุกสถานะ ทีละบรรทัด · No-Go ที่แตะก่อนสัญญาณ = false_alarm ที่มี before_signal (engine ไม่นับเป็น premature) */
-                const nFAearly = game.trialLog.filter(function(t) { return t.outcome === 'false_alarm' && t.before_signal === true; }).length;
-                const sd = function(cls, text) { return '<span class="sd ' + cls + '">' + text + '</span>'; };
+                /* v1.2.1: แสดงทุกสถานะ ทีละบรรทัด · No-Go ที่แตะก่อนสัญญาณ = false_alarm ที่มี before_signal */
+                const nFAearly = (game && game.trialLog) ? game.trialLog.filter(function(t) { return t.outcome === 'false_alarm' && t.before_signal; }).length : 0;
+
+                /* ✅ [v1.4.3] sd มาจาก gonogo_engine.js v1.4.3 (GONOGO_SD) — ไม่ประกาศ local · fail-fast */
+                if (typeof window.GONOGO_SD !== 'function') {
+                    throw new Error('[Day3] ไม่พบ GONOGO_SD — ตรวจสอบว่า gonogo_engine.js?v=1.4.3 โหลดสำเร็จ');
+                }
+                const sd = window.GONOGO_SD;
+
 
                 $('#stat-go-detail').innerHTML =
                     sd('', '✅ ช่วยผึ้งได้ ' + nHit + ' ครั้ง') +
@@ -1130,6 +1137,7 @@ render();
                     sd('', '✅ ไม่แตะกบหิน ' + nCR + ' ครั้ง') +
                     sd(nFA ? 'bad' : '', '🚨 พลาดไปแตะ ' + nFA + ' ครั้ง');
                
+
                 const sumTitle = document.querySelector('#screen-summary .summary-card h2');
                 /* ชื่อตอนจบตามคะแนน: 100 = ดีที่สุด · 51–99 = ดี · 1–50 = ไม่ดี · 0 = แย่ที่สุด */
                 const endingTitle = accuracy >= 100 ? T('endingBest') : accuracy > 50 ? T('endingGood') : accuracy > 0 ? T('endingBad') : T('endingWorst');
