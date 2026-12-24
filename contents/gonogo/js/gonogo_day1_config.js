@@ -31,6 +31,7 @@
     throw new Error('[Day 1 Config] พบ DAY_CONFIG ก่อนโหลด Day 1 Config');
   }
 
+/*
   var spec = Object.freeze({
     day: 1,
     day_id: 'day_01',
@@ -44,6 +45,7 @@
     task: 'แยกปลาสด (Go) ออกจากปลาเน่า (No-Go) โดยชะลอการตอบสนองและหยุดก่อนแตะ',
     totalTrials: 30
   });
+*/
 
   var day = {
     day_id: runtime.day_id,

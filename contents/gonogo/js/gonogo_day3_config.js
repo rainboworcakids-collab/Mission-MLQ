@@ -30,6 +30,7 @@
     throw new Error('[Day 3 Config] พบ DAY_CONFIG ก่อนโหลด Day 3 Config');
   }
 
+/*
   var spec = Object.freeze({
     day: 3,
     day_id: 'day_03',
@@ -43,6 +44,8 @@
     task: 'แยกงูจริง (Go) ออกจากงูเชือก (No-Go) โดยชะลอการตอบสนองและรอสัญญาณไฟก่อนแตะ',
     totalTrials: 30
   });
+*/
+
 
   var day = {
     day_id: runtime.day_id,
