@@ -5,8 +5,8 @@
   FILE    : mlq-create/contents/gonogo/gonogo_day2_runtime.html   (ภารกิจงูกินกบ · day_02 · บทเรียนที่ 2)
             เรียกใช้โดย  mlq-create/contents/gonogo/gonogo_day2_BaseCalm.html
   SAVE IN : mlq-create/contents/gonogo/  
-  VERSION : 1.6.3 · 2026-12-24
-  CHANGES : 1.6.3 — ย้ายฟังก์ชันเล่นเสียงปฏิกิริยาสังเคราะห์ "gulp/bonk" (playReactSound) มาฝังตรงในไฟล์นี้แทนการพึ่ง gonogo_assets.js
+  VERSION : 1.6.5 · 2026-12-24
+  CHANGES : 1.6.5 — ย้ายฟังก์ชันเล่นเสียงปฏิกิริยาสังเคราะห์ "gulp/bonk" (playReactSound) มาฝังตรงในไฟล์นี้แทนการพึ่ง gonogo_assets.js
                  · สลับลำดับให้โหลด gonogo_engine.js v1.3.0 (รวม common config) เป็นอันดับแรกก่อนโหลด gonogo_day2_config.js v1.0.0
                  · ลบสคริปต์โหลด gonogo_config_common.js, gonogo_assets.js, และ gonogo_dna.js ที่ควบแน่นสำเร็จแล้วออกทั้งหมด
                  · ตั้งค่า LEVEL.dnaMusic = true ตามข้อกำหนด
@@ -16,7 +16,7 @@
     window.GONOGO_RUNTIME = {
         day_id: 'day_02',        // วันของ runtime นี้ → เลือกข้อความ/เจดใน gonogo_day2_config.js · ใช้เป็น mission_id ตอนบันทึกผล
         theme:  'snake_frog',    // ชุดรูปที่ใช้ → ต้องเป็นชื่อที่สอดคล้องกับ config (snake_frog)
-        version: '1.6.3',        // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์
+        version: '1.6.5',        // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์
         playground_for_child: true  // ให้เด็ก Kids Pass เห็นแมวหน้าสรุปจาก js/gonogo_day2_play.js
     };
     </script>
@@ -382,13 +382,15 @@
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day2_config.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_report_mapper.js?v=1.14.0" onerror="handleScriptError(this.src, this)"></script>
 
-    <!-- ============================================================ -->
-    <!-- 🔊 เสียงปฏิกิริยาตอนแตะของด่าน 2 (งูกับกบ) ฝังตรงลื่นไหลไม่ต้องดึงไฟล์นอก -->
-    <!-- ============================================================ -->
+    <!-- ============================================================  --> 
+    <!-- 🔊 เสียงปฏิกิริยาตอนแตะของด่าน 2 (งูกับกบ) ฝังตรงลื่นไหลไม่ต้องดึงไฟล์นอก     -->
+    <!--                          — v1.1.0 แก้ map go→gulp / nogo→bonk -->
+    <!-- ============================================================  -->
     <script>
     (function () {
         'use strict';
         var ctx = null;
+
         function AC() {
             var C = window.AudioContext || window.webkitAudioContext;
             if (!C) return null;
@@ -396,17 +398,32 @@
             if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
             return ctx;
         }
+
+        /* 🔓 ปลดล็อกเสียงอัตโนมัติเมื่อแตะครั้งแรกของหน้า (จำเป็นสำหรับ iPad/Android tablet) */
+        function unlock() { AC(); }
+        ['pointerdown', 'touchstart', 'mousedown', 'keydown'].forEach(function (ev) {
+            try { document.addEventListener(ev, unlock, { once: true, passive: true }); } catch (e) {}
+        });
+
         function tone(c, out, o) {
             var osc = c.createOscillator(), g = c.createGain(), t = o.t, d = o.d;
             osc.type = o.type || 'sine';
             osc.frequency.setValueAtTime(o.f0, t);
             if (o.f1) osc.frequency.exponentialRampToValueAtTime(o.f1, t + d);
+            /* ✅ คืน vibrato (หายไปตอนย้ายเข้าไฟล์) */
+            if (o.vib) {
+                var lfo = c.createOscillator(), lg = c.createGain();
+                lfo.frequency.value = o.vib.hz; lg.gain.value = o.vib.depth;
+                lfo.connect(lg); lg.connect(osc.frequency);
+                lfo.start(t); lfo.stop(t + d + 0.05);
+            }
             g.gain.setValueAtTime(0.0001, t);
             g.gain.exponentialRampToValueAtTime(o.g || 0.5, t + 0.012);
             g.gain.exponentialRampToValueAtTime(0.0001, t + d);
             osc.connect(g); g.connect(out);
             osc.start(t); osc.stop(t + d + 0.05);
         }
+
         function click(c, out, t, d, gain) {
             var n = Math.max(1, Math.floor(c.sampleRate * d));
             var buf = c.createBuffer(1, n, c.sampleRate), data = buf.getChannelData(0);
@@ -417,12 +434,15 @@
             src.connect(f); f.connect(g); g.connect(out);
             src.start(t);
         }
+
         var SYNTH = {
+            /* 🐍 งูกลืนกบ: "บ๊อย~" → "อึ๊ก!" → "ป๊อก" */
             gulp: function (c, out, t0) {
                 tone(c, out, { type: 'sine',     f0: 260,  f1: 780,  t: t0,        d: 0.16, g: 0.5,  vib: { hz: 18, depth: 25 } });
                 tone(c, out, { type: 'sine',     f0: 420,  f1: 80,   t: t0 + 0.17, d: 0.15, g: 0.65 });
                 tone(c, out, { type: 'triangle', f0: 1000, f1: 1600, t: t0 + 0.36, d: 0.05, g: 0.35 });
             },
+            /* 🪨 ชนกบหิน: "ตุ๊บ!" → หวีดร่วง → "ติ๊ง ติ๊ง" */
             bonk: function (c, out, t0) {
                 tone(c, out, { type: 'sine',     f0: 190,  f1: 50,   t: t0,        d: 0.14, g: 0.8 });
                 click(c, out, t0, 0.03, 0.4);
@@ -431,13 +451,40 @@
                 tone(c, out, { type: 'triangle', f0: 3000,           t: t0 + 0.73, d: 0.08, g: 0.22 });
             }
         };
+
+        /* ✅✅ KEY FIX: kind = 'go' | 'nogo' → ชื่อเสียงใน SYNTH = 'gulp' | 'bonk' */
+        var KIND_TO_SYNTH = { go: 'gulp', nogo: 'bonk' };
+
         window.playReactSound = function (theme, kind) {
-            if (theme !== 'snake_frog') return false;
-            var c = AC(); if (!c) return false;
-            var out = c.createGain(); out.gain.value = 0.5; out.connect(c.destination);
-            if (SYNTH[kind]) { SYNTH[kind](c, out, c.currentTime + 0.01); return true; }
-            return false;
+            try {
+                var rt = window.GONOGO_RUNTIME || {};
+                if (rt.sfx === false) return false;
+                if (theme !== 'snake_frog') return false;
+
+                /* ✅ หา key ใน SYNTH จาก map (ไม่ใช่ใช้ kind ตรง ๆ) */
+                var synthKey = KIND_TO_SYNTH[kind] || kind;
+                var fn = SYNTH[synthKey];
+                if (typeof fn !== 'function') {
+                    console.warn('[Day2 Sound] ไม่พบเสียง:', kind, '→', synthKey);
+                    return false;
+                }
+
+                var c = AC(); if (!c) return false;
+                var vol = (typeof rt.sfx_volume === 'number')
+                    ? Math.max(0, Math.min(1, rt.sfx_volume)) : 0.8;
+                var out = c.createGain();
+                out.gain.value = vol * 0.6;
+                out.connect(c.destination);
+                fn(c, out, c.currentTime + 0.01);
+                return true;
+            } catch (e) {
+                console.warn('[Day2 Sound] error:', e);
+                return false;
+            }
         };
+
+        window.unlockReactAudio = unlock;
+        window.GONOGO_SYNTH_SOUNDS = SYNTH;   /* เปิดให้เพิ่มเสียงใหม่ได้ในอนาคต */
     })();
     </script>
 
