@@ -1,13 +1,15 @@
 /**
- * FILE    : mlq-create/contents/gonogo/js/gonogo_config_common.js
+ * FILE    : mlq-create/contents/gonogo/js/gonogo_config_common.js  (ใช้ ร่วมกับ js/gonogo_engine หากเพิ่มตัวแปรในไฟล์นี้ต้อเพิ่มที่ engine ด้วย)
  * SAVE IN : mlq-create/contents/gonogo/js/
- * VERSION : 1.0.0 · 2026-12-23
- * PREVIOUS VERSION : None · New file
- * CHANGES : สร้างเฉพาะค่าที่ตั้งใจใช้ร่วมกันจริงระหว่างวัน ได้แก่ ปุ่มร่วม,
- *           ชื่อตอนจบ, ข้อความรายงานร่วม และชื่อทักษะสำหรับแสดงผล
- *           ไม่มีค่าจังหวะเกม จำนวนข้อ หรือข้อมูลเฉพาะวัน
- * TEST : ยังไม่ทดสอบ Browser/Tablet/Supabase
- */
+* VERSION : 1.1.0 · 2026-12-24
+* PREVIOUS VERSION : 1.0.0 · 2026-12-23
+* CHANGES : 1.1.0 — เพิ่ม GONOGO_SD helper (shared UI helper สำหรับ <span class="sd ...">)
+*                    ย้าย sd ออกจาก runtime ทุกไฟล์ → centralized ที่ common
+*                    ถ้า runtime ไม่เรียก GONOGO_SD → ต้อง throw error (fail-fast)
+*           1.0.0 สร้างเฉพาะค่าที่ตั้งใจใช้ร่วมกันจริงระหว่างวัน ได้แก่ ปุ่มร่วม,
+*           ชื่อตอนจบ, ข้อความรายงานร่วม และชื่อทักษะสำหรับแสดงผล
+*           ไม่มีค่าจังหวะเกม จำนวนข้อ หรือข้อมูลเฉพาะวัน
+*/
 (function (w) {
   'use strict';
 
@@ -48,4 +50,8 @@
   w.GONOGO_CONFIG_COMMON = Object.freeze(common);
   w.GONOGO_SKILL_NAMES = common.skillNames;
   w.GONOGO_SKILL_KEYS = Object.freeze(Object.keys(common.skillNames));
+  w.GONOGO_SD = function (cls, text) { return '<span class="sd ' + (cls || '') + '">' + text +</span>';
+};
+    
+
 })(window);

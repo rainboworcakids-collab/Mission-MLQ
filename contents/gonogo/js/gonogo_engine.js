@@ -1,10 +1,11 @@
 /**
- * FILE    : mlq-create/contents/gonogo/js/gonogo_engine.js
+ * FILE    : mlq-create/contents/gonogo/js/gonogo_engine.js  
  * SAVE IN : mlq-create/contents/gonogo/js/
- * VERSION : 1.4.0 · 2026-12-24
- * CHANGES : 1.4.0 · ยุบรวมไฟล์ gonogo_config_common.js เข้ามาไว้ด้านบนสุดเป็นหนึ่งเดียว
- *                   · กำหนดค่าสัญญาร่วมและชื่อทักษะกลางของ GoNoGo ใน window.GONOGO_CONFIG_COMMON
- *                   · โหลดไฟล์นี้ก่อนไฟล์ Config รายวัน (day?_config.js) ได้ทันทีเพื่อสถาปัตยกรรมที่สะอาดตา
+ * VERSION : 1.4.1 · 2026-12-24
+ * CHANGES : 1.4.1 · เพิ่ม GONOGO_SD (shared UI helper สำหรับ <span class="sd ...">)
+ *                   · ใช้ร่วม Day 1 + Day 2 · ห้ามประกาศ sd ซ้ำใน runtime
+ *           1.4.0 · ยุบรวม gonogo_config_common.js เข้ามาไว้ด้านบนสุดเป็นหนึ่งเดียว
+ *                   · กำหนดค่าสัญญาร่วมและชื่อทักษะกลางใน window.GONOGO_CONFIG_COMMON
  */
 (function (w) {
   'use strict';
@@ -46,6 +47,11 @@
   w.GONOGO_CONFIG_COMMON = Object.freeze(common);
   w.GONOGO_SKILL_NAMES = common.skillNames;
   w.GONOGO_SKILL_KEYS = Object.freeze(Object.keys(common.skillNames));
+  w.GONOGO_SD = function (cls, text) { return '<span class="sd ' + (cls || '') + '">' + text + </span>'; };
+
+// ────────────────────────────────────────────────────────
+// PacedGoNoGo Engine Core Class
+// ────────────────────────────────────────────────────────
 
   // ────────────────────────────────────────────────────────
   // PacedGoNoGo Engine Core Class
