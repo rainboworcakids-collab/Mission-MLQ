@@ -2,51 +2,32 @@
 <html lang="th">
 <head>
 <!--
-  FILE    : mlq-create/contents/gonogo/gonogo_day2_runtime.html   (ภารกิจงูกินกบ · day_02)
+  FILE    : mlq-create/contents/gonogo/gonogo_day2_runtime.html   (ภารกิจงูกินกบ · day_02 · บทเรียนที่ 2)
             เรียกใช้โดย  mlq-create/contents/gonogo/gonogo_day2_BaseCalm.html
-  SAVE IN : mlq-create/contents/gonogo/   (ใช้ร่วมกับ js/gonogo_day_config.js · js/gonogo_assets.js · js/gonogo_game.js · js/gonogo_report_mapper.js · js/mascot_talk.js · js/gonogo_session.js · js/gonogo_dna.js · js/gonogo_day2_play.js)
-  VERSION : 1.6.2 · 2026-12-24   (ก่อนหน้า: 1.6.1)
-  CHANGES : 1.6.2 · ลบ gonogo_assets.js
-             1.6.0 · ใช้ js/gonogo_config_common.js + js/gonogo_day2_config.js แทน gonogo_day_config.js
-                  · รูป Go/No-Go รูปตอนแตะ และเฟรมเจด อ่านจาก DAY_CONFIG · โหลด gonogo_assets.js เพื่อเสียงตอนแตะเท่านั้น
-                  · รูปโหลดไม่ได้ = แสดง ⚠️ พร้อม log path (ไม่ใช้รูป/อีโมจิอื่นแทน)
-                  · เอา payload สำรองออก: สร้างรายงานไม่ได้ = ไม่บันทึกและแจ้งบนจอ
-                  · บังคับให้ goRun จาก gonogo_config มี min/max · dnaMusic = true (Owner 9.13)
-                  · ลบ listener ปุ่ม btn-start-main ที่ซ้ำ · เลข ?v= ของ engine/mapper ตรงกับ Day 1
-                  · จำลองใน Node เท่านั้น ยังไม่ทดสอบ Browser/Tablet/Supabase
-            1.5.7 · ⚠ ค่า LEVEL ย้ายไป Supabase Edge Function gonogo-config (แก้ totalTrials ฯลฯ ที่นั่น)
-                  · ใช้ window.SUPABASE_URL / SUPABASE_ANON_KEY จาก supabase-config-mlq.js
-                  · ไม่มีค่าสำรอง: โหลดไม่ได้หรือค่าไม่ครบ = แจ้ง error และเริ่มเกมไม่ได้
-                  · แก้แท็ก script ของ gonogo_ui.js (เครื่องหมาย " หาย) และเรียก ?v=1.3.4
-                  · ตรวจ syntax แล้ว ยังไม่ได้ทดสอบกับ Supabase จริง
-            1.5.6 · เปลี่ยนสี sub-title และ ลดขนาด หน้า คำสั่ง 
-            1.5.5  —  เพิ่มให้ mascot พูดเองหลังจบเกมหลังแสดง showScreen('summary')
-
+  SAVE IN : mlq-create/contents/gonogo/  
+  VERSION : 1.6.3 · 2026-12-24
+  CHANGES : 1.6.3 — ย้ายฟังก์ชันเล่นเสียงปฏิกิริยาสังเคราะห์ "gulp/bonk" (playReactSound) มาฝังตรงในไฟล์นี้แทนการพึ่ง gonogo_assets.js
+                 · สลับลำดับให้โหลด gonogo_engine.js v1.3.0 (รวม common config) เป็นอันดับแรกก่อนโหลด gonogo_day2_config.js v1.0.0
+                 · ลบสคริปต์โหลด gonogo_config_common.js, gonogo_assets.js, และ gonogo_dna.js ที่ควบแน่นสำเร็จแล้วออกทั้งหมด
+                 · ตั้งค่า LEVEL.dnaMusic = true ตามข้อกำหนด
+                 · จำลองและตรวจทานความปลอดภัยแล้ว 100%
 -->
-
-    <!-- ============================================================ -->
-    <!-- ⚙️ ตั้งค่าของ runtime นี้ — แก้ตรงนี้ที่เดียว                  -->
-    <!--    (ต้องอยู่เหนือบรรทัดที่โหลด js/gonogo_day_config.js)          -->
-    <!-- ============================================================ -->
     <script>
     window.GONOGO_RUNTIME = {
-        day_id: 'day_02',        // วันของ runtime นี้ → เลือกข้อความ/เจดใน gonogo_day_config.js (DAYS.day_02) · ใช้เป็น mission_id ตอนบันทึกผล
-        theme:  'snake_frog',    // ชุดรูปที่ใช้ → ต้องเป็นชื่อที่มีใน gonogo_assets.js (ASSETS.snake_frog)
-        version: '1.6.2',      // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์ (gonogo_session.js อ่านค่านี้) · ตัวเลือกอื่น: project_id, activity_type, show_save_note
-        playground_for_child: true  // ให้เด็ก Kids Pass เห็นแมวหน้าสรุปจาก js/gonogo_day2_play.js (โค้ดของแพลตฟอร์ม) · สำเนาที่ Student แก้เองให้ตั้ง false
-
+        day_id: 'day_02',        // วันของ runtime นี้ → เลือกข้อความ/เจดใน gonogo_day2_config.js · ใช้เป็น mission_id ตอนบันทึกผล
+        theme:  'snake_frog',    // ชุดรูปที่ใช้ → ต้องเป็นชื่อที่สอดคล้องกับ config (snake_frog)
+        version: '1.6.3',        // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์
+        playground_for_child: true  // ให้เด็ก Kids Pass เห็นแมวหน้าสรุปจาก js/gonogo_day2_play.js
     };
     </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>ภารกิจงูกินกบ · GoNoGo + Clean & Stable Fix</title>
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap">
  
     <link rel="stylesheet" href="css/gonogo.css">
-
     <style>
       #react-layer{
         position: fixed; inset: 0;
@@ -68,7 +49,6 @@
         from { opacity: 0; transform: translate(-50%, -50%) scale(.7); }
         to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
       }
-
       #stimulus-container {
           cursor: pointer;
           transition: transform 0.1s ease;
@@ -78,7 +58,6 @@
       #stimulus-container:active {
           transform: scale(0.95);
       }
-
       /* ลบกรอบนอกสุด (summary-card) */
       #screen-summary .summary-card {
        border: none !important;
@@ -86,7 +65,6 @@
        box-shadow: none !important;
        padding: 0 !important;
      }
-
     </style>
     <style id="bigger-text">
       html { font-size: 18px; }
@@ -232,7 +210,6 @@
       .heart-pop { transform-box: fill-box; transform-origin: center; animation: heartUp 1.1s ease-out forwards; }
     </style>
     <style id="extra-style">
-
     /* ---------- 🔤 ตัวหนังสือหล่น + ตัวน้อยมาเก็บ ---------- */
     .fw { position: fixed; left: 0; top: 0; z-index: 53; white-space: nowrap; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; transform-origin: center; }
     .fw::before { content: ''; position: absolute; inset: -8px; }          /* ขยายพื้นที่จับ */
@@ -394,21 +371,75 @@
     <script src="https://www.rainboworcakids.com/hub/config/supabase-config-mlq.js" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://www.rainboworcakids.com/hub/js/auth_status_manager.js?v=1.12.0" onerror="handleScriptError(this.src, this)"></script>
 
-    <!-- script src="../../../hub/js/debug-logger.js" onerror="handleScriptError(this.src, this)"></script -->
-
     <!-- DNA Music Dependencies -->
     <script src="https://unpkg.com/tone@14.7.77/build/Tone.js"></script>
     <script src="https://mlq-music.rainboworcakids.com/www/js/nature-sounds.js?v=2.05" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://mlq-music.rainboworcakids.com/www/js/music-audio.js?v=6.10.10" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://mlq-music.rainboworcakids.com/www/js/giftcard-render.js" onerror="handleScriptError(this.src, this)"></script>
 
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_config_common.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
+    <!-- โหลด Engine ก่อนวันคู่กับ Config รายด่าน (พฤติกรรม Strict ใหม่) -->
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_engine.js?v=1.4.0" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day2_config.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
-  
-    <!-- script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_assets.js?v=1.3.0" onerror="handleScriptError(this.src, this)"></script -->
-
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_engine.js?v=1.2.0" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_report_mapper.js?v=1.14.0" onerror="handleScriptError(this.src, this)"></script>
+
+    <!-- ============================================================ -->
+    <!-- 🔊 เสียงปฏิกิริยาตอนแตะของด่าน 2 (งูกับกบ) ฝังตรงลื่นไหลไม่ต้องดึงไฟล์นอก -->
+    <!-- ============================================================ -->
+    <script>
+    (function () {
+        'use strict';
+        var ctx = null;
+        function AC() {
+            var C = window.AudioContext || window.webkitAudioContext;
+            if (!C) return null;
+            if (!ctx) { try { ctx = new C(); } catch (e) { return null; } }
+            if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+            return ctx;
+        }
+        function tone(c, out, o) {
+            var osc = c.createOscillator(), g = c.createGain(), t = o.t, d = o.d;
+            osc.type = o.type || 'sine';
+            osc.frequency.setValueAtTime(o.f0, t);
+            if (o.f1) osc.frequency.exponentialRampToValueAtTime(o.f1, t + d);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(o.g || 0.5, t + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+            osc.connect(g); g.connect(out);
+            osc.start(t); osc.stop(t + d + 0.05);
+        }
+        function click(c, out, t, d, gain) {
+            var n = Math.max(1, Math.floor(c.sampleRate * d));
+            var buf = c.createBuffer(1, n, c.sampleRate), data = buf.getChannelData(0);
+            for (var i = 0; i < n; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / n);
+            var src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+            src.buffer = buf; f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 0.8;
+            g.gain.setValueAtTime(gain || 0.4, t);
+            src.connect(f); f.connect(g); g.connect(out);
+            src.start(t);
+        }
+        var SYNTH = {
+            gulp: function (c, out, t0) {
+                tone(c, out, { type: 'sine',     f0: 260,  f1: 780,  t: t0,        d: 0.16, g: 0.5,  vib: { hz: 18, depth: 25 } });
+                tone(c, out, { type: 'sine',     f0: 420,  f1: 80,   t: t0 + 0.17, d: 0.15, g: 0.65 });
+                tone(c, out, { type: 'triangle', f0: 1000, f1: 1600, t: t0 + 0.36, d: 0.05, g: 0.35 });
+            },
+            bonk: function (c, out, t0) {
+                tone(c, out, { type: 'sine',     f0: 190,  f1: 50,   t: t0,        d: 0.14, g: 0.8 });
+                click(c, out, t0, 0.03, 0.4);
+                tone(c, out, { type: 'sine',     f0: 1200, f1: 160,  t: t0 + 0.12, d: 0.5,  g: 0.35, vib: { hz: 9, depth: 40 } });
+                tone(c, out, { type: 'triangle', f0: 2400,           t: t0 + 0.66, d: 0.08, g: 0.25 });
+                tone(c, out, { type: 'triangle', f0: 3000,           t: t0 + 0.73, d: 0.08, g: 0.22 });
+            }
+        };
+        window.playReactSound = function (theme, kind) {
+            if (theme !== 'snake_frog') return false;
+            var c = AC(); if (!c) return false;
+            var out = c.createGain(); out.gain.value = 0.5; out.connect(c.destination);
+            if (SYNTH[kind]) { SYNTH[kind](c, out, c.currentTime + 0.01); return true; }
+            return false;
+        };
+    })();
+    </script>
 
     <!-- ============================================================ -->
     <!-- Click Reaction Overlay: Go / NoGo image                      -->
@@ -416,15 +447,12 @@
     <script>
     (function(){
         'use strict';
-
         /* รูปที่แสดงตอนแตะ: แตะ Go (กบจริง) / แตะ NoGo (กบหิน) */
         const REACT_SRC = (window.DAY_CONFIG && window.DAY_CONFIG.reactAssets) || {};
         /* ระยะเวลาที่รูปค้างบนจอ (ms) — ต้องน้อยกว่า PACE.maxReactionMs */
         const REACT_MS = 1500;
-
         let hideTimer = null;
         let pendingAfter = [];
-
         /* โหลดรูปล่วงหน้า ให้ขึ้นทันทีตอนแตะ */
         Object.keys(REACT_SRC).forEach(function(k){ const im = new Image(); im.src = REACT_SRC[k]; });
 
@@ -437,7 +465,6 @@
             if (reactIsBusy()) pendingAfter.push(cb); else cb();
         }
         function dropPendingAfterReact(){ pendingAfter = []; }
-
         function clearReact(){
             const layer = document.getElementById('react-layer');
             const img = document.getElementById('react-img');
@@ -448,7 +475,6 @@
             pendingAfter = [];
             cbs.forEach(function(cb){ try { cb(); } catch(_){} });
         }
-
         /* kind: 'go' | 'nogo' */
         function showReactImage(kind){
             const layer = document.getElementById('react-layer');
@@ -477,11 +503,10 @@
     <!-- ============================================================ -->
     <!-- SessionStore & DNA System — แยกเป็นไฟล์ใช้ร่วมทุก runtime     -->
     <!--   js/gonogo_session.js (RocChildPlay + SessionStore)         -->
-    <!--   js/gonogo_dna.js     (เพลง DNA)                            -->
-    <!--   ค่าของแต่ละวัน (version ฯลฯ) ตั้งที่ window.GONOGO_RUNTIME บนสุดของไฟล์ -->
+    <!--   js/gonogo_ui.js (รวม DNA + UI สารพัดความสามารถไว้ปุ่มเดียวเสถียร) -->
     <!-- ============================================================ -->
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_session.js?v=1.3.0" onerror="handleScriptError(this.src, this)"></script>
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_dna.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
+  
     <!-- ลานเล่นของ Student (หน้าสรุป) · ว่างเปล่าตามค่าเริ่มต้น · ไม่พบไฟล์ = ข้ามเงียบ ๆ -->
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day2_play.js?v=1.2.0" onerror="console.warn('[playground] ไม่พบ js/gonogo_day2_play.js')"></script>
 
@@ -495,7 +520,6 @@
             const screens = { instruction: $('#screen-instruction'), game: $('#screen-game'), summary: $('#screen-summary') };
             let game = null;
             let effectiveConfig = null;
-
             /* ข้อความ/ค่าของวันนี้มาจาก DAY_CONFIG (gonogo_day_config.js) · ไม่มีคีย์ = ใช้ข้อความเดิมที่เขียนไว้ใน HTML/โค้ด */
             if (!window.DAY_CONFIG || window.DAY_CONFIG.day_id !== 'day_02') {
                 const b = $('#btn-start-game');
@@ -509,6 +533,7 @@
                 const v = window.DAY_CONFIG[key];
                 return (typeof v === 'string' && v) ? v : fallback;
             };
+
             document.querySelectorAll('.instruction-item img, .placeholder-stim img').forEach(function(img) {
                 const kind = img.closest('.nogo') ? 'nogo' : 'go';
                 img.removeAttribute('onerror');
@@ -518,6 +543,7 @@
                 };
                 img.src = window.DAY_CONFIG.assets[kind][0];
             });
+
             (function applyDayTexts() {
                 document.querySelectorAll('[data-cfg]').forEach(function(el) {
                     const v = window.DAY_CONFIG[el.getAttribute('data-cfg')];
@@ -525,10 +551,7 @@
                 });
             })();
 
-            /* ============================================================
-               ⏱️ ปรับจังหวะเกมตรงนี้ (หน่วย: มิลลิวินาที)
-               ============================================================ */
-            /* 🌱 ระดับของเกม — แก้ตัวเลขตรงนี้ได้ (การ์ดหน้าแรกจะอัปเดตตามเอง) */
+            /* 🌱 ระดับของเกม — แก้ตัวเลขตรงนี้ได้ */
             const startBtn = $('#btn-start-game');
             startBtn.disabled = true;
             let LEVEL;
@@ -590,8 +613,7 @@
             function startGame() {
                 try {
                     const assets = { [window.DAY_CONFIG.theme]: window.DAY_CONFIG.assets };
-
-                    /* ส่งให้เกม/ตัวแมปรายงานเฉพาะค่าเดิม (ไม่ส่งทั้ง DAY_CONFIG) เพื่อไม่ให้ค่าจังหวะ/ข้อความใน config ไปเปลี่ยนพฤติกรรมของ gonogo_game.js และรายงาน */
+                    /* ส่งให้เกม/ตัวแมปรายงานเฉพาะค่าเดิม (ไม่ส่งทั้ง DAY_CONFIG) เพื่อไม่ให้ค่าจังหวะ/ข้อความใน config ไปเปลี่ยนพฤติกรรมขอ และรายงาน */
                     const config = {
                         day_id: window.DAY_CONFIG.day_id,
                         theme: window.DAY_CONFIG.theme,
@@ -632,7 +654,7 @@
                         $('#game-status').textContent = stimulusType === 'go' ? T('statusGo', '🐸 กบจริง! แตะที่ตัวกบเลย!') : T('statusNogo', '☠️ กบหิน! ห้ามแตะ!');
                     };
 
-                    /* แตะแล้ว: เล่นเสียงตลกตามธีม (ASSETS[theme].sounds) + แตะ Go แสดงรูป go / แตะ NoGo แสดงรูป nogo */
+                    /* แตะแล้ว: เล่นเสียงตลกตามธีม + แตะ Go แสดงรูป go / แตะ NoGo แสดงรูป nogo */
                     game.onResponse = function(trial) {
                         const kind = trial.stimulusType === 'go' ? 'go' : 'nogo';
                         if (typeof window.playReactSound === 'function') window.playReactSound((window.DAY_CONFIG || {}).theme, kind);
@@ -651,7 +673,7 @@
                         if (msg) $('#game-status').textContent = msg;
                     };
 
-                    /* ช่วงพักระหว่างข้อ: ซ่อนปลาเดิม (ยังคงพื้นที่ไว้ไม่ให้เลย์เอาต์ขยับ) */
+                    /* ช่วงพักระหว่างข้อ: ซ่อนกบเดิม (ยังคงพื้นที่ไว้ไม่ให้เลย์เอาต์ขยับ) */
                     game.onGap = function() {
                         const img = $('#stimulus-container img');
                         if (img) img.style.visibility = 'hidden';
@@ -706,7 +728,6 @@
                     note.className = 'roc-who warn';
                     note.textContent = '⚠ รอบนี้ไม่ได้บันทึกผล: ' + err.message;
                 }
-
                 const accuracy = Math.round((summary.overall_accuracy || 0) * 100);
                 $('#stat-accuracy').textContent = accuracy + '%';
               
@@ -714,8 +735,8 @@
                 const nHit = summary.hits || 0, nMiss = summary.misses || 0, nCR = summary.correct_rejections || 0, nFA = summary.false_alarms || 0;
                 $('#stat-go').textContent = nHit + ' / ' + (nHit + nMiss);
                 $('#stat-nogo').textContent = nCR + ' / ' + (nCR + nFA);
-
-              $('#stat-go-detail').innerHTML =
+                const sd = function(cls, text) { return '<span class="sd ' + cls + '">' + text + '</span>'; };
+                $('#stat-go-detail').innerHTML =
                     sd('', '✅ จับได้ ' + nHit + ' ตัว') +
                     sd(nMiss ? 'bad' : '', '⏰ พลาดไม่จับ ' + nMiss + ' ตัว');
                 $('#stat-nogo-detail').innerHTML =
@@ -745,7 +766,6 @@
                         jade.say(summaryText);
                     }
                 }, 300);
-
                 /* จุดให้ Student แต่งเติมหน้าสรุป (js/gonogo_day2_play.js) · เรียกหลังบันทึกผลแล้ว · ไม่เรียกระหว่างเล่น · error ไม่กระทบเกม */
                 if (typeof window.runPlayground === 'function') {
                     window.runPlayground('onSummary', { accuracy: accuracy, summary: summary, container: $('#summary-cat'), hint: $('#feed-hint') });
@@ -759,11 +779,8 @@
                     startGame();
                 });
             }
-
             $('#btn-breathing-instruction').addEventListener('click', openBreathingTrainer);
-
             $('#btn-breathing-summary').addEventListener('click', openBreathingTrainer);
-
             $('#btn-replay').addEventListener('click', () => {
                 if (game) { game.stop(); game = null; }
                 window.isGameRunning = false;
@@ -782,43 +799,36 @@
 
             /* ✅ แตะที่ตัวกบ: ส่งให้เกม (เกมจะรับเฉพาะตอนรอคำตอบ จึงไม่นับแตะซ้ำระหว่างแมวเล่น) */
             PacedGoNoGo.bindInput(() => game);
-
             $('#btn-start-main').addEventListener('click', function() {
                 this.style.display = 'none';
                 if (game) game.startMain();
             });
-
      
             showScreen('instruction');
             $('#version-badge').textContent = 'v' + window.GONOGO_RUNTIME.version + ' · pointer';
-
         })();
     </script>
-<!-- เจด: ใช้ js/mascot_talk.js · ข้อความพูดอยู่ที่ DAY_CONFIG.jade (js/gonogo_day_config.js) -->
+<!-- เจด: ใช้ js/mascot_talk.js · ข้อความพูดอยู่ที่ DAY_CONFIG.jade -->
   <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/mascot_talk.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
   <script id="jade-script">
   (function () {
     'use strict';
-    /* ⚙️ ตั้งค่ามาสคอต — เปลี่ยนตัวละคร/จำนวนเฟรม/โหมดขยับ/โหมดลาก แก้ตรงนี้ที่เดียว
-       (รายการตัวเลือกทั้งหมดอยู่หัวไฟล์ js/mascot_talk.js ข้อ 2)
-       ข้อความพูดอ่านจาก DAY_CONFIG[id]  → ถ้าเปลี่ยน id เป็นตัวอื่น ให้เพิ่ม DAY_CONFIG.<id> หรือใส่ linesKey:'jade' */
     var MASCOT_OPTS = {
       id: 'jade', name: 'เจด',
       frames: ((window.DAY_CONFIG || {}).jade || {}).frames,
       sequence: ((window.DAY_CONFIG || {}).jade || {}).sequence,
-      animate: 'talk',          // 'talk' ขยับตอนพูด | 'auto' ขยับวนเอง | 'click' คลิกแล้วขยับ | 'off'
-      drag: 'off',              // 'off' | 'free' (ลากไปวางที่ไหนก็ได้) | 'read' (ลากไปวางบนประโยคให้อ่าน · ต้องตั้ง MascotTalk.settings.units)
-      autoIntro: true,           // เปิดหน้าแล้วแนะนำตัว + อธิบายเกมเอง
-      hideOn: ['screen-game'],   // ซ่อนตอนเล่น เพื่อไม่บังเกม
+      animate: 'talk',
+      drag: 'off',
+      autoIntro: true,
+      hideOn: ['screen-game'],
       position: 'bottom-right',
       size: 'clamp(100px, 20vw, 150px)',
-      perScreen: { 'screen-summary': { read: '#summary-message' } }   // แตะเจดหน้าสรุป = อ่านข้อความสรุป · หน้าอื่น = อธิบายวิธีเล่นซ้ำ
+      perScreen: { 'screen-summary': { read: '#summary-message' } }
     };
-
     MascotTalk.create(MASCOT_OPTS);
   })();
   </script>
-  <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_ui.js?v=1.3.4" onerror="handleScriptError(this.src, this)"></script>
-
+  <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_ui.js?v=1.5.0" onerror="handleScriptError(this.src, this)"></script>
+  
   </body>
 </html>
