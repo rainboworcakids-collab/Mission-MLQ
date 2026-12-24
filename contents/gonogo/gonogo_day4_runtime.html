@@ -5,23 +5,21 @@
   FILE    : mlq-create/contents/gonogo/gonogo_day4_runtime.html   (ภารกิจช่วยน้องผึ้งหนีกบ · day_04 · บทเรียนที่ 4)
             เรียกใช้โดย  mlq-create/contents/gonogo/gonogo_day4_BaseCalm.html
   SAVE IN : mlq-create/contents/gonogo/ 
-  VERSION : 1.6.3 · 2026-12-24
-  CHANGES : 1.6.3 · ใช้ GONOGO_SD จาก gonogo_engine.js (shared UI helper) แทน local sd
-                   · 🔴 FIX: gonogo_day2_config.js → gonogo_day4_config.js (บั๊ก config ผิดวัน)
-                   · 🔴 FIX: ลบ engine v1.2.0 + report_mapper ที่โหลดซ้ำ (double load)
-                   · 🔴 FIX: PACE.gapMs — เขียนที่ game.pace.gapMs (sessionPace เป็น copy · gapMs=null → _gapThenNext throw)
-                   · 🔴 FIX: foreperiod_ms — ใช้ game.pace.gapMs (ไม่ใช่ PACE.gapMs)
-                   · 🔴 FIX: custom #bee-tap pointerdown handler (pointer-events: none บน #stimulus-container)
-                   · 🔴 FIX: pendingEarly counter ผ่าน document capture (นับแตะก่อนกบโผล่)
-                   · playReactSound: throw → return false (graceful)
-           1.6.2 · เพิ่มปุ่ม 'ข้ามการซ้อม 3+3' (Skip Practice)
-           1.6.0 · เพิ่มปุ่มข้ามซ้อม + Jade popup
+  VERSION : 1.6.4 · 2026-12-23
+  CHANGES : 1.6.0 — เพิ่มปุ่ม 'ข้ามการซ้อม 3+3' (Skip Practice) ในหน้าเริ่มแรก
+                 · เมื่อกดปุ่มข้ามซ้อม จะเด้งไปที่คำถามของ Jade Mascot และปุ่มเริ่มเล่นจริงทันที (ตรงกับความต้องการของ Owner)
 -->
+
+    <!-- ============================================================ -->
+    <!-- ⚙️ ตั้งค่าของ runtime นี้ — แก้ตรงนี้ที่เดียว                  -->
+    <!--    GONOGO_RUNTIME ต้องอยู่ก่อน gonogo_config_common.js / gonogo_day4_config.js -->
+    <!-- ============================================================ -->
     <script>
     window.GONOGO_RUNTIME = {
         day_id: 'day_04',
-        version: '1.6.3',      // VERSION ของ Runtime นี้ · ใช้ใน session/debug
-        playground_for_child: true
+        version: '1.6.4',      // VERSION ของ Runtime นี้ · ใช้ใน session/debug
+        playground_for_child: true  // ให้เด็ก Kids Pass เห็นมินิเกมเค้กหน้าสรุปจาก js/gonogo_day4_play.js
+
     };
     </script>
     <meta charset="UTF-8" />
@@ -31,12 +29,13 @@
     <link rel="stylesheet" href="css/gonogo.css">
 
     <style id="bee-game">
+      /* v1.4.0: ข้อความใต้ตัวเลขหน้าสรุป ขึ้นบรรทัดใหม่ทีละสถานะ ไม่ตัดท้ายด้วย … (id ชนะ .stat-sub !important ของ CSS ร่วม) */
       #stat-go-detail, #stat-nogo-detail { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; letter-spacing: normal !important; font-size: .78rem !important; line-height: 1.4 !important; }
       #stat-go-detail .sd, #stat-nogo-detail .sd { display: block; margin-top: 3px; }
       #stat-go-detail .sd.bad, #stat-nogo-detail .sd.bad { font-weight: 700; }
 
       #bee-tap {
-          --bw: min(98vw, 75vh, 720px);
+          --bw: min(98vw, 75vh, 720px); /* <--- ขยายพื้นที่เกือบเต็มความสูงและความกว้างหน้าจอ */
           position: relative;
           width: var(--bw) !important;
           aspect-ratio: 4 / 3 !important;
@@ -65,12 +64,12 @@
           top: 0; left: 0; right: 0; bottom: 0;
           border: 5px solid #FFC93C;
           border-radius: 28px;
-          pointer-events: none;
+          pointer-events: none;      // <--- สำคัญมาก: ช่วยให้แตะทะลุผ่านกรอบไปโดนน้องผึ้งได้ */
           z-index: 3;
           box-sizing: border-box;
       }
 
-      /* v1.5.1: รูปกบ (สัญญาณ) อยู่ในฉากเกม (#bee-tap) */
+      /* v1.5.1: รูปกบ (สัญญาณ) อยู่ในฉากเกม (#bee-tap) · ตำแหน่ง/ขนาดตามค่า Owner · โปร่งใส ไม่มีกรอบ (ทับค่าขาว+กรอบเหลืองทองของ gonogo_ui.js) */
       html body #screen-game #stimulus-container { position: absolute !important; left: 0% !important; bottom: 18% !important; right: auto !important; top: auto !important; margin: 0 !important; z-index: 2; width: calc(var(--bw) * .35) !important; height: calc(var(--bw) * .35) !important; visibility: hidden; pointer-events: none; background: transparent !important; background-color: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
       html body #screen-game #stimulus-container.show { visibility: visible; }
  
@@ -152,7 +151,7 @@
         15%  { opacity: 1; }
         100% { transform: translate(var(--hx,0px),-70px) scale(1.2); opacity: 0; }
       }
-      /* ลูบแมว */
+      /* ลูบแมว (ทุกคะแนนยกเว้น 0% และ 100%) */
       .pet-cat { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .3s ease; }
       svg.pet-on .pet-cat { transform: rotate(-2deg); }
       @keyframes purrShake {
@@ -166,14 +165,17 @@
       .pet-closed { opacity: 0; }
       .pet-blush { opacity: 0; }
       .pet-lid { opacity: 0; transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); transition: transform .35s ease, opacity .2s ease; }
+      /* ระดับ 1: ร้องไห้อยู่ แต่ใจเย็นลงนิดหน่อย */
       svg.pet-t1.pet-on .pet-tears { opacity: .3; }
       svg.pet-t1.pet-on .pet-brows { transform: translateY(5px); }
       svg.pet-t1.pet-on .cat-sob { animation-duration: 1.5s; }
+      /* ระดับ 2: หรี่ตาลงนิดหน่อย */
       svg.pet-t2.pet-on .pet-lid { opacity: 1; transform: scaleY(.45); }
+      /* ระดับ 3-4: หลับตาพริ้ม ครางกรืด ๆ */
       svg.pet-t3.pet-on .pet-eyes, svg.pet-t4.pet-on .pet-eyes { opacity: 0; }
       svg.pet-t3.pet-on .pet-closed, svg.pet-t4.pet-on .pet-closed { opacity: 1; }
       svg.pet-t3.pet-on .pet-blush { opacity: .7; }
-      /* 🤫 ความลับ: ลูบแมวนานเกิน 1 นาที */
+      /* 🤫 ความลับ: ลูบแมวนานเกิน 1 นาที (เฉพาะคะแนน 51–99%) แมวแกล้งระเบิด! */
       @keyframes bombSwell {
         0%   { transform: scale(1) translate(0,0); }
         10%  { transform: scale(1.03) translate(-2px,1px); }
@@ -227,7 +229,7 @@
 
     /* ---------- 🔤 ตัวหนังสือหล่น + ตัวน้อยมาเก็บ ---------- */
     .fw { position: fixed; left: 0; top: 0; z-index: 53; white-space: nowrap; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; transform-origin: center; }
-    .fw::before { content: ''; position: absolute; inset: -8px; }
+    .fw::before { content: ''; position: absolute; inset: -8px; }          /* ขยายพื้นที่จับ */
     .fw.held { cursor: grabbing; filter: drop-shadow(0 8px 6px rgba(0,0,0,.4)); }
     .lw { position: fixed; left: 0; top: 0; z-index: 56; width: 46px; height: 46px; pointer-events: none; transform-origin: center; }
     .lw svg { width: 100%; height: 100%; overflow: visible; display: block; }
@@ -401,6 +403,7 @@
 
         const svgEl = document.querySelector("svg");
         if (svgEl) {
+          // อ่าน path `d` ทั้งหมดจาก <g class="bushes"> แล้วเก็บเป็น Path2D
           svgEl.querySelectorAll(".bushes path").forEach((p) => {
             const d = p.getAttribute("d");
             if (!d) return;
@@ -409,44 +412,52 @@
               opacity: parseFloat(p.getAttribute("opacity") || "1")
             });
           });
+          // ซ่อน SVG (ตอนนี้ข้อมูลอยู่ใน JS แล้ว)
           svgEl.style.display = "none";
         }
 
-        const BUSH_PERIOD_DESIGN = 1100;
-        const BUSH_DESIGN_W      = 6806;
-        const BUSH_BOTTOM_Y      = 1747;
-        const BUSH_SPEED         = 300;
+        // ค่าคงที่ใน "design space" — ตรงกับพิกัดใน SVG path
+        const BUSH_PERIOD_DESIGN = 1100;  // ความกว้าง 1 tile (design units)
+        const BUSH_DESIGN_W      = 6806;  // x สูงสุดของทุก path
+        const BUSH_BOTTOM_Y      = 1747;  // y ของขอบล่างพุ่มไม้
+        const BUSH_SPEED         = 300;   // design units / วินาที
 
-        let bushScroll = 0;
+        let bushScroll = 0;               // 0 .. BUSH_PERIOD_DESIGN
 
+        // --- Pre-render ครั้งเดียว (ช้าแค่ครั้งแรก) ---
        if (bushPathLayers.length) {
          offscreenBush = document.createElement("canvas");
          offscreenBush.width  = BUSH_DESIGN_W;
          offscreenBush.height = BUSH_BOTTOM_Y;
  
          const octx = offscreenBush.getContext("2d");
+         //-- เปลี้ยนสี
           octx.fillStyle = "#60af4f";
           for (const L of bushPathLayers) {
             octx.globalAlpha = L.opacity;
-            octx.fill(L.path);
+            octx.fill(L.path);           // bézier หนัก — ทำครั้งเดียวเท่านั้น
           }
+
         }
 
         function drawBushes() {
           if (!offscreenBush) return;
 
-          const s        = canvas.width / BUSH_PERIOD_DESIGN;
-          const periodPx = canvas.width;
+          const s        = canvas.width / BUSH_PERIOD_DESIGN; // ≈ 0.266
+          const periodPx = canvas.width;                       // 1 tile = เต็มความกว้าง canvas
           const offW     = BUSH_DESIGN_W * s;
           const offH     = BUSH_BOTTOM_Y * s;
-          const y        = canvas.height - offH - 250;
+          const y        = canvas.height - offH - 250;               // ตรึงขอบล่าง
 
           const offsetPx = (bushScroll * s) % periodPx;
 
+          // วาด 2 copy เพื่อให้วนไม่สะดุด
           c2d.drawImage(offscreenBush, -offsetPx,            y, offW, offH);
           c2d.drawImage(offscreenBush, -offsetPx + periodPx, y, offW, offH);
         }
 
+        // แทรก drawBushes เข้าไปหลัง clearRect ของ Zdog
+        // → พุ่มไม้จะถูกวาดก่อน Zdog วาดผึ้ง จึงอยู่ "ใต้" ผึ้งพอดี
         const _clearRect = c2d.clearRect.bind(c2d);
         c2d.clearRect = function (x, y, w, h) {
           _clearRect(x, y, w, h);
@@ -599,6 +610,7 @@ function beeFall() {   // ตกลงล่าง แล้วบินกล�
     .set(beeFx, { y: -420, rz: 0 }, "+=0.2")
     .to(beeFx, { y: 0, duration: 0.45, ease: "power2.out" });
 }
+/* v1.4.0: ท่าบอกว่าพลาด — ซ้าย-ขวา = กบจริงแต่ไม่แตะ (แตะไม่ทัน) · ขึ้น-ลง = แตะตอนยังไม่มีกบ */
 function beeShakeX() {   // 3 รอบ ~0.7 วินาที
   beeReset();
   const tl = gsap.timeline();
@@ -618,8 +630,10 @@ function render(now) {
   const dt = Math.min((now - lastTime) / 1000, 0.1);
   lastTime = now;
 
+  // เลื่อนพุ่มไม้ (วนที่ period)
   bushScroll = (bushScroll + BUSH_SPEED * dt) % BUSH_PERIOD_DESIGN;
 
+  // แอนิเมชั่นผึ้ง (เหมือนเดิม)
   rightWingAnchor.rotate.z = (TAU / 8) * Math.sin(n / 2);
   leftWingAnchor.rotate.z  = TAU / 2 - (TAU / 8) * Math.sin(n / 2);
   antlerAnchor.rotate.x    = (TAU / 32) * Math.sin(n / 12);
@@ -629,6 +643,7 @@ function render(now) {
 
   scene.rotate.y = TAU / 16;
 
+  // clearRect (→ drawBushes) → bee
   scene.updateRenderGraph();
 
   n++;
@@ -659,20 +674,20 @@ render();
     <script src="https://www.rainboworcakids.com/hub/config/supabase-config-mlq.js" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://www.rainboworcakids.com/hub/js/auth_status_manager.js?v=1.12.0" onerror="handleScriptError(this.src, this)"></script>
 
+    <!-- script src="../../../hub/js/debug-logger.js" onerror="handleScriptError(this.src, this)"></script -->
+
     <!-- DNA Music Dependencies -->
     <script src="https://unpkg.com/tone@14.7.77/build/Tone.js"></script>
     <script src="https://mlq-music.rainboworcakids.com/www/js/nature-sounds.js?v=2.05" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://mlq-music.rainboworcakids.com/www/js/music-audio.js?v=6.10.10" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://mlq-music.rainboworcakids.com/www/js/giftcard-render.js" onerror="handleScriptError(this.src, this)"></script>
 
-    <!-- ✅ [v1.6.3] โหลด Engine + Config + Report Mapper (แก้บั๊ก day2_config → day4_config) -->
+    <!-- โหลด Engine ก่อนวันคู่กับ Config รายด่าน (พฤติกรรม Strict ใหม่) -->
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_engine.js?v=1.4.3" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day4_config.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_report_mapper.js?v=1.14.0" onerror="handleScriptError(this.src, this)"></script>
 
-    <!-- ============================================================ -->
-    <!-- 🔊 เสียงเฉพาะ Day 4 (bee) — v1.6.3 · playReactSound graceful -->
-    <!-- ============================================================ -->
+    <!-- เสียงเฉพาะ Day 4 · -->
     <script>
     (function () {
         var ctx = null;
@@ -686,6 +701,7 @@ render();
                 var list = { signal: [[1046, 1046, 0, .16, 'triangle'], [1568, 1568, .1, .24, 'triangle']],
                              go:     [[220, 440, 0, .6, 'sawtooth'], [440, 260, .6, .5, 'sawtooth']],
                              nogo:   [[1200, 150, 0, .7, 'sine'], [180, 50, .7, .2, 'sine']],
+                             /* v1.4.0: miss = บึ๊ด บึ๊ด บึ้ดด (เสียงทื่อ ๆ ลงต่ำ 3 พยางค์) · early = ปิ๊บ-ปู๊ บ๊อยเด้ง ขึ้น-ลง 2 รอบ */
                              miss:   [[520, 300, 0, .18, 'square'], [430, 250, .22, .18, 'square'], [340, 160, .44, .3, 'square']],
                              early:  [[400, 950, 0, .14, 'sine'], [950, 400, .16, .14, 'sine'], [400, 950, .34, .14, 'sine'], [950, 400, .5, .14, 'sine']] }[kind] || [];
                 list.forEach(function (x) {
@@ -700,10 +716,9 @@ render();
                 });
             } catch (e) { console.warn('[bee sound]', e); }
         };
-        /* ✅ [v1.6.3] FIX: เปลี่ยน throw → return false (graceful · theme mismatch ไม่ทำให้เกมพัง) */
         window.playReactSound = function (theme, kind) {
             if (!window.DAY_CONFIG || theme !== window.DAY_CONFIG.theme) {
-                return false;
+                throw new Error('[Day 4 Sound] theme ไม่ตรงกับ DAY_CONFIG');
             }
             if (kind !== 'go' && kind !== 'nogo') return false;
             window.beeSound(kind);
@@ -713,37 +728,55 @@ render();
     })();
     </script>
 
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_engine.js?v=1.2.0" onerror="handleScriptError(this.src, this)"></script>
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_report_mapper.js?v=1.14.0" onerror="handleScriptError(this.src, this)"></script>
+
     <!-- ============================================================ -->
-    <!-- SessionStore & Playground                                    -->
+    <!-- SessionStore & DNA System — แยกเป็นไฟล์ใช้ร่วมทุก runtime     -->
+    <!--   js/gonogo_session.js (RocChildPlay + SessionStore)         -->
+    <!--   js/gonogo_dna.js     (เพลง DNA)                            -->
+    <!--   ค่าของแต่ละวัน (version ฯลฯ) ตั้งที่ window.GONOGO_RUNTIME บนสุดของไฟล์ -->
     <!-- ============================================================ -->
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_session.js?v=1.3.0" onerror="handleScriptError(this.src, this)"></script>
+  
+    <!-- ลานเล่นของ Student (หน้าสรุป) · ว่างเปล่าตามค่าเริ่มต้น · ไม่พบไฟล์ = ข้ามเงียบ ๆ -->
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day4_play.js?v=1.2.0" onerror="console.warn('[playground] ไม่พบ js/gonogo_day4_play.js')"></script>
 
-    <!-- Mascot -->
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/mascot_talk.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
-    <script id="jade-script">
-    (function () {
-      'use strict';
-      var MASCOT_OPTS = {
-        id: 'jade', name: 'เจด',
-        frames: DAY_CONFIG.jade.frames.slice(),
-        sequence: DAY_CONFIG.jade.sequence.map(function (frame) { return frame.slice(); }),
-        animate: 'talk',
-        drag: 'off',
-        autoIntro: true,
-        hideOn: ['screen-game'],
-        position: 'bottom-right',
-        size: 'clamp(100px, 20vw, 150px)',
-        perScreen: { 'screen-summary': { read: '#summary-message' } }
-      };
-      MascotTalk.create(MASCOT_OPTS);
-    })();
-    </script>
+  <!-- เจด: ใช้ js/mascot_talk.js · ข้อความพูดอยู่ที่ DAY_CONFIG.jade (js/gonogo_day4_config.js) -->
+  <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/mascot_talk.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
+  <script id="jade-script">
+  (function () {
+    'use strict';
+    /* ⚙️ ตั้งค่ามาสคอต — เปลี่ยนตัวละคร/จำนวนเฟรม/โหมดขยับ/โหมดลาก แก้ตรงนี้ที่เดียว
+       (รายการตัวเลือกทั้งหมดอยู่หัวไฟล์ js/mascot_talk.js ข้อ 2)
+       ข้อความพูดอ่านจาก DAY_CONFIG[id]  → ถ้าเปลี่ยน id เป็นตัวอื่น ให้เพิ่ม DAY_CONFIG.<id> หรือใส่ linesKey:'jade' */
+    var MASCOT_OPTS = {
+      id: 'jade', name: 'เจด',
+      frames: DAY_CONFIG.jade.frames.slice(),
+      sequence: DAY_CONFIG.jade.sequence.map(function (frame) { return frame.slice(); }),
+      animate: 'talk',          // 'talk' ขยับตอนพูด | 'auto' ขยับวนเอง | 'click' คลิกแล้วขยับ | 'off'
+      drag: 'off',              // 'off' | 'free' (ลากไปวางที่ไหนก็ได้) | 'read' (ลากไปวางบนประโยคให้อ่าน · ต้องตั้ง MascotTalk.settings.units)
+      autoIntro: true,           // เปิดหน้าแล้วแนะนำตัว + อธิบายเกมเอง
+      hideOn: ['screen-game'],   // ซ่อนตอนเล่น เพื่อไม่บังเกม
+      position: 'bottom-right',
+      size: 'clamp(100px, 20vw, 150px)',
+      perScreen: { 'screen-summary': { read: '#summary-message' } }   // แตะเจดหน้าสรุป = อ่านข้อความสรุป · หน้าอื่น = อธิบายวิธีเล่นซ้ำ
+    };
+
+    MascotTalk.create(MASCOT_OPTS);
+  })();
+  </script>
 
     <!-- ============================================================ -->
-    <!-- MAIN APPLICATION LOGIC (v1.6.3)                              -->
+    <!-- MAIN APPLICATION LOGIC (v1.39.0)                             -->
     <!-- ============================================================ -->
     <script>
+        /* ============================================================
+           🎮 PacedGoNoGo — ตัวคุมจังหวะเกมแบบ "รอผึ้งทำท่าจบก่อนไปข้อต่อไป"
+           - แตะ → จับเวลาหยุดทันที → ผึ้งม้วนตัวหนี (กบจริง) / ผึ้งตก (กบหิน) → แอนิเมชันจบ
+             → พักสั้น ๆ → ข้อถัดไป (จับเวลาเริ่มใหม่)
+           - ไม่แตะ → หมดเวลา → พักสั้น ๆ → ข้อถัดไป
+           ============================================================ */
         (async function() {
             'use strict';
             const $ = sel => document.querySelector(sel);
@@ -751,9 +784,9 @@ render();
             let game = null;
             let effectiveConfig = null;
             let skipPractice = false;
-            let pendingEarly = 0;
-            let gapAt = 0;
-            let earlyBusy = false;
+            let pendingEarly = 0;     // v1.4.0: แตะตอนยังไม่มีกบ สะสมไว้ให้ข้อถัดไป
+            let gapAt = 0;            // เวลาเริ่มช่วงพักล่าสุด
+            let earlyBusy = false;    // กันท่า/เสียงซ้อนกัน
 
             /* ปิดปุ่มเริ่มไว้ก่อนเสมอ · Config/ข้อความไม่ครบ = แจ้ง error และหยุด */
             const startBtn = $('#btn-start-game');
@@ -865,15 +898,15 @@ render();
             const dayAssets = {};
             dayAssets[window.DAY_CONFIG.theme] = window.DAY_CONFIG.assets;
             const PACE = {
-                stimulusMs: LEVEL.stimulusMs,
-                gapMs: 1000,                    // default ก่อน onGap จะ set ค่าใหม่ (0.8–2.5s)
-                maxReactionMs: 4500,
+                stimulusMs: LEVEL.stimulusMs,   // เวลาให้ตัดสินใจต่อปลาหนึ่งตัว (หยุดทันทีที่แตะ)
+                gapMs: null,                    // game.onGap กำหนดช่วงรอ 800–2500 ms ก่อนเริ่มข้อถัดไป
+                maxReactionMs: 4500,            // เวลาสูงสุดที่รอแอนิเมชันแมว (กันค้าง)
                 signalDelayMs: LEVEL.signalDelayMs,
                 goRun: LEVEL.goRun,
                 practice: LEVEL.practice,
-                waitReaction: function(cb) { setTimeout(cb, 1500); }
+                waitReaction: function(cb) { setTimeout(cb, 1500); }   // รอท่าผึ้งจบ
             };
-            (function applyLevelDefaults() {
+            (function applyLevelDefaults() {  // การ์ดระดับสำหรับผู้ปกครองถูกนำออกจากหน้าเด็กแล้ว
                 const dnaBox = document.getElementById('enableDna');
                 if (dnaBox) dnaBox.checked = !!LEVEL.dnaMusic;
             })();
@@ -881,6 +914,7 @@ render();
             function showScreen(name) {
                 const wasSummary = !!(screens.summary && screens.summary.classList.contains('active'));
                 Object.keys(screens).forEach(k => screens[k].classList.toggle('active', k === name));
+                /* ออกจากหน้าสรุป → ให้ไฟล์ของ Student ล้างของที่ค้าง (js/gonogo_day4_play.js) */
                 if (wasSummary && name !== 'summary' && typeof window.runPlayground === 'function') {
                     window.runPlayground('onLeaveSummary', { container: $('#summary-cat'), hint: $('#feed-hint') });
                 }
@@ -896,6 +930,7 @@ render();
                 try {
                     if (!dayAssets[window.DAY_CONFIG.theme]) throw new Error('[Day 4] ไม่มีรายการรูปสำหรับ theme=' + window.DAY_CONFIG.theme);
 
+                    /* Runtime config มาจาก Edge Function; ข้อความ/Spec/Assets มาจาก Day 4 Config */
                     const config = Object.assign({}, window.DAY_CONFIG, {
                         goCount: LEVEL.goCount,
                         nogoCount: LEVEL.nogoCount,
@@ -941,7 +976,8 @@ render();
                     game.onStimulusShow = function(stimulusType) {
                         $('#stimulus-container').classList.add('show');
                         $('#bee-tap').classList.add('frog-on');
-                        window.beeSound('signal');
+                        window.beeSound('signal');   // เสียงเดียวกันทั้งกบจริงและกบหิน
+                        /* ข้อซ้อมบอกเฉลยได้ · ข้อเล่นจริงให้เด็กแยกเอง */
                         $('#game-status').textContent = game.blockType !== 'practice' ? '👀 ดูกบให้ดี...'
                             : (stimulusType === 'go' ? '🐸 กบจริง แตะผึ้ง' : '🪨 กบหิน ห้ามแตะ');
                     };
@@ -953,18 +989,19 @@ render();
                     };
 
                     game.onTrialEnd = function(outcome, trial, early) {
+                        /* v1.4.0: ผูกการแตะก่อนกบโผล่ (ช่วงพักที่ผ่านมา) เข้ากับ record ของข้อนี้ */
                         if (game && game._record_) game._record_.early_taps = pendingEarly;
                         pendingEarly = 0;
 
-                        /* ✅ [v1.6.3] FIX: ใช้ game.pace.gapMs (ไม่ใช่ PACE.gapMs — sessionPace เป็น copy · ค่า null ถ้าไม่แก้) */
-                        if (game && game._record_) game._record_.foreperiod_ms = game.currentIndex === 0 ? null : game.pace.gapMs;
+                        if (game && game._record_) game._record_.foreperiod_ms = game.currentIndex === 0 ? null : PACE.gapMs;
 
                         $('#stimulus-container').classList.remove('show');
                         $('#bee-tap').classList.remove('frog-on');
                         $('#bee-tap').classList.remove('signal-on');
+                        /* แตะกบหินทั้งก่อนและหลังสัญญาณ ผึ้งตก · กบจริงหลังสัญญาณ ผึ้งม้วนตัว */
                         if (outcome === 'hit') { beeRoll(); window.beeSound('go'); }
                         if (outcome === 'false_alarm') { beeFall(); window.beeSound('nogo'); }
-                        if (outcome === 'miss') { earlyBusy = true; setTimeout(function() { earlyBusy = false; }, 800); beeShakeX(); window.beeSound('miss'); }
+                        if (outcome === 'miss') { earlyBusy = true; setTimeout(function() { earlyBusy = false; }, 800); beeShakeX(); window.beeSound('miss'); }   /* กบจริงแต่ไม่แตะ = แตะไม่ทัน */
                         if (early && outcome !== 'false_alarm') { $('#game-status').textContent = '✋ รอสัญญาณก่อนนะ'; return; }
                         const msg = {
                             hit: T('trialHit'),
@@ -975,11 +1012,11 @@ render();
                         if (msg) $('#game-status').textContent = msg;
                     };
 
-                    /* ช่วงพักระหว่างข้อ: ซ่อนปลาเดิม · ✅ FIX: set game.pace.gapMs (ไม่ใช่ PACE.gapMs) */
+                    /* ช่วงพักระหว่างข้อ: ซ่อนปลาเดิม (ยังคงพื้นที่ไว้ไม่ให้เลย์เอาต์ขยับ) */
                     game.onGap = function() {
                         gapAt = Date.now();
                         const img = $('#stimulus-container img');
-                        game.pace.gapMs = 800 + Math.round(Math.random() * 1700); // 0.8–2.5 วินาที
+                        PACE.gapMs = 800 + Math.round(Math.random() * 1700); // 0.8–2.5 วินาที
                         if (img) img.style.visibility = 'hidden';
                     };
 
@@ -1075,19 +1112,15 @@ render();
 
                 const accuracy = Math.round(summary.overall_accuracy * 100);
                 $('#stat-accuracy').textContent = accuracy + '%';
-
-                /* คะแนนแบบ ได้ / ทั้งหมด เหมือนหน้ารายงาน + บรรทัดอธิบาย */
+              
+                /* คะแนนแบบ ได้ / ทั้งหมด เหมือนหน้ารายงาน + บรรทัดอธิบายให้ชัดว่า "พลาด" หมายถึงอะไรในแต่ละฝั่ง */
                 const nHit = summary.hits, nMiss = summary.misses, nCR = summary.correct_rejections, nFA = summary.false_alarms;
-                const nPrem = game.trialLog.filter(function(t) { return t.premature === true; }).length;
+                const nPrem = game.trialLog.filter(function(t) { return t.premature === true; }).length;   /* Go ที่แตะก่อนสัญญาณ: ไม่ใช่ hit/miss แต่ต้องอยู่ในตัวหาร */
                 $('#stat-go').textContent = nHit + ' / ' + (nHit + nMiss + nPrem);
                 $('#stat-nogo').textContent = nCR + ' / ' + (nCR + nFA);
+                /* v1.2.1: แสดงทุกสถานะ ทีละบรรทัด · No-Go ที่แตะก่อนสัญญาณ = false_alarm ที่มี before_signal (engine ไม่นับเป็น premature) */
                 const nFAearly = game.trialLog.filter(function(t) { return t.outcome === 'false_alarm' && t.before_signal === true; }).length;
-
-                /* ✅ [v1.6.3] sd มาจาก gonogo_engine.js v1.4.3 (GONOGO_SD) — ไม่ประกาศ local · fail-fast */
-                if (typeof window.GONOGO_SD !== 'function') {
-                    throw new Error('[Day4] ไม่พบ GONOGO_SD — ตรวจสอบว่า gonogo_engine.js?v=1.4.3 โหลดสำเร็จ');
-                }
-                const sd = window.GONOGO_SD;
+                const sd = function(cls, text) { return '<span class="sd ' + cls + '">' + text + '</span>'; };
 
                 $('#stat-go-detail').innerHTML =
                     sd('', '✅ ช่วยผึ้งได้ ' + nHit + ' ครั้ง') +
@@ -1096,15 +1129,16 @@ render();
                 $('#stat-nogo-detail').innerHTML =
                     sd('', '✅ ไม่แตะกบหิน ' + nCR + ' ครั้ง') +
                     sd(nFA ? 'bad' : '', '🚨 พลาดไปแตะ ' + nFA + ' ครั้ง');
-
+               
                 const sumTitle = document.querySelector('#screen-summary .summary-card h2');
+                /* ชื่อตอนจบตามคะแนน: 100 = ดีที่สุด · 51–99 = ดี · 1–50 = ไม่ดี · 0 = แย่ที่สุด */
                 const endingTitle = accuracy >= 100 ? T('endingBest') : accuracy > 50 ? T('endingGood') : accuracy > 0 ? T('endingBad') : T('endingWorst');
                 if (sumTitle) { sumTitle.textContent = endingTitle; sumTitle.dataset.normal = endingTitle; }
                 $('#summary-message').textContent = accuracy >= 100 ? T('summaryPerfect') : summaryMessage(accuracy);
-
+                
                 const lvDone = $('#summary-level');
                 if (lvDone) lvDone.textContent = LEVEL.icon + ' Level ' + LEVEL.id + ' · ' + LEVEL.name + ' — บทเรียนที่ ' + LEVEL.lesson + ' / ' + LEVEL.lessons;
-
+                
                 const sumCat = $('#summary-cat'); if (sumCat) sumCat.innerHTML = '';
                 const feedHint = $('#feed-hint');
                 if (feedHint) { feedHint.style.display = 'none'; feedHint.textContent = ''; }
@@ -1116,12 +1150,19 @@ render();
                     const jade = MascotTalk.get('jade');
                     const summaryElement = $('#summary-message');
                     const summaryText = summaryElement ? summaryElement.textContent : null;
-                    if (!summaryText || !summaryText.trim()) return;
-                    if (jade) jade.say(summaryText);
+                    if (!summaryText || !summaryText.trim()) {
+                        console.error('[Day 4] ข้อความสรุปหาย จึงไม่สั่งเจดอ่านข้อความ');
+                        return;
+                    }
+                    if (!jade) {
+                        console.error('[Day 4] ไม่พบ Jade mascot');
+                        return;
+                    }
+                    jade.say(summaryText);
                 }, 300);
 
-                /* จุดให้ Student แต่งเติมหน้าสรุป (js/gonogo_day4_play.js) */
-                if (typeof window.runPlayground === 'function') {
+                /* จุดให้ Student แต่งเติมหน้าสรุป (js/gonogo_day4_play.js) · เรียกหลังบันทึกผลแล้ว · ไม่เรียกระหว่างเล่น · error ไม่กระทบเกม */
+                if (locallySaved && typeof window.runPlayground === 'function') {
                     window.runPlayground('onSummary', { accuracy: accuracy, summary: summary, container: $('#summary-cat'), hint: $('#feed-hint') });
                 }
             }
@@ -1140,59 +1181,56 @@ render();
                 btnSkipPractice.addEventListener('click', function(e) {
                     e.preventDefault();
                     skipPractice = true;
+                    
+                    // Show start-main screen and show btn-start-main (triggers Jade automatically)
                     showScreen('game');
                     $('#trial-counter').textContent = 'ซ้อมเสร็จแล้ว';
                     $('#game-status').textContent = 'ต่อไปเล่นจริง พร้อมแล้วกดปุ่มได้เลย';
-                    $('#btn-start-main').style.display = '';
+                    $('#btn-start-main').style.display = ''; // triggers gonogo_ui.js Mascot popup!
                 });
             }
 
             $('#btn-breathing-instruction').addEventListener('click', openBreathingTrainer);
+
             $('#btn-breathing-summary').addEventListener('click', openBreathingTrainer);
 
             $('#btn-replay').addEventListener('click', () => {
                 if (game) { game.stop(); game = null; }
                 window.isGameRunning = false;
                 forceStopAllMusic();
+                beeReset();
+                $('#bee-tap').classList.remove('frog-on');
                 showScreen('instruction');
             });
 
+            /* ส่งวันของ runtime ให้ explore.html (เลือก HOME / MISSION_ID) */
             const goExplore = () => { window.location.href = 'explore.html?v=2.3.0&day=' + encodeURIComponent(DAY_ID); };
             $('#btn-explore').addEventListener('click', goExplore);
             $('#btn-explore-summary').addEventListener('click', goExplore);
             $('#btn-view-report').addEventListener('click', () => window.open('../../../hub/parent_dashboard.html?v=0.3.0', '_blank'));
             $('#btn-view-report-summary').addEventListener('click', () => window.open('../../../hub/parent_dashboard.html?v=0.3.0', '_blank'));
 
-            /* ============================================================
-               ✅ [v1.6.3] Custom input handler — #stimulus-container มี pointer-events: none
-               - #bee-tap capture handler → handleTap (stopPropagation กัน bindInput ซ้ำ)
-               - engine's bindInput → handleOffTarget (สำหรับ taps นอก #bee-tap)
-               - document capture → นับ pendingEarly (แตะช่วง gap ก่อนกบโผล่)
-               ============================================================ */
-            const beeTap = document.getElementById('bee-tap');
-            if (beeTap) {
-                beeTap.addEventListener('pointerdown', function(e) {
-                    const g = game;
-                    if (!g || !g.isRunning || e.button !== 0) return;
-                    if (e.target.closest('#btn-start-main')) return;
-                    e.preventDefault();
-                    e.stopPropagation();
-                    g.handleTap();
-                }, { capture: true });
-            }
-
-            /* ✅ Engine's bindInput — สำหรับ off-target taps (นอก #bee-tap) */
-            PacedGoNoGo.bindInput(() => game);
-
-            /* ✅ นับ pendingEarly — แตะที่ไหนก็ได้ตอน state === 'gap' (ก่อนกบโผล่ของข้อถัดไป) */
-            document.addEventListener('pointerdown', function(e) {
-                if (!game || !game.isRunning || e.button !== 0) return;
-                if (e.target.closest('#btn-start-main')) return;
-                if (game.state === 'gap') pendingEarly++;
-            }, { capture: true });
+            /* ✅ แตะที่ตัวผึ้ง: ส่งให้เกม (เกมจะรับเฉพาะตอนรอคำตอบ จึงไม่นับแตะซ้ำระหว่างผึ้งทำท่า) */
+            $('#bee-tap').addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (!game || !game.isRunning) return;
+                /* v1.4.0: ช่วงพัก = ยังไม่มีกบ → แตะก่อนกบโผล่ (ผึ้งสั่นขึ้น-ลง) ไม่นับเป็นการตอบของข้อใด */
+                if (game.state === 'gap') {
+                    if (Date.now() - gapAt < 400) return;   /* แตะช้าหลังกบหาย ได้ท่า miss ไปแล้ว */
+                    pendingEarly++;
+                    if (!earlyBusy) {
+                        earlyBusy = true; setTimeout(function() { earlyBusy = false; }, 800);
+                        beeShakeY(); window.beeSound('early');
+                        $('#game-status').textContent = '✋ รอกบโผล่ก่อนนะ';
+                    }
+                    return;
+                }
+                game.handleTap();
+            });
 
             $('#btn-start-main').addEventListener('click', function() {
                 this.style.display = 'none';
+                pendingEarly = 0;
                 if (skipPractice) {
                     startGame();
                 } else {
@@ -1200,11 +1238,15 @@ render();
                 }
             });
 
+            $('#screen-game').addEventListener('click', function(e) {
+                if (game && !e.target.closest('#bee-tap, #btn-start-main')) game.handleOffTarget();
+            });
+
             showScreen('instruction');
             $('#version-badge').textContent = 'v' + window.GONOGO_RUNTIME.version + ' · pointer';
+
         })();
     </script>
-
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_ui.js?v=1.5.0" onerror="handleScriptError(this.src, this)"></script>
-</body>
+  <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_ui.js?v=1.5.0"></script>
+  </body>
 </html>
