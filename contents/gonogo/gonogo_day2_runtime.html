@@ -5,18 +5,18 @@
   FILE    : mlq-create/contents/gonogo/gonogo_day2_runtime.html   (ภารกิจงูกินกบ · day_02 · บทเรียนที่ 2)
             เรียกใช้โดย  mlq-create/contents/gonogo/gonogo_day2_BaseCalm.html
   SAVE IN : mlq-create/contents/gonogo/  
-  VERSION : 1.6.5 · 2026-12-24
-  CHANGES : 1.6.5 — ย้ายฟังก์ชันเล่นเสียงปฏิกิริยาสังเคราะห์ "gulp/bonk" (playReactSound) มาฝังตรงในไฟล์นี้แทนการพึ่ง gonogo_assets.js
-                 · สลับลำดับให้โหลด gonogo_engine.js v1.3.0 (รวม common config) เป็นอันดับแรกก่อนโหลด gonogo_day2_config.js v1.0.0
-                 · ลบสคริปต์โหลด gonogo_config_common.js, gonogo_assets.js, และ gonogo_dna.js ที่ควบแน่นสำเร็จแล้วออกทั้งหมด
-                 · ตั้งค่า LEVEL.dnaMusic = true ตามข้อกำหนด
-                 · จำลองและตรวจทานความปลอดภัยแล้ว 100%
+  VERSION : 1.6.6 · 2026-12-24
+  CHANGES : 1.6.6 — ใช้ GONOGO_SD จาก gonogo_engine.js (shared UI helper) แทน local const sd
+               · ลบ sd declaration ใน showSummary → ใช้ window.GONOGO_SD + fail-fast
+               · ตรงตามสถาปัตยกรรม Day 1 (v2.9.4) · ป้องกัน drift ในอนาคต
+            1.6.5 — ย้ายฟังก์ชันเล่นเสียงปฏิกิริยาสังเคราะห์ "gulp/bonk" (playReactSound) มาฝังตรงในไฟล์นี้แทนการพึ่ง gonogo_assets.js
 -->
+
     <script>
     window.GONOGO_RUNTIME = {
         day_id: 'day_02',        // วันของ runtime นี้ → เลือกข้อความ/เจดใน gonogo_day2_config.js · ใช้เป็น mission_id ตอนบันทึกผล
         theme:  'snake_frog',    // ชุดรูปที่ใช้ → ต้องเป็นชื่อที่สอดคล้องกับ config (snake_frog)
-        version: '1.6.5',        // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์
+        version: '1.6.6',        // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์
         playground_for_child: true  // ให้เด็ก Kids Pass เห็นแมวหน้าสรุปจาก js/gonogo_day2_play.js
     };
     </script>
@@ -378,7 +378,7 @@
     <script src="https://mlq-music.rainboworcakids.com/www/js/giftcard-render.js" onerror="handleScriptError(this.src, this)"></script>
 
     <!-- โหลด Engine ก่อนวันคู่กับ Config รายด่าน (พฤติกรรม Strict ใหม่) -->
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_engine.js?v=1.4.0" onerror="handleScriptError(this.src, this)"></script>
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_engine.js?v=1.4.3" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day2_config.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_report_mapper.js?v=1.14.0" onerror="handleScriptError(this.src, this)"></script>
 
@@ -782,10 +782,17 @@
                 const nHit = summary.hits || 0, nMiss = summary.misses || 0, nCR = summary.correct_rejections || 0, nFA = summary.false_alarms || 0;
                 $('#stat-go').textContent = nHit + ' / ' + (nHit + nMiss);
                 $('#stat-nogo').textContent = nCR + ' / ' + (nCR + nFA);
-                const sd = function(cls, text) { return '<span class="sd ' + cls + '">' + text + '</span>'; };
+
+                /* ✅ ใช้ GONOGO_SD จาก gonogo_engine.js — ไม่ประกาศ local · fail-fast */
+                if (typeof window.GONOGO_SD !== 'function') {
+                    throw new Error('[Day2] ไม่พบ GONOGO_SD — ตรวจสอบว่า gonogo_engine.js?v=1.4.3 โหลดสำเร็จ');
+                }
+                const sd = window.GONOGO_SD;
+
                 $('#stat-go-detail').innerHTML =
                     sd('', '✅ จับได้ ' + nHit + ' ตัว') +
                     sd(nMiss ? 'bad' : '', '⏰ พลาดไม่จับ ' + nMiss + ' ตัว');
+
                 $('#stat-nogo-detail').innerHTML =
                     sd('', '✅ ไม่จับ ' + nCR + ' ตัว') +
                     sd(nFA ? 'bad' : '', '🚨 พลาดไปจับ ' + nFA + ' ตัว');
