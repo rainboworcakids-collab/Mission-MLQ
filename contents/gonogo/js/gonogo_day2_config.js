@@ -22,7 +22,6 @@
   if (runtime.theme !== 'snake_frog') throw new Error('[Day 2 Config] theme ต้องเป็น snake_frog');
   if (w.DAY_CONFIG) throw new Error('[Day 2 Config] พบ DAY_CONFIG ก่อนโหลด Day 2 Config');
 
-/*
   var spec = Object.freeze({
     day: 2,
     day_id: 'day_02',
@@ -34,9 +33,7 @@
     primary_skill_name: 'Pattern Interrupt',
     secondary_skills: null,
     task: 'แตะกบจริง (Go) ต่อเนื่อง แล้วหยุดเมื่อกบหิน (No-Go) แทรกเข้ามา',
-    totalTrials: 30
   });
-*/
 
   function list(kind) {
     return Object.freeze([1, 2, 3, 4, 5].map(function (n) {
