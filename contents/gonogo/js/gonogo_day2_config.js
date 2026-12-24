@@ -16,7 +16,7 @@
   var runtime = w.GONOGO_RUNTIME;
 
   if (!common) {
-    throw new Error('[Day 1 Config] ไม่พบ GONOGO_CONFIG_COMMON — ตรวจสอบว่า gonogo_engine.js โหลดสำเร็จ');
+    throw new Error('[Day 2 Config] ไม่พบ GONOGO_CONFIG_COMMON — ตรวจสอบว่า gonogo_engine.js โหลดสำเร็จ');
   }
   if (!runtime || runtime.day_id !== 'day_02') throw new Error('[Day 2 Config] GONOGO_RUNTIME.day_id ต้องเป็น day_02');
   if (runtime.theme !== 'snake_frog') throw new Error('[Day 2 Config] theme ต้องเป็น snake_frog');
