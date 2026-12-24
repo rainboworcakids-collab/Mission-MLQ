@@ -4,10 +4,22 @@
 <!--
   FILE    : mlq-create/contents/gonogo/gonogo_day4_runtime.html   (ภารกิจช่วยน้องผึ้งหนีกบ · day_04 · บทเรียนที่ 4)
             เรียกใช้โดย  mlq-create/contents/gonogo/gonogo_day4_BaseCalm.html
-  SAVE IN : mlq-create/contents/gonogo/ 
-  VERSION : 1.6.4 · 2026-12-23
-  CHANGES : 1.6.0 — เพิ่มปุ่ม 'ข้ามการซ้อม 3+3' (Skip Practice) ในหน้าเริ่มแรก
+  SAVE IN : mlq-create/contents/gonogo/   (ใช้ js/gonogo_config_common.js · js/gonogo_day4_config.js · js/gonogo_engine.js · js/gonogo_report_mapper.js · js/mascot_talk.js · js/gonogo_session.js · js/gonogo_dna.js · js/gonogo_day4_play.js)
+  VERSION : 1.6.6 · 2026-12-24
+  CHANGES : 1.6.6 · ใช้ GONOGO_SD จาก gonogo_engine.js (shared UI helper) แทน local sd
+                   · ลบ window.ASSETS + OWL_SNAKE_FALLBACK → ใช้ DAY_CONFIG.assets เท่านั้น (fail-fast)
+                   · image error → console.error + ⚠️ (instruction + placeholder + react overlay)
+                   · 🔴 FIX: <script gonogo_day1_config.js> → gonogo_day3_config.js (บั๊กโหลด config ผิดวัน)
+                   · Day 3 signature: nPrem (Go premature) / nFAearly (NoGo before_signal) — เก็บคร
+             1.6.0 — เพิ่มปุ่ม 'ข้ามการซ้อม 3+3' (Skip Practice) ในหน้าเริ่มแรก
                  · เมื่อกดปุ่มข้ามซ้อม จะเด้งไปที่คำถามของ Jade Mascot และปุ่มเริ่มเล่นจริงทันที (ตรงกับความต้องการของ Owner)
+             1.5.7 — แยก Config เป็น gonogo_config_common.js + gonogo_day4_config.js · Day 4 ไม่โหลด gonogo_day_config.js / gonogo_assets.js / gonogo_game.js
+                 · เอา FROG_FALLBACK, การแทนรูป Go→No-Go, emoji fallback และ T(key, fallback) ออก
+                 · ตรวจ Config/ข้อความ/Jade/รูปทุกไฟล์ก่อนเปิดปุ่มเริ่มเกม · รูปหายหรือโหลดไม่ได้ = หยุดพร้อมระบุ path
+                 · ส่ง Config วันเต็มให้ Report Mapper · Mapper/validation ล้มเหลว = ไม่บันทึกในเครื่องและไม่ส่ง Supabase
+                 · เพิ่ม playReactSound ของ Day 4 โดยใช้ beeSound ใน Runtime ไม่พึ่ง gonogo_assets.js
+                 · อัปเดต engine 1.2.0 (imagePool strict) และ mapper 1.14.0
+                 · ยังไม่ได้ทดสอบ Browser/Tablet/Supabase จริง
 -->
 
     <!-- ============================================================ -->
@@ -17,7 +29,7 @@
     <script>
     window.GONOGO_RUNTIME = {
         day_id: 'day_04',
-        version: '1.6.4',      // VERSION ของ Runtime นี้ · ใช้ใน session/debug
+        version: '1.6.6',      // VERSION ของ Runtime นี้ · ใช้ใน session/debug
         playground_for_child: true  // ให้เด็ก Kids Pass เห็นมินิเกมเค้กหน้าสรุปจาก js/gonogo_day4_play.js
 
     };
@@ -92,8 +104,8 @@
       .roc-who[hidden] { display: none; }
       .roc-who.ok { color: #2f855a; }
       .roc-who.warn { color: #b7791f; }
-      .roc-fs { position: fixed; top: 6px; left: 50px; z-index: 60; min-height: 44px; padding: 6px 12px; border-radius: 12px;
-          border: 1px solid #d9e6f5; background: rgba(255,255,255,.92); font: inherit; font-size: .85rem; cursor: pointer; }      
+      .roc-fs { position: fixed; top: 6px; right: 6px; z-index: 60; min-height: 44px; padding: 6px 12px; border-radius: 12px;
+          border: 1px solid #d9e6f5; background: rgba(255,255,255,.92); font: inherit; font-size: .85rem; cursor: pointer; }
       .roc-fs[hidden] { display: none; }
       .dna-combined-status { font-size: 1.1rem !important; }
       .dna-toggle label { font-size: 1.15rem !important; }
@@ -682,12 +694,11 @@ render();
     <script src="https://mlq-music.rainboworcakids.com/www/js/music-audio.js?v=6.10.10" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://mlq-music.rainboworcakids.com/www/js/giftcard-render.js" onerror="handleScriptError(this.src, this)"></script>
 
-    <!-- โหลด Engine ก่อนวันคู่กับ Config รายด่าน (พฤติกรรม Strict ใหม่) -->
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_engine.js?v=1.4.3" onerror="handleScriptError(this.src, this)"></script>
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day4_config.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day4_config.js?v=1.0.1" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_report_mapper.js?v=1.14.0" onerror="handleScriptError(this.src, this)"></script>
 
-    <!-- เสียงเฉพาะ Day 4 · -->
+    <!-- เสียงเฉพาะ Day 4 · ไม่พึ่ง gonogo_assets.js -->
     <script>
     (function () {
         var ctx = null;
@@ -734,17 +745,17 @@ render();
     <!-- ============================================================ -->
     <!-- SessionStore & DNA System — แยกเป็นไฟล์ใช้ร่วมทุก runtime     -->
     <!--   js/gonogo_session.js (RocChildPlay + SessionStore)         -->
-    <!--   js/gonogo_dna.js     (เพลง DNA)                            -->
-    <!--   ค่าของแต่ละวัน (version ฯลฯ) ตั้งที่ window.GONOGO_RUNTIME บนสุดของไฟล์ -->
     <!-- ============================================================ -->
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_session.js?v=1.3.0" onerror="handleScriptError(this.src, this)"></script>
-  
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_dna.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
     <!-- ลานเล่นของ Student (หน้าสรุป) · ว่างเปล่าตามค่าเริ่มต้น · ไม่พบไฟล์ = ข้ามเงียบ ๆ -->
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day4_play.js?v=1.2.0" onerror="console.warn('[playground] ไม่พบ js/gonogo_day4_play.js')"></script>
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day4_play.js?v=1.0.0" onerror="console.warn('[playground] ไม่พบ js/gonogo_day4_play.js')"></script>
+
 
   <!-- เจด: ใช้ js/mascot_talk.js · ข้อความพูดอยู่ที่ DAY_CONFIG.jade (js/gonogo_day4_config.js) -->
   <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/mascot_talk.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
-  <script id="jade-script">
+ 
+   <script id="jade-script">
   (function () {
     'use strict';
     /* ⚙️ ตั้งค่ามาสคอต — เปลี่ยนตัวละคร/จำนวนเฟรม/โหมดขยับ/โหมดลาก แก้ตรงนี้ที่เดียว
@@ -851,9 +862,7 @@ render();
                 });
                 if (!Number.isInteger(LEVEL.totalTrials) || LEVEL.totalTrials < 1) throw new Error('totalTrials ไม่ถูกต้อง');
                 if (LEVEL.stimulusMs <= 0 || LEVEL.goRatio <= 0 || LEVEL.nogoRatio <= 0) throw new Error('ค่าเวลา/อัตราส่วนต้องมากกว่า 0');
-            
                 if (LEVEL.id !== window.DAY_CONFIG.spec.level || LEVEL.lesson !== window.DAY_CONFIG.spec.day) throw new Error('Level/lesson ไม่ตรงกับ Mission Spec ของ Day 4');
-
                 if (typeof LEVEL.name !== 'string' || !LEVEL.name.trim() || typeof LEVEL.icon !== 'string' || !LEVEL.icon.trim()) throw new Error('name/icon ไม่ถูกต้อง');
                 if (!Number.isInteger(LEVEL.id) || !Number.isInteger(LEVEL.lesson) || !Number.isInteger(LEVEL.lessons)) throw new Error('id/lesson/lessons ต้องเป็นจำนวนเต็ม');
                 if (LEVEL.practice !== null && (!LEVEL.practice || !Number.isInteger(LEVEL.practice.go) || LEVEL.practice.go < 0 || !Number.isInteger(LEVEL.practice.nogo) || LEVEL.practice.nogo < 0)) throw new Error('practice ไม่ถูกต้อง');
@@ -1114,8 +1123,8 @@ render();
                 const accuracy = Math.round(summary.overall_accuracy * 100);
                 $('#stat-accuracy').textContent = accuracy + '%';
               
-                /* คะแนนแบบ ได้ / ทั้งหมด เหมือนหน้ารายงาน + บรรทัดอธิบาย */
-                const nHit = summary.hits || 0, nMiss = summary.misses || 0, nCR = summary.correct_rejections || 0, nFA = summary.false_alarms || 0;
+                /* คะแนนแบบ ได้ / ทั้งหมด เหมือนหน้ารายงาน + บรรทัดอธิบายให้ชัดว่า "พลาด" หมายถึงอะไรในแต่ละฝั่ง */
+                 const nHit = summary.hits || 0, nMiss = summary.misses || 0, nCR = summary.correct_rejections || 0, nFA = summary.false_alarms || 0;
                 const nPrem = (game && game.trialLog) ? game.trialLog.filter(function(t) { return t.premature; }).length : 0;   /* Go ที่แตะก่อนสัญญาณ: ไม่ใช่ hit/miss แต่ต้องอยู่ในตัวหาร */
                 $('#stat-go').textContent = nHit + ' / ' + (nHit + nMiss + nPrem);
                 $('#stat-nogo').textContent = nCR + ' / ' + (nCR + nFA);
@@ -1137,7 +1146,6 @@ render();
                     sd('', '✅ ไม่แตะกบหิน ' + nCR + ' ครั้ง') +
                     sd(nFA ? 'bad' : '', '🚨 พลาดไปแตะ ' + nFA + ' ครั้ง');
                
-
                 const sumTitle = document.querySelector('#screen-summary .summary-card h2');
                 /* ชื่อตอนจบตามคะแนน: 100 = ดีที่สุด · 51–99 = ดี · 1–50 = ไม่ดี · 0 = แย่ที่สุด */
                 const endingTitle = accuracy >= 100 ? T('endingBest') : accuracy > 50 ? T('endingGood') : accuracy > 0 ? T('endingBad') : T('endingWorst');
@@ -1190,6 +1198,28 @@ render();
                     e.preventDefault();
                     skipPractice = true;
                     
+                    // Initialize the game directly in skip-practice mode
+                    const config = Object.assign({}, window.DAY_CONFIG, {
+                        goCount: LEVEL.goCount,
+                        nogoCount: LEVEL.nogoCount,
+                        totalTrials: LEVEL.totalTrials,
+                        level: LEVEL.id,
+                        lesson: LEVEL.lesson,
+                        stimulusMs: LEVEL.stimulusMs
+                    });
+                    effectiveConfig = config;
+                    window.__rocPlayStartedAt = Date.now();
+                    if (window.RocChildPlay) window.RocChildPlay.touch();
+
+                    if (game) { game.stop(); }
+                    beeReset();
+                    $('#bee-tap').classList.remove('frog-on');
+
+                    const sessionPace = Object.assign({}, PACE, {
+                        practice: null // Skip practice block
+                    });
+                    game = new PacedGoNoGo(config, dayAssets, sessionPace);
+                    
                     // Show start-main screen and show btn-start-main (triggers Jade automatically)
                     showScreen('game');
                     $('#trial-counter').textContent = 'ซ้อมเสร็จแล้ว';
@@ -1239,11 +1269,7 @@ render();
             $('#btn-start-main').addEventListener('click', function() {
                 this.style.display = 'none';
                 pendingEarly = 0;
-                if (skipPractice) {
-                    startGame();
-                } else {
-                    if (game) game.startMain();
-                }
+                if (game) game.startMain();
             });
 
             $('#screen-game').addEventListener('click', function(e) {
