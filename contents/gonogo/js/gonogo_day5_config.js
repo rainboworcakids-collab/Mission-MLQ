@@ -44,7 +44,7 @@
      ชื่อไฟล์ตามลำดับ _01 ถึง _05 เพื่อให้ runtime สุ่มเลือกภาพได้ */
   function list(kind) {
     return Object.freeze([1, 2, 3, 4, 5].map(function (n) {
-      return 'assets/day_05/' + kind + '/day5_' + kind + '_0' + n + '.png';
+      return 'assets/day_05/' + kind + '/day_05_' + kind + '_0' + n + '.png';
     }));
   }
 
