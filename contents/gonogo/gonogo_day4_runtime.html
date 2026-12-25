@@ -694,7 +694,7 @@ render();
     <script src="https://mlq-music.rainboworcakids.com/www/js/music-audio.js?v=6.10.10" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://mlq-music.rainboworcakids.com/www/js/giftcard-render.js" onerror="handleScriptError(this.src, this)"></script>
 
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_engine.js?v=1.4.3" onerror="handleScriptError(this.src, this)"></script>
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_engine.js?v=1.4.4" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day4_config.js?v=1.0.1" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_report_mapper.js?v=1.14.0" onerror="handleScriptError(this.src, this)"></script>
 
@@ -738,10 +738,6 @@ render();
         document.addEventListener('pointerdown', function () { window.beeSound(''); }, { capture: true, passive: true });
     })();
     </script>
-
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_engine.js?v=1.4.3" onerror="handleScriptError(this.src, this)"></script>
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day4_config.js?v=1.0.1" onerror="handleScriptError(this.src, this)"></script>
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_report_mapper.js?v=1.14.0" onerror="handleScriptError(this.src, this)"></script>
 
     <!-- ============================================================ -->
     <!-- SessionStore & DNA System — แยกเป็นไฟล์ใช้ร่วมทุก runtime     -->
@@ -1142,9 +1138,8 @@ render();
                 /* v1.2.1: แสดงทุกสถานะ ทีละบรรทัด · No-Go ที่แตะก่อนสัญญาณ = false_alarm ที่มี before_signal */
                 const nFAearly = (game && game.trialLog) ? game.trialLog.filter(function(t) { return t.outcome === 'false_alarm' && t.before_signal; }).length : 0;
 
-                /* ✅ [v1.4.3] sd มาจาก gonogo_engine.js v1.4.3 (GONOGO_SD) — ไม่ประกาศ local · fail-fast */
                 if (typeof window.GONOGO_SD !== 'function') {
-                    throw new Error('[Day4] ไม่พบ GONOGO_SD — ตรวจสอบว่า gonogo_engine.js?v=1.4.3 โหลดสำเร็จ');
+                    throw new Error('[Day4] ไม่พบ GONOGO_SD — ตรวจสอบว่า gonogo_engine.js โหลดสำเร็จ');
                 }
                 const sd = window.GONOGO_SD;
 
