@@ -5,8 +5,8 @@
   FILE    : mlq-create/contents/gonogo/gonogo_day5_runtime.html   (ระวังนะ! ของต้องห้ามชวนเล่น · day_05)
             เรียกใช้โดย  mlq-create/contents/gonogo/gonogo_day5_BaseCalm.html
   SAVE IN : mlq-create/contents/gonogo/  
-  VERSION : 1.0.0 · 2026-12-25 (fork จาก Day2 runtime v1.6.6)
-  CHANGES : 1.0.0 — สร้าง Day5 runtime จากโครงสร้าง Day2 runtime
+  VERSION : 1.0.1 · 2026-12-25 (fork จาก Day2 runtime v1.6.6)
+  CHANGES : 1.0.1 — สร้าง Day5 runtime จากโครงสร้าง Day2 runtime
                · เปลี่ยน day_id เป็น day_05 และโหลด gonogo_day5_config.js
                · เปลี่ยนข้อความ/ภาพตัวอย่างเป็น GO อาหาร และ NO-GO วัตถุอันตราย
                · เพิ่มคำเตือนความปลอดภัยและเสียงตอบสนองการ์ตูน GO/NO-GO
@@ -17,7 +17,7 @@
     window.GONOGO_RUNTIME = {
         day_id: 'day_05',        // ใช้เป็น mission_id ตอนบันทึกผล
         theme:  'day_05',    // ใช้ DAY_CONFIG.theme หลังโหลด config
-        version: '1.0.0',        // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์
+        version: '1.0.1',        // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์
         playground_for_child: false  // Day5 ไม่ใช้ playground เฉพาะของ Day2
     };
     </script>
@@ -295,7 +295,7 @@
             <div class="instruction-grid">
                 <div class="instruction-item go">
                     <span class="emoji-big">
-                        <img src="assets/day5/go/day5_go_01.png" alt="อาหาร GO"
+                        <img src="assets/day_05/go/day_05_go_01.png" alt="อาหาร GO"
                          onerror="this.replaceWith(document.createTextNode('🐸'))" />
                     </span>
                     <div class="label" data-cfg="goLabel">GO · แตะได้</div>
@@ -303,7 +303,7 @@
                 </div>
                 <div class="instruction-item nogo">
                     <span class="emoji-big">
-                        <img src="assets/day5/nogo/day5_nogo_01.png" alt="วัตถุอันตราย NO-GO"
+                        <img src="assets/day_05/nogo/day_05_nogo_01.png" alt="วัตถุอันตราย NO-GO"
                          onerror="this.replaceWith(document.createTextNode('☠️'))" />
                     </span>
                     <div class="label" data-cfg="nogoLabel">NO-GO · ห้ามแตะ</div>
