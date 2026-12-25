@@ -104,8 +104,8 @@
     }),
 
     reactAssets: Object.freeze({
-      go: 'assets/day_05/go/day5_go_react.png',
-      nogo: 'assets/day_05/nogo/day5_nogo_react.png'
+      go: 'assets/day_05/go/day_05_go_react.png',
+      nogo: 'assets/day_05/nogo/day_05_nogo_react.png'
     }),
 
     jade: Object.freeze({
