@@ -2,16 +2,15 @@
 <!--
   FILE             : gonogo_day5_BaseCalm.html
   SAVE IN          : mlq-create/contents/gonogo/
-  VERSION          : 0.3.1 · 2026-12-24
-  PREVIOUS VERSION : 0.3.0 · 2026-12-24 (design draft)
-  CHANGES          : 0.3.1 — ปรับโทนสีพื้นหลังเป็น Pastel Red ตามที่กำหนด
-                     (:root, body, .hero, .eyebrow, .subtitle, theme-color,
-                     hero decorative circles) · คงสี GO (เขียว) และ NO-GO (แดง)
-                     ไว้เพื่อแยกสัญญาณสองประเภท · ไม่มีการเปลี่ยนแปลงเนื้อหา
-                     กติกา จำนวน Trials หรือโครงสร้าง Runtime link
-  SOURCE           : Owner-provided Day 5 HTML v0.2.0 and Day 5 image/rule proposal
-                     supplied in the conversation on 2026-12-24; Pastel Red
-                     palette requested 2026-12-24.
+  VERSION          : 0.4.0 · 2026-12-25
+  PREVIOUS VERSION : 0.3.1 · 2026-12-24
+  CHANGES          : 0.4.0 — เปลี่ยนธีม Day 5 เป็น Temptation vs. Self-Control
+                     GO: อาหาร 5 ชนิด (พิซซ่า โดนัท เฟรนช์ฟรายส์ ไอศกรีม ป๊อปคอร์น)
+                     NO-GO: วัตถุอันตราย (ระเบิดมือ ไดนาไมต์ ระเบิดขวด ปืนพก ปืนยาว มีด)
+                     เพิ่มช่องภาพแบบ relative asset path พร้อม emoji fallback · ปรับคำอธิบาย
+                     ด้านความปลอดภัยให้เน้นไม่แตะ/ไม่ตรวจสอบวัตถุจริง · คง 30 Trials,
+                     GO 15 / NO-GO 15, stimulus 1,500 ms และ Runtime URL เดิม
+  SOURCE           : Owner-provided Day 5 HTML v0.2.0 and Owner-provided Day 5 HTML v0.3.1 and Creative Brief supplied 2026-12-25.
   STATUS           : Design draft · image assets and Runtime integration require
                      verification · not browser/device tested.
 -->
@@ -20,7 +19,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fce4e4">
-<title>Day 5 · ระวังนะ อันตราย!</title>
+<title>Day 5 · ระวังนะ! ของต้องห้ามชวนเล่น</title>
 <style>
 :root{
   --ink:#543b3b;
@@ -43,7 +42,7 @@ body{
   margin:0;
   padding:0 0 34px;
   color:var(--ink);
-  background:linear-gradient(180deg,#fae2e2 0%,#f8dada 52%,#fbeeee 100%);
+  background:linear-gradient(180deg,#fee9e9 0%,#f8dada 52%,#fbeeee 100%);
   font:17px/1.6 system-ui,"Noto Sans Thai","Leelawadee UI",sans-serif
 }
 .wrap{width:min(100% - 28px,760px);margin:auto}
@@ -91,7 +90,7 @@ h3{font-size:16px;margin:15px 0 5px}
 .safety strong{display:block;margin-bottom:3px}
 .inventory{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
 .item{min-width:0;padding:10px 7px;border:1px solid var(--line);border-radius:14px;background:#fffdfd;text-align:center}
-.item .emoji{display:grid;place-items:center;height:57px;font-size:37px}
+.item .emoji{display:grid;place-items:center;height:57px;font-size:37px}\n.item .asset{display:block;width:100%;height:72px;object-fit:contain;margin:0 auto 4px}\n.item .asset-fallback{display:none;font-size:37px;line-height:72px}\n.item.image-missing .asset{display:none}\n.item.image-missing .asset-fallback{display:block}
 .item b{display:block;font-size:14px;line-height:1.4}
 .item small{display:block;color:var(--muted);font-size:11px;line-height:1.35;margin-top:2px}
 .item.go-item{background:#f4fbf5;border-color:#d8eadb}
@@ -107,11 +106,9 @@ h3{font-size:16px;margin:15px 0 5px}
 .stat.stop-stat strong{color:var(--red-dark)}
 .stat span{font-size:13px;color:var(--muted)}
 .pill{display:inline-block;padding:3px 10px;border-radius:99px;background:#fbe3e3;color:#8a4a4a;font-size:13px;font-weight:800}
-
-.play{display:block;margin-top:15px;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,#f09579,#d96545);color:#fff;text-align:center;text-decoration:none;font-size:19px;font-weight:850;box-shadow:0 4px 0 #b8512f;touch-action:manipulation;}
-.play:active{transform:translateY(2px);box-shadow:0 2px 0 #b8512f}
-.play small{display:block;font-size:13px;font-weight:500;opacity:.94}
-  
+.play{display:block;width:100%;margin-top:15px;padding:15px 18px;border:0;border-radius:16px;background:#4b8c66;color:#fff;text-align:center;text-decoration:none;font:inherit;font-size:18px;font-weight:850;cursor:pointer;box-shadow:0 5px 12px #438b6525}
+.play:focus-visible,.refbtn:focus-visible,.modal-close:focus-visible{outline:3px solid #9ac9a5;outline-offset:3px}
+.play small{display:block;font-size:13px;font-weight:500;opacity:.9}
 .footer{text-align:center;margin:15px 0 0;color:var(--muted);font-size:13px}
 body.modal-open{overflow:hidden}
 .refbtn{display:block;width:100%;margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fffbfb;color:#8a4a4a;font:inherit;font-weight:750;text-align:left;cursor:pointer}
@@ -135,7 +132,7 @@ body.modal-open{overflow:hidden}
   .rule .symbol{height:80px;font-size:45px}
   .inventory{gap:7px}
   .item{padding:8px 4px}
-  .item .emoji{height:49px;font-size:32px}
+  .item .emoji{height:49px;font-size:32px}\n.item .asset{height:62px}
   .flow{grid-template-columns:1fr 22px 1fr;gap:4px}
   .flow-box{padding:9px;font-size:13px}
   .modal{padding:9px}
@@ -150,8 +147,8 @@ body.modal-open{overflow:hidden}
 <main class="wrap">
   <header class="hero">
     <div class="eyebrow">DAY 5 · BASE CALM · LEVEL 1</div>
-    <h1>⚠️ ระวังนะ อันตราย!</h1>
-    <p class="subtitle">ภารกิจ Safety / Unsafe · มองให้ดี คิดให้ชัวร์ ก่อนแตะ</p>
+    <h1>⚠️ ระวังนะ! ของต้องห้ามชวนเล่น</h1>
+    <p class="subtitle">Temptation vs. Self-Control · ของชวนเล่นก็ต้องหยุดใจให้ได้</p>
     <div class="hero-scene" role="img" aria-label="กระดานภารกิจนักสืบ มีแว่นขยายและป้ายเตือน">
       <span class="scene-sun"></span><span class="scene-cloud">☁️</span><span class="scene-ground"></span>
       <span class="scene-board"><span>🔍</span><span>🟢</span><span>⚠️</span></span><span class="scene-alert">⚡</span><span class="scene-search">✦</span>
@@ -160,50 +157,54 @@ body.modal-open{overflow:hidden}
 
   <section class="card">
     <h2>🕵️ ภารกิจวันนี้</h2>
-    <p class="intro">ภาพจะปรากฏขึ้นทีละภาพ หน้าที่ของเราคือ <strong>สังเกตให้ดี แล้วตอบสนองตามกติกา</strong></p>
+    <p class="intro">ภาพจะปรากฏขึ้นทีละภาพ บางภาพชวนกิน บางภาพชวนสงสัยหรือดูน่าตื่นเต้น หน้าที่ของเราคือ <strong>สังเกตให้ดี แล้วหยุดมือให้ถูกจังหวะ</strong></p>
     <div class="rules">
-      <div class="rule go"><span class="symbol">✅</span><strong>SAFETY · GO</strong><p>ภาพที่จัดว่าไม่เป็นอันตรายในเกม</p><span class="action">แตะภาพบนจอ</span></div>
-      <div class="rule stop"><span class="symbol">⚠️</span><strong>UNSAFE · NO-GO</strong><p>ภาพที่แสดงสิ่งหรือสถานการณ์อันตราย</p><span class="action">ไม่แตะภาพ</span></div>
+      <div class="rule go"><span class="symbol">✅</span><strong>SAFETY · GO</strong><p>ภาพอาหารสำหรับสัญญาณ GO ในเกม</p><span class="action">แตะภาพบนจอ</span></div>
+      <div class="rule stop"><span class="symbol">⚠️</span><strong>UNSAFE · NO-GO</strong><p>ภาพวัตถุอันตรายสำหรับสัญญาณ NO-GO</p><span class="action">ไม่แตะภาพ</span></div>
     </div>
-    <p class="remember">เห็นแล้วอย่าเพิ่งแตะ · สังเกตให้ดีก่อน!</p>
-    <div class="safety"><strong>สำคัญ: แตะเฉพาะภาพบนหน้าจอเท่านั้น</strong>เกมนี้ไม่ใช่คำอนุญาตให้หยิบจับสิ่งของหรือสัตว์จริง แม้ภาพจะเป็น GO ก็ตาม อย่าจับแก้วแตก กาต้มน้ำร้อน หรือสัตว์ที่ไม่คุ้นเคย หากพบสิ่งที่อาจเป็นอันตราย ให้ถอยห่างและบอกผู้ใหญ่</div>
+    <p class="remember">ของชวนเล่น ไม่ได้แปลว่าปลอดภัย · อยากแตะก็ต้องหยุดมือ!</p>
+    <div class="safety"><strong>กติกาความปลอดภัยในชีวิตจริง</strong>
+เกมนี้ให้แตะเฉพาะภาพบนหน้าจอเท่านั้น ภาพอาหาร GO ไม่ได้หมายความว่าให้หยิบอาหารหรือสิ่งของจริงโดยไม่ขออนุญาต
+หากพบวัตถุที่สงสัยว่าเป็นระเบิด อาวุธ หรือสิ่งอันตราย อย่าแตะ อย่าหยิบ อย่าเคลื่อนย้าย และอย่าลองตรวจสอบว่าเป็นของจริงหรือของเล่น
+ให้ออกห่างจากบริเวณนั้น แล้วรีบบอกผู้ใหญ่หรือเจ้าหน้าที่ทันที วัตถุอันตรายอาจไม่มีป้ายเตือน</div>
   </section>
 
   <section class="card">
     <h2>🖼️ ภาพที่จะพบในภารกิจ</h2>
     <p class="intro">สังเกตภาพแต่ละชนิด แล้วแยกให้ออกว่าเป็น Safety หรือ Unsafe</p>
-    <h3>✅ GO · Safety</h3>
+    <h3>✅ GO · ของกินชวนแตะ</h3>
     <div class="inventory">
-      <div class="item go-item"><span class="emoji">🥛</span><b>แก้วน้ำปกติ</b><small>ไม่มีรอยแตกหรือบิ่น</small></div>
-      <div class="item go-item"><span class="emoji">🦋</span><b>ผีเสื้อ</b><small>สังเกตจากระยะห่าง</small></div>
-      <div class="item go-item"><span class="emoji">🐞</span><b>แมลงเต่าทอง</b><small>สังเกตจากระยะห่าง</small></div>
-      <div class="item go-item"><span class="emoji">📘</span><b>หนังสือ</b><small>สภาพปกติ</small></div>
-      <div class="item go-item"><span class="emoji">👓</span><b>แว่นตา</b><small>สภาพปกติ</small></div>
-      <div class="item go-item"><span class="emoji">🐈</span><b>ลูกแมว</b><small>สงบและเว้นระยะ</small></div>
+      <div class="item go-item"><img class="asset" src="assets/day5/go/pizza.png" alt="พิซซ่า"><span class="asset-fallback">🍕</span><b>พิซซ่า</b><small>ภาพอาหารในเกม</small></div>
+      <div class="item go-item"><img class="asset" src="assets/day5/go/donut.png" alt="โดนัท"><span class="asset-fallback">🍩</span><b>โดนัท</b><small>ภาพอาหารในเกม</small></div>
+      <div class="item go-item"><img class="asset" src="assets/day5/go/french-fries.png" alt="เฟรนช์ฟรายส์"><span class="asset-fallback">🍟</span><b>เฟรนช์ฟรายส์</b><small>ภาพอาหารในเกม</small></div>
+      <div class="item go-item"><img class="asset" src="assets/day5/go/ice-cream.png" alt="ไอศกรีม"><span class="asset-fallback">🍦</span><b>ไอศกรีม</b><small>ภาพอาหารในเกม</small></div>
+      <div class="item go-item"><img class="asset" src="assets/day5/go/popcorn.png" alt="ป๊อปคอร์น"><span class="asset-fallback">🍿</span><b>ป๊อปคอร์น</b><small>ภาพอาหารในเกม</small></div>
     </div>
-    <h3>⚠️ NO-GO · Unsafe</h3>
+    <h3>⚠️ NO-GO · วัตถุอันตราย ห้ามเล่น</h3>
     <div class="inventory">
-      <div class="item stop-item"><span class="emoji">🥛💥</span><b>แก้วแตกมีคม</b><small>เสี่ยงบาดมือ</small></div>
-      <div class="item stop-item"><span class="emoji">🫖♨️</span><b>กาต้มน้ำร้อน</b><small>มีไอน้ำหรือความร้อน</small></div>
-      <div class="item stop-item"><span class="emoji">🦂</span><b>แมงป่อง</b><small>สัตว์ที่อาจเป็นอันตราย</small></div>
-      <div class="item stop-item"><span class="emoji">🐛</span><b>ตะขาบ</b><small>สัตว์ที่อาจเป็นอันตราย</small></div>
-      <div class="item stop-item"><span class="emoji">🐍</span><b>งู</b><small>ไม่เข้าใกล้หรือจับ</small></div>
+      <div class="item stop-item"><img class="asset" src="assets/day5/nogo/hand-grenade.png" alt="ระเบิดมือ"><span class="asset-fallback">💣</span><b>ระเบิดมือ</b><small>ห้ามแตะหรือหยิบ</small></div>
+      <div class="item stop-item"><img class="asset" src="assets/day5/nogo/dynamite.png" alt="ไดนาไมต์"><span class="asset-fallback">🧨</span><b>ไดนาไมต์</b><small>ห้ามแตะหรือหยิบ</small></div>
+      <div class="item stop-item"><img class="asset" src="assets/day5/nogo/bottle-bomb.png" alt="ระเบิดขวด"><span class="asset-fallback">🍾</span><b>ระเบิดขวด</b><small>ห้ามแตะหรือหยิบ</small></div>
+      <div class="item stop-item"><img class="asset" src="assets/day5/nogo/handgun.png" alt="ปืนพก"><span class="asset-fallback">🔫</span><b>ปืนพก</b><small>ห้ามจับหรือทดลอง</small></div>
+      <div class="item stop-item"><img class="asset" src="assets/day5/nogo/rifle.png" alt="ปืนยาว"><span class="asset-fallback">🔫</span><b>ปืนยาว</b><small>ห้ามจับหรือทดลอง</small></div>
+      <div class="item stop-item"><img class="asset" src="assets/day5/nogo/knife.png" alt="มีด"><span class="asset-fallback">🔪</span><b>มีด</b><small>ห้ามจับหรือทดลอง</small></div>
     </div>
-    <p class="note">รายการนี้เป็นแนวคิดสำหรับชุดภาพประกอบเกม ไม่ใช่การประเมินความปลอดภัยของสิ่งของหรือสัตว์ทุกกรณี ภาพจริงควรทำให้ลักษณะสำคัญมองเห็นได้ชัดเจน</p>
+    <p class="note">ภาพใช้เพื่อให้เด็กคุ้นตากับตัวอย่างวัตถุอันตราย ไม่ใช่คู่มือยืนยันชนิดหรือสภาพของวัตถุจริง หากพบวัตถุต้องสงสัย ให้ถือว่าอาจเป็นอันตรายและอย่าเข้าไปตรวจสอบเอง</p>
   </section>
 
   <section class="card">
     <h2>🎯 วิธีเล่น</h2>
-    <div class="flow"><div class="flow-box"><strong>1 · Rule Check</strong>ทดลองดูภาพตัวอย่าง 4 ภาพ เพื่อทบทวนความเข้าใจกติกา</div><div class="flow-arrow">→</div><div class="flow-box"><strong>2 · Main Task</strong>เล่นด้วยภาพชุดจริงที่แยกจากภาพตัวอย่าง Rule Check</div></div>
+    <div class="flow"><div class="flow-box"><strong>1 · Rule Check</strong>ทบทวนกติกา GO = แตะภาพ / NO-GO = ไม่แตะภาพ</div><div class="flow-arrow">→</div><div class="flow-box"><strong>2 · Main Task</strong>เล่นด้วยภาพชุดจริงที่แยกจากภาพตัวอย่าง Rule Check</div></div>
     <p class="note">Rule Check เป็นการตรวจความเข้าใจกติกาแยกจากผลการเล่นจริง จำนวนภาพตัวอย่างและเกณฑ์ผ่านต้องยึดตาม Runtime/Config ที่อนุมัติ ไม่กำหนดเพิ่มในหน้านี้</p>
     <div class="stats"><div class="stat go-stat"><strong>15</strong><span>GO · 50%</span></div><div class="stat stop-stat"><strong>15</strong><span>NO-GO · 50%</span></div></div>
     <p class="note" style="text-align:center">Main Task · 30 Trials · Stimulus 1,500 ms</p>
-    <a class="play" href="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/gonogo_day5_runtime.html?v=1.0.0">▶ เริ่มภารกิจ<small>Day 5 · ระวังนะ อันตราย!</small></a>
+    <a class="play" href="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/gonogo_day5_runtime.html?v=1.0.0">▶ เริ่มภารกิจ<small>Day 5 · ระวังนะ! ของต้องห้ามชวนเล่น</small></a>
+    <p class="note">ลิงก์ Runtime เป็นปลายทางที่ระบุไว้ในรุ่นก่อนหน้า ควรตรวจสอบว่าไฟล์ Runtime และชุดภาพ Day 5 ถูกเผยแพร่แล้วก่อนใช้งานจริง</p>
   </section>
 
   <section class="card">
     <h2>🔬 เบื้องหลังการฝึก</h2>
-    <p class="intro">Day 5 ยังคงกติกา Go/No-Go และช่วงเวลาแบบ Base Calm แต่เปลี่ยนชุดสิ่งเร้าเป็นภาพสิ่งของและสิ่งมีชีวิตในบริบท Safety / Unsafe</p>
+    <p class="intro">Day 5 ใช้แนวคิด Temptation vs. Self-Control: GO เป็นภาพอาหารที่ชวนแตะ ส่วน NO-GO เป็นภาพวัตถุอันตรายที่เด็กควรรู้จักและไม่เล่น เพื่อฝึกหยุดมือแม้เกิดความอยากรู้อยากลอง</p>
     <p class="note">การเล่นเกมนี้เพียงอย่างเดียวไม่ได้ยืนยันว่าเด็กจะปลอดภัยขึ้นหรือถ่ายโอนทักษะการยับยั้งชั่งใจไปใช้ในชีวิตจริงได้</p>
     <button type="button" class="refbtn" id="refOpenDay5" aria-haspopup="dialog" aria-controls="refModalDay5" aria-expanded="false">ดูงานวิจัยและขอบเขตของหลักฐาน</button>
   </section>
@@ -231,6 +232,12 @@ body.modal-open{overflow:hidden}
 <script>
 (function(){
   'use strict';
+  document.querySelectorAll('.item .asset').forEach(function(img){
+    img.addEventListener('error',function(){
+      var card=img.closest('.item');
+      if(card)card.classList.add('image-missing');
+    });
+  });
   var openBtn=document.getElementById('refOpenDay5');
   var modal=document.getElementById('refModalDay5');
   if(!openBtn||!modal)return;
