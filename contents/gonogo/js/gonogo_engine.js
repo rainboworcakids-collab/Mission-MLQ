@@ -1,8 +1,9 @@
 /**
  * FILE    : mlq-create/contents/gonogo/js/gonogo_engine.js  
  * SAVE IN : mlq-create/contents/gonogo/js/
- * VERSION : 1.4.3 · 2026-12-24
- * CHANGES : 1.4.3 · bundle GONOGO_CONFIG_COMMON + GONOGO_SD ไว้้ไม่ใช้ goongo_config_common.js
+ * VERSION : 1.4.4 · 2026-12-25
+ * CHANGES : 1.4.4 · 
+ *           1.4.3 · bundle GONOGO_CONFIG_COMMON + GONOGO_SD ไว้้ไม่ใช้ goongo_config_common.js
  *           1.4.2 · HOTFIX syntax error — GONOGO_SD: '</span>' (เพิ่ม quote ปิดที่หายไป)
  *                   · แก้ error message ตอน double load: บอก GONOGO_CONFIG_COMMON (ไม่ใช่ config_common.js)
  *                   · cleanup comment ซ้ำ (PacedGoNoGo Engine Core Class 2 ชุด)
@@ -142,6 +143,26 @@
       const goList = [], nogoList = [];
       for (let i = 0; i < goN; i++) goList.push(PacedGoNoGo.make(pool, 'go', i));
       for (let i = 0; i < nogoN; i++) nogoList.push(PacedGoNoGo.make(pool, 'nogo', i));
+
+      if (pace.goRun && pace.goRun.mode === 'mixed') {
+        const all = goList.concat(nogoList);
+        for (let k = 0; k < 2000; k++) {
+          const a = PacedGoNoGo.shuffle(all);
+          let same = 0;
+          const ok = a[0].type === 'go' && a.every(function (t, i) {
+          same = i && t.type === a[i - 1].type ? same + 1 : 1;
+          return same <= pace.goRun.max;
+        });
+        if (!ok) continue;
+        let g = 0;
+        a.forEach(function (t) {
+          if (t.type === 'go') g++;
+          else { t.goRunLength = g; g = 0; }
+        });
+        return a;
+    }
+      throw new Error('จัดลำดับแบบ mixed ไม่ได้');
+    }
 
       if (pace.goRun) {
         /* No-Go ทุกตัวมี Go นำหน้า min–max ตัว · Go ท้ายชุดไม่เกิน max */
