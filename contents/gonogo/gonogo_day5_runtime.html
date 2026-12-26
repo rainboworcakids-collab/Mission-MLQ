@@ -17,7 +17,7 @@
     window.GONOGO_RUNTIME = {
         day_id: 'day_05',        // ใช้เป็น mission_id ตอนบันทึกผล
         theme:  'day_05',    // ใช้ DAY_CONFIG.theme หลังโหลด config
-        version: '1.0.1',        // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์
+        version: '1.0.2',        // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์
         playground_for_child: false  // Day5 ไม่ใช้ playground เฉพาะของ Day2
     };
     </script>
@@ -29,7 +29,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap">
  
     <link rel="stylesheet" href="css/gonogo.css">
-    <style>
+    <!-- style>
       #react-layer{
         position: fixed; inset: 0;
         pointer-events: none;
@@ -99,7 +99,298 @@
        box-shadow: none !important;
        padding: 0 !important;
      }
-    </style>
+    </style -->
+
+    /* ---------- REACTION OVERLAY ---------- */
+    <style>
+        #react-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9999;
+            display: none;
+            overflow: hidden;
+            isolation: isolate;
+        }
+
+#react-layer.show {
+    display: block;
+}
+
+/* ---------- SAFETY NOTICE ---------- */
+
+.day5-safety-notice {
+    width: calc(100% - 24px);
+    max-width: 760px;
+    margin: 14px auto 18px;
+    padding: 12px 16px;
+    box-sizing: border-box;
+
+    border: 1px solid #e7b5a8;
+    border-radius: 14px;
+
+    background: rgba(255,245,240,.96);
+    color: #793d35;
+
+    font-size: 1rem;
+    line-height: 1.55;
+    text-align: center;
+}
+
+/* =====================================================
+   REACTION LIGHT EFFECT
+   ===================================================== */
+
+#react-layer[data-kind="go"]::before,
+#react-layer[data-kind="nogo"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    animation: day5Flash .55s ease-out both;
+}
+
+/* GO — Golden Light */
+
+#react-layer[data-kind="go"]::before {
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(255,245,160,.85),
+            rgba(255,170,80,.18) 48%,
+            transparent 76%
+        );
+}
+
+/* NO-GO — Warning Red Light */
+
+#react-layer[data-kind="nogo"]::before {
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(255,110,35,.85),
+            rgba(255,40,20,.22) 50%,
+            transparent 78%
+        );
+}
+
+/* =====================================================
+   REACTION EMOJI — COMMON
+   ===================================================== */
+#react-layer[data-kind="go"]::after,
+#react-layer[data-kind="nogo"]::after {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 3;
+
+    white-space: nowrap;
+    text-align: center;
+
+    font-size: clamp(4rem, 18vw, 9rem);
+    line-height: 1;
+
+    filter: drop-shadow(0 6px 14px rgba(0,0,0,.25));
+
+    transform: translate(-50%, -50%);
+    transform-origin: center;
+
+    will-change: transform, opacity;
+}
+
+/* =====================================================
+   GO — 🎉 → 💗 → 💖
+   ===================================================== */
+
+#react-layer[data-kind="go"]::after {
+    content: "🎉";
+    animation: day5GoSequence 1.2s ease-in-out both;
+}
+
+@keyframes day5GoSequence {
+
+    /* 🎉 เข้าสู่หน้าจอ */
+    0% {
+        content: "🎉";
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(.2) rotate(-20deg);
+    }
+
+    20% {
+        content: "🎉";
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1) rotate(0);
+    }
+
+    /* 💗 เปลี่ยนหัวใจ */
+    40% {
+        content: "💗";
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(.8);
+    }
+
+    60% {
+        content: "💗";
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.4);
+    }
+
+    /* 💖 ขยายใหญ่ */
+    78% {
+        content: "💖";
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.7);
+    }
+
+    100% {
+        content: "💖";
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(2.2);
+    }
+}
+
+/* =====================================================
+   NO-GO — 💥 → ROTATE / EXPAND → ☠️
+   ===================================================== */
+
+#react-layer[data-kind="nogo"]::after {
+    content: "💥";
+    animation: day5NoGoSequence 1.5s ease-out both;
+}
+
+@keyframes day5NoGoSequence {
+
+    /* 💥 ปรากฏ */
+    0% {
+        content: "💥";
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(.2) rotate(0);
+    }
+
+    /* ระเบิดขยาย */
+    15% {
+        content: "💥";
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1) rotate(90deg);
+    }
+
+    35% {
+        content: "💥";
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.7) rotate(220deg);
+    }
+
+    55% {
+        content: "💥";
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(2.2) rotate(360deg);
+    }
+
+    /* ☠️ เปลี่ยนเป็นกะโหลก */
+    70% {
+        content: "☠️";
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.3) rotate(0);
+    }
+
+    85% {
+        content: "☠️";
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.7) rotate(-12deg);
+    }
+
+    100% {
+        content: "☠️";
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(2) rotate(12deg);
+    }
+}
+
+/* =====================================================
+   REACTION IMAGE
+   จำกัดขนาดรูป ไม่ให้ล้นหน้าจอ
+   ===================================================== */
+#react-layer img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+
+    width: min(68vw, 68vh, 360px);
+    height: min(68vw, 68vh, 360px);
+
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 32px);
+
+    object-fit: contain;
+
+    transform: translate(-50%, -50%);
+    animation: reactPop .28s ease-out both;
+
+    pointer-events: none;
+}
+
+@keyframes reactPop {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(.7);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+/* =====================================================
+   STIMULUS INTERACTION
+   ===================================================== */
+
+#stimulus-container {
+    cursor: pointer;
+    transition: transform .1s ease;
+
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#stimulus-container:active {
+    transform: scale(.95);
+}
+
+#stimulus-container img {
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+
+/* =====================================================
+   SUMMARY CARD
+   ===================================================== */
+
+#screen-summary .summary-card {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+/* =====================================================
+   ACCESSIBILITY — REDUCE MOTION
+   ===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #react-layer[data-kind="go"]::before,
+    #react-layer[data-kind="nogo"]::before,
+    #react-layer[data-kind="go"]::after,
+    #react-layer[data-kind="nogo"]::after,
+    #react-layer img {
+        animation-duration: .01ms !important;
+    }
+}
+</style>
+
     <style id="bigger-text">
       html { font-size: 18px; }
       .app-header h1 { font-size: 2.1rem !important; }
