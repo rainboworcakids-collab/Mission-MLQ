@@ -17,7 +17,7 @@
     window.GONOGO_RUNTIME = {
         day_id: 'day_05',        // ใช้เป็น mission_id ตอนบันทึกผล
         theme:  'day_05',    // ใช้ DAY_CONFIG.theme หลังโหลด config
-        version: '1.0.2',        // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์
+        version: '1.0.3',        // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์
         playground_for_child: false  // Day5 ไม่ใช้ playground เฉพาะของ Day2
     };
     </script>
@@ -29,79 +29,8 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap">
  
     <link rel="stylesheet" href="css/gonogo.css">
-    <!-- style>
-      #react-layer{
-        position: fixed; inset: 0;
-        pointer-events: none;
-        z-index: 9999;
-        display: none;
-      }
-      #react-layer.show{ display: block; }
-      .day5-safety-notice{
-        max-width: 760px; margin: 14px auto 18px; padding: 12px 16px;
-        border: 1px solid #e7b5a8; border-radius: 14px;
-        background: rgba(255,245,240,.96); color: #793d35;
-        font-size: 1rem; line-height: 1.55; text-align: center;
-      }
-      #react-layer[data-kind="go"]::before,
-      #react-layer[data-kind="nogo"]::before{
-        content:""; position:absolute; inset:0; pointer-events:none;
-        animation: day5Flash .45s ease-out both;
-      }
-      #react-layer[data-kind="go"]::before{
-        background: radial-gradient(circle,rgba(255,245,160,.85),rgba(255,170,80,.12) 55%,transparent 75%);
-      }
-      #react-layer[data-kind="nogo"]::before{
-        background: radial-gradient(circle,rgba(255,110,35,.85),rgba(255,40,20,.18) 58%,transparent 78%);
-      }
-      #react-layer[data-kind="go"]::after,
-      #react-layer[data-kind="nogo"]::after{
-        position:absolute; left:50%; top:50%; z-index:2;
-        transform:translate(-50%,-50%); font-size:clamp(3.5rem,16vw,8rem);
-        white-space:nowrap; filter:drop-shadow(0 5px 12px rgba(0,0,0,.2));
-        animation:day5Pop .75s cubic-bezier(.2,.8,.2,1) both;
-      }
-      #react-layer[data-kind="go"]::after{content:"🎉 💖 💗";}
-      #react-layer[data-kind="nogo"]::after{content:"💥 ☠️";}
-      @keyframes day5Pop{
-        0%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(-12deg)}
-        35%{opacity:1;transform:translate(-50%,-50%) scale(1.18) rotate(5deg)}
-        70%{opacity:1;transform:translate(-50%,-50%) scale(.94) rotate(-3deg)}
-        100%{opacity:0;transform:translate(-50%,-50%) scale(1.15) rotate(0)}
-      }
-      @keyframes day5Flash{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(1.6)}}
-      #react-layer img{
-        position: absolute;
-        top: 50%; left: 50%;
-        width: min(75vw, 460px);
-        height: min(75vw, 460px);
-        object-fit: contain;
-        transform: translate(-50%, -50%);
-        animation: reactPop .28s ease-out;
-      }
-      @keyframes reactPop {
-        from { opacity: 0; transform: translate(-50%, -50%) scale(.7); }
-        to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-      }
-      #stimulus-container {
-          cursor: pointer;
-          transition: transform 0.1s ease;
-          user-select: none;
-          -webkit-user-select: none;
-      }
-      #stimulus-container:active {
-          transform: scale(0.95);
-      }
-      /* ลบกรอบนอกสุด (summary-card) */
-      #screen-summary .summary-card {
-       border: none !important;
-       background: transparent !important;
-       box-shadow: none !important;
-       padding: 0 !important;
-     }
-    </style -->
 
-    /* ---------- REACTION OVERLAY ---------- */
+    <!----- Reaction Overlay Style for <div id="react-layer"> ----->
     <style>
         #react-layer {
             position: fixed;
@@ -113,283 +42,272 @@
             isolation: isolate;
         }
 
-#react-layer.show {
-    display: block;
-}
+        #react-layer.show {
+            display: block;
+        }
 
-/* ---------- SAFETY NOTICE ---------- */
+        /* ---------- SAFETY NOTICE ---------- */
+        .day5-safety-notice {
+            width: calc(100% - 24px);
+            max-width: 760px;
+            margin: 14px auto 18px;
+            padding: 12px 16px;
+            box-sizing: border-box;
 
-.day5-safety-notice {
-    width: calc(100% - 24px);
-    max-width: 760px;
-    margin: 14px auto 18px;
-    padding: 12px 16px;
-    box-sizing: border-box;
+            border: 1px solid #e7b5a8;
+            border-radius: 14px;
 
-    border: 1px solid #e7b5a8;
-    border-radius: 14px;
+            background: rgba(255,245,240,.96);
+            color: #793d35;
 
-    background: rgba(255,245,240,.96);
-    color: #793d35;
+            font-size: 1rem;
+            line-height: 1.55;
+            text-align: center;
+        }
 
-    font-size: 1rem;
-    line-height: 1.55;
-    text-align: center;
-}
+        /* =====================================================
+           REACTION LIGHT EFFECT
+           ===================================================== */
+        #react-layer[data-kind="go"]::before,
+        #react-layer[data-kind="nogo"]::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            animation: day5Flash .55s ease-out both;
+        }
 
-/* =====================================================
-   REACTION LIGHT EFFECT
-   ===================================================== */
+        /* GO — Golden Light */
+        #react-layer[data-kind="go"]::before {
+            background:
+                radial-gradient(
+                    circle at center,
+                    rgba(255,245,160,.85),
+                    rgba(255,170,80,.18) 48%,
+                    transparent 76%
+                );
+        }
 
-#react-layer[data-kind="go"]::before,
-#react-layer[data-kind="nogo"]::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    animation: day5Flash .55s ease-out both;
-}
+        /* NO-GO — Warning Red Light */
+        #react-layer[data-kind="nogo"]::before {
+            background:
+                radial-gradient(
+                    circle at center,
+                    rgba(255,110,35,.85),
+                    rgba(255,40,20,.22) 50%,
+                    transparent 78%
+                );
+        }
 
-/* GO — Golden Light */
+        /* =====================================================
+           REACTION EMOJI — COMMON
+           ===================================================== */
+        #react-layer[data-kind="go"]::after,
+        #react-layer[data-kind="nogo"]::after {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            z-index: 3;
 
-#react-layer[data-kind="go"]::before {
-    background:
-        radial-gradient(
-            circle at center,
-            rgba(255,245,160,.85),
-            rgba(255,170,80,.18) 48%,
-            transparent 76%
-        );
-}
+            white-space: nowrap;
+            text-align: center;
 
-/* NO-GO — Warning Red Light */
+            font-size: clamp(4rem, 18vw, 9rem);
+            line-height: 1;
 
-#react-layer[data-kind="nogo"]::before {
-    background:
-        radial-gradient(
-            circle at center,
-            rgba(255,110,35,.85),
-            rgba(255,40,20,.22) 50%,
-            transparent 78%
-        );
-}
+            filter: drop-shadow(0 6px 14px rgba(0,0,0,.25));
 
-/* =====================================================
-   REACTION EMOJI — COMMON
-   ===================================================== */
-#react-layer[data-kind="go"]::after,
-#react-layer[data-kind="nogo"]::after {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    z-index: 3;
+            transform: translate(-50%, -50%);
+            transform-origin: center;
 
-    white-space: nowrap;
-    text-align: center;
+            will-change: transform, opacity;
+        }
 
-    font-size: clamp(4rem, 18vw, 9rem);
-    line-height: 1;
+        /* =====================================================
+           GO — 🎉 → 💗 → 💖
+           ===================================================== */
 
-    filter: drop-shadow(0 6px 14px rgba(0,0,0,.25));
+        #react-layer[data-kind="go"]::after {
+            content: "🎉";
+            animation: day5GoSequence 1.2s ease-in-out both;
+        }
 
-    transform: translate(-50%, -50%);
-    transform-origin: center;
+        @keyframes day5GoSequence {
+            /* 🎉 เข้าสู่หน้าจอ */
+            0% {
+                content: "🎉";
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(.2) rotate(-20deg);
+            }
 
-    will-change: transform, opacity;
-}
+            20% {
+                content: "🎉";
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1) rotate(0);
+            }
 
-/* =====================================================
-   GO — 🎉 → 💗 → 💖
-   ===================================================== */
+            /* 💗 เปลี่ยนหัวใจ */
+            40% {
+                content: "💗";
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(.8);
+            }
 
-#react-layer[data-kind="go"]::after {
-    content: "🎉";
-    animation: day5GoSequence 1.2s ease-in-out both;
-}
+            60% {
+                content: "💗";
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.4);
+            }
 
-@keyframes day5GoSequence {
+            /* 💖 ขยายใหญ่ */
+            78% {
+                content: "💖";
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.7);
+            }
 
-    /* 🎉 เข้าสู่หน้าจอ */
-    0% {
-        content: "🎉";
-        opacity: 0;
-        transform: translate(-50%, -50%) scale(.2) rotate(-20deg);
+            100% {
+                content: "💖";
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(2.2);
+            }
+        }
+
+        /* =====================================================
+           NO-GO — 💥 → ROTATE / EXPAND → ☠️
+           ===================================================== */
+        #react-layer[data-kind="nogo"]::after {
+            content: "💥";
+            animation: day5NoGoSequence 1.5s ease-out both;
+        }
+
+        @keyframes day5NoGoSequence {
+            /* 💥 ปรากฏ */
+            0% {
+                content: "💥";
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(.2) rotate(0);
+            }
+
+            /* ระเบิดขยาย */
+            15% {
+                content: "💥";
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1) rotate(90deg);
+            }
+
+            35% {
+                content: "💥";
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.7) rotate(220deg);
+            }
+
+            55% {
+                content: "💥";
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(2.2) rotate(360deg);
+            }
+
+            /* ☠️ เปลี่ยนเป็นกะโหลก */
+            70% {
+                content: "☠️";
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.3) rotate(0);
+            }
+
+            85% {
+                content: "☠️";
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.7) rotate(-12deg);
+            }
+
+            100% {
+                content: "☠️";
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(2) rotate(12deg);
+            }
+        }
+
+        /* =====================================================
+           REACTION IMAGE
+           จำกัดขนาดรูป ไม่ให้ล้นหน้าจอ
+           ===================================================== */
+        #react-layer img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+
+            width: min(68vw, 68vh, 360px);
+            height: min(68vw, 68vh, 360px);
+
+            max-width: calc(100vw - 32px);
+            max-height: calc(100vh - 32px);
+
+            object-fit: contain;
+
+            transform: translate(-50%, -50%);
+            animation: reactPop .28s ease-out both;
+
+            pointer-events: none;
+        }
+
+        @keyframes reactPop {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(.7);
+            }
+
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        /* =====================================================
+           STIMULUS INTERACTION
+           ===================================================== */
+        #stimulus-container {
+            cursor: pointer;
+            transition: transform .1s ease;
+
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #stimulus-container:active {
+            transform: scale(.95);
+        }
+
+        #stimulus-container img {
+            max-width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+
+        /* =====================================================
+           SUMMARY CARD
+           ===================================================== */
+        #screen-summary .summary-card {
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+        }
+
+        /* =====================================================
+           ACCESSIBILITY — REDUCE MOTION
+           ===================================================== */
+        @media (prefers-reduced-motion: reduce) {
+        #react-layer[data-kind="go"]::before,
+        #react-layer[data-kind="nogo"]::before,
+        #react-layer[data-kind="go"]::after,
+        #react-layer[data-kind="nogo"]::after,
+        #react-layer img {
+            animation-duration: .01ms !important;
+        }
     }
-
-    20% {
-        content: "🎉";
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(1) rotate(0);
-    }
-
-    /* 💗 เปลี่ยนหัวใจ */
-    40% {
-        content: "💗";
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(.8);
-    }
-
-    60% {
-        content: "💗";
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(1.4);
-    }
-
-    /* 💖 ขยายใหญ่ */
-    78% {
-        content: "💖";
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(1.7);
-    }
-
-    100% {
-        content: "💖";
-        opacity: 0;
-        transform: translate(-50%, -50%) scale(2.2);
-    }
-}
-
-/* =====================================================
-   NO-GO — 💥 → ROTATE / EXPAND → ☠️
-   ===================================================== */
-
-#react-layer[data-kind="nogo"]::after {
-    content: "💥";
-    animation: day5NoGoSequence 1.5s ease-out both;
-}
-
-@keyframes day5NoGoSequence {
-
-    /* 💥 ปรากฏ */
-    0% {
-        content: "💥";
-        opacity: 0;
-        transform: translate(-50%, -50%) scale(.2) rotate(0);
-    }
-
-    /* ระเบิดขยาย */
-    15% {
-        content: "💥";
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(1) rotate(90deg);
-    }
-
-    35% {
-        content: "💥";
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(1.7) rotate(220deg);
-    }
-
-    55% {
-        content: "💥";
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(2.2) rotate(360deg);
-    }
-
-    /* ☠️ เปลี่ยนเป็นกะโหลก */
-    70% {
-        content: "☠️";
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(1.3) rotate(0);
-    }
-
-    85% {
-        content: "☠️";
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(1.7) rotate(-12deg);
-    }
-
-    100% {
-        content: "☠️";
-        opacity: 0;
-        transform: translate(-50%, -50%) scale(2) rotate(12deg);
-    }
-}
-
-/* =====================================================
-   REACTION IMAGE
-   จำกัดขนาดรูป ไม่ให้ล้นหน้าจอ
-   ===================================================== */
-#react-layer img {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-
-    width: min(68vw, 68vh, 360px);
-    height: min(68vw, 68vh, 360px);
-
-    max-width: calc(100vw - 32px);
-    max-height: calc(100vh - 32px);
-
-    object-fit: contain;
-
-    transform: translate(-50%, -50%);
-    animation: reactPop .28s ease-out both;
-
-    pointer-events: none;
-}
-
-@keyframes reactPop {
-    from {
-        opacity: 0;
-        transform: translate(-50%, -50%) scale(.7);
-    }
-
-    to {
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(1);
-    }
-}
-
-/* =====================================================
-   STIMULUS INTERACTION
-   ===================================================== */
-
-#stimulus-container {
-    cursor: pointer;
-    transition: transform .1s ease;
-
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-tap-highlight-color: transparent;
-}
-
-#stimulus-container:active {
-    transform: scale(.95);
-}
-
-#stimulus-container img {
-    max-width: 100%;
-    height: auto;
-    object-fit: contain;
-}
-
-/* =====================================================
-   SUMMARY CARD
-   ===================================================== */
-
-#screen-summary .summary-card {
-    border: none !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-}
-
-/* =====================================================
-   ACCESSIBILITY — REDUCE MOTION
-   ===================================================== */
-
-@media (prefers-reduced-motion: reduce) {
-
-    #react-layer[data-kind="go"]::before,
-    #react-layer[data-kind="nogo"]::before,
-    #react-layer[data-kind="go"]::after,
-    #react-layer[data-kind="nogo"]::after,
-    #react-layer img {
-        animation-duration: .01ms !important;
-    }
-}
-</style>
+    </style>
 
     <style id="bigger-text">
       html { font-size: 18px; }
@@ -672,9 +590,7 @@
         </div>
     </div>
 
-    <!-- ============================================================ -->
-    <!-- Click Reaction Overlay (Go / NoGo image)                     -->
-    <!-- ============================================================ -->
+    <!----- Click Reaction Overlay (Go / NoGo image) ----->
     <div id="react-layer">
         <img id="react-img" alt="">
     </div>
@@ -711,70 +627,210 @@
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_day5_config.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_report_mapper.js?v=1.14.0" onerror="handleScriptError(this.src, this)"></script>
 
-    <!-- ============================================================  --> 
-    <!-- 🔊 Day5 cartoon reaction sounds: GO celebration / NO-GO surprise -->
-    <!-- ============================================================ -->
-    <script>
-    (function () {
-      'use strict';
-      var ctx = null;
-      function audioContext() {
-        var C = window.AudioContext || window.webkitAudioContext;
-        if (!C) return null;
-        if (!ctx) { try { ctx = new C(); } catch (_) { return null; } }
-        if (ctx.state === 'suspended') ctx.resume().catch(function(){});
-        return ctx;
-      }
-      function tone(c, type, f0, f1, start, duration, gain) {
-        var osc=c.createOscillator(), amp=c.createGain();
-        osc.type=type; osc.frequency.setValueAtTime(f0,start);
-        if (f1) osc.frequency.exponentialRampToValueAtTime(f1,start+duration);
-        amp.gain.setValueAtTime(.0001,start);
-        amp.gain.exponentialRampToValueAtTime(gain,start+.015);
-        amp.gain.exponentialRampToValueAtTime(.0001,start+duration);
-        osc.connect(amp); amp.connect(c.destination);
-        osc.start(start); osc.stop(start+duration+.03);
-      }
-      function noise(c, start, duration, gain, filterType, frequency) {
-        var n=Math.floor(c.sampleRate*duration), buffer=c.createBuffer(1,n,c.sampleRate);
-        var data=buffer.getChannelData(0);
-        for(var i=0;i<n;i++) data[i]=(Math.random()*2-1)*(1-i/n);
-        var src=c.createBufferSource(), filter=c.createBiquadFilter(), amp=c.createGain();
-        src.buffer=buffer; filter.type=filterType||'lowpass'; filter.frequency.value=frequency||900;
-        amp.gain.setValueAtTime(gain,start); amp.gain.exponentialRampToValueAtTime(.0001,start+duration);
-        src.connect(filter); filter.connect(amp); amp.connect(c.destination); src.start(start);
-      }
-      function play(kind) {
-        try {
-          var rt=window.GONOGO_RUNTIME||{};
-          if(rt.sfx===false) return false;
-          var c=audioContext(); if(!c) return false;
-          var t=c.currentTime+.01;
-          var vol=typeof rt.sfx_volume==='number'?Math.max(0,Math.min(1,rt.sfx_volume)):.75;
-          if(kind==='go'){
-            noise(c,t,.12,.28*vol,'highpass',1800);
-            tone(c,'triangle',660,990,t+.05,.16,.25*vol);
-            tone(c,'sine',990,1480,t+.18,.22,.20*vol);
-            tone(c,'sine',1320,1760,t+.34,.24,.16*vol);
-          } else {
-            noise(c,t,.22,.36*vol,'lowpass',520);
-            tone(c,'sine',180,72,t,.28,.32*vol);
-            tone(c,'triangle',420,150,t+.20,.30,.18*vol);
-            tone(c,'square',880,440,t+.52,.10,.10*vol);
+    <!------ 🔊 Sounds: GO celebration / NO-GO surprise    <div id="react-layer">  ----->
+    <!-- script>
+        (function () {
+          'use strict';
+          var ctx = null;
+          function audioContext() {
+            var C = window.AudioContext || window.webkitAudioContext;
+            if (!C) return null;
+            if (!ctx) { try { ctx = new C(); } catch (_) { return null; } }
+            if (ctx.state === 'suspended') ctx.resume().catch(function(){});
+            return ctx;
           }
-          return true;
-        } catch(e){ console.warn('[Day5 Sound]',e); return false; }
-      }
-      window.playReactSound=function(theme,kind){ return play(kind); };
-      window.unlockReactAudio=function(){ audioContext(); };
-    })();
-    </script>
+          function tone(c, type, f0, f1, start, duration, gain) {
+            var osc=c.createOscillator(), amp=c.createGain();
+            osc.type=type; osc.frequency.setValueAtTime(f0,start);
+            if (f1) osc.frequency.exponentialRampToValueAtTime(f1,start+duration);
+            amp.gain.setValueAtTime(.0001,start);
+            amp.gain.exponentialRampToValueAtTime(gain,start+.015);
+            amp.gain.exponentialRampToValueAtTime(.0001,start+duration);
+            osc.connect(amp); amp.connect(c.destination);
+            osc.start(start); osc.stop(start+duration+.03);
+          }
+          function noise(c, start, duration, gain, filterType, frequency) {
+            var n=Math.floor(c.sampleRate*duration), buffer=c.createBuffer(1,n,c.sampleRate);
+            var data=buffer.getChannelData(0);
+            for(var i=0;i<n;i++) data[i]=(Math.random()*2-1)*(1-i/n);
+            var src=c.createBufferSource(), filter=c.createBiquadFilter(), amp=c.createGain();
+            src.buffer=buffer; filter.type=filterType||'lowpass'; filter.frequency.value=frequency||900;
+            amp.gain.setValueAtTime(gain,start); amp.gain.exponentialRampToValueAtTime(.0001,start+duration);
+            src.connect(filter); filter.connect(amp); amp.connect(c.destination); src.start(start);
+          }
+          function play(kind) {
+            try {
+              var rt=window.GONOGO_RUNTIME||{};
+              if(rt.sfx===false) return false;
+              var c=audioContext(); if(!c) return false;
+              var t=c.currentTime+.01;
+              var vol=typeof rt.sfx_volume==='number'?Math.max(0,Math.min(1,rt.sfx_volume)):.75;
+              if(kind==='go'){
+                noise(c,t,.12,.28*vol,'highpass',1800);
+                tone(c,'triangle',660,990,t+.05,.16,.25*vol);
+                tone(c,'sine',990,1480,t+.18,.22,.20*vol);
+                tone(c,'sine',1320,1760,t+.34,.24,.16*vol);
+              } else {
+                noise(c,t,.22,.36*vol,'lowpass',520);
+                tone(c,'sine',180,72,t,.28,.32*vol);
+                tone(c,'triangle',420,150,t+.20,.30,.18*vol);
+                tone(c,'square',880,440,t+.52,.10,.10*vol);
+              }
+              return true;
+            } catch(e){ console.warn('[Day5 Sound]',e); return false; }
+          }
+          window.playReactSound=function(theme,kind){ return play(kind); };
+          window.unlockReactAudio=function(){ audioContext(); };
+        })();
+    </script -->
 
-    <!-- ============================================================ -->
-    <!-- Click Reaction Overlay: Go / NoGo image                      -->
-    <!-- ============================================================ -->
+    
+    
+<!------ 🔊 DAY 5 Sounds: GO Celebration / NO-GO Danger Stop ------>
+<script>
+(function () {
+  'use strict';
+
+  var ctx = null;
+
+  function audioContext() {
+    var C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return null;
+
+    if (!ctx) {
+      try { ctx = new C(); } catch (_) { return null; }
+    }
+
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(function(){});
+    }
+
+    return ctx;
+  }
+
+  function tone(c, type, f0, f1, start, duration, gain) {
+    var osc = c.createOscillator();
+    var amp = c.createGain();
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(f0, start);
+
+    if (f1) {
+      osc.frequency.exponentialRampToValueAtTime(
+        f1, start + duration
+      );
+    }
+
+    amp.gain.setValueAtTime(.0001, start);
+    amp.gain.exponentialRampToValueAtTime(
+      gain, start + .015
+    );
+    amp.gain.exponentialRampToValueAtTime(
+      .0001, start + duration
+    );
+
+    osc.connect(amp);
+    amp.connect(c.destination);
+
+    osc.start(start);
+    osc.stop(start + duration + .03);
+  }
+
+  function noise(c, start, duration, gain, filterType, frequency) {
+    var n = Math.floor(c.sampleRate * duration);
+    var buffer = c.createBuffer(1, n, c.sampleRate);
+    var data = buffer.getChannelData(0);
+
+    for (var i = 0; i < n; i++) {
+      data[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    }
+
+    var src = c.createBufferSource();
+    var filter = c.createBiquadFilter();
+    var amp = c.createGain();
+
+    src.buffer = buffer;
+    filter.type = filterType || 'lowpass';
+    filter.frequency.value = frequency || 900;
+
+    amp.gain.setValueAtTime(gain, start);
+    amp.gain.exponentialRampToValueAtTime(
+      .0001, start + duration
+    );
+
+    src.connect(filter);
+    filter.connect(amp);
+    amp.connect(c.destination);
+
+    src.start(start);
+  }
+
+  function play(kind) {
+    try {
+      var rt = window.GONOGO_RUNTIME || {};
+      if (rt.sfx === false) return false;
+
+      var c = audioContext();
+      if (!c) return false;
+
+      var t = c.currentTime + .01;
+      var vol = typeof rt.sfx_volume === 'number'
+        ? Math.max(0, Math.min(1, rt.sfx_volume))
+        : .75;
+
+      if (kind === 'go') {
+
+        /* GO: นกร้อง + กระดิ่งฉลอง */
+        tone(c, 'sine', 1500, 2100, t, .10, .16 * vol);
+        tone(c, 'sine', 2100, 1700, t + .09, .09, .13 * vol);
+
+        tone(c, 'sine', 1800, 2400, t + .20, .11, .16 * vol);
+        tone(c, 'sine', 2400, 1900, t + .29, .10, .13 * vol);
+
+        tone(c, 'triangle', 880, 1100, t + .43, .18, .17 * vol);
+        tone(c, 'sine', 1320, 1760, t + .56, .25, .14 * vol);
+        tone(c, 'sine', 1760, 2200, t + .72, .30, .12 * vol);
+
+      } else {
+
+        /* NO-GO: หยุด / ไปต่อไม่ได้ / สัญญาณอันตราย */
+
+        // เสียงเตือนทุ้มลง คล้ายสัญญาณปิดกั้น
+        tone(c, 'triangle', 420, 210, t, .24, .24 * vol);
+        tone(c, 'sine', 260, 100, t + .20, .32, .27 * vol);
+
+        // เสียงกระแทกทุ้มสั้น ๆ
+        noise(c, t + .04, .13, .13 * vol, 'lowpass', 180);
+
+        // เสียงปิดท้าย ย้ำว่าไม่ควรไปต่อ
+        tone(c, 'triangle', 190, 75, t + .48, .28, .20 * vol);
+      }
+
+      return true;
+
+    } catch (e) {
+      console.warn('[Day5 Sound]', e);
+      return false;
+    }
+  }
+
+  window.playReactSound = function(theme, kind) {
+    return play(kind);
+  };
+
+  window.unlockReactAudio = function() {
+    audioContext();
+  };
+
+})();
+</script>
+
+
+
+
+    <!----- Click Reaction Overlay: Go / NoGo image ----->
     <script>
-    (function(){
+      (function(){
         'use strict';
         /* เอฟเฟกต์ตอบสนอง: ใช้ reactAssets.go / reactAssets.nogo จาก Day5 config */
         const REACT_SRC = (window.DAY_CONFIG && window.DAY_CONFIG.reactAssets) || {};
@@ -828,7 +884,7 @@
         window.reactIsBusy = reactIsBusy;
         window.afterReact = afterReact;
         window.dropPendingAfterReact = dropPendingAfterReact;
-    })();
+      })();
     </script>
 
     <!-- ============================================================ -->
