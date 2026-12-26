@@ -75,10 +75,12 @@ h2{margin:0 0 9px;font-size:20px;line-height:1.4}
 h3{font-size:16px;margin:15px 0 5px}
 .intro{margin:0;font-size:16px}
 .note{margin:10px 0 0;color:var(--muted);font-size:13px;line-height:1.55}
+
 .rules{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:13px}
 .rule{min-width:0;padding:13px 10px 12px;border-radius:17px;text-align:center;border:2px solid transparent}
 .rule.go{background:var(--green-pale);border-color:#c8e6d0}
 .rule.stop{background:var(--red-pale);border-color:#f0c9c4}
+
 .rule .symbol{display:grid;place-items:center;height:90px;font-size:51px;line-height:1}
 .rule strong{display:block;font-size:18px}
 .rule p{margin:3px 0 0;font-size:14px;line-height:1.45}
@@ -158,10 +160,16 @@ body.modal-open{overflow:hidden}
   <section class="card">
     <h2>🕵️ ภารกิจวันนี้</h2>
     <p class="intro">ภาพจะปรากฏขึ้นทีละภาพ บางภาพชวนกิน บางภาพชวนสงสัยหรือดูน่าตื่นเต้น หน้าที่ของเราคือ <strong>สังเกตให้ดี แล้วหยุดมือให้ถูกจังหวะ</strong></p>
+
     <div class="rules">
-      <div class="rule go"><span class="symbol">✅</span><strong>SAFETY · GO</strong><p>ภาพอาหารสำหรับสัญญาณ GO ในเกม</p><span class="action">แตะภาพบนจอ</span></div>
-      <div class="rule stop"><span class="symbol">⚠️</span><strong>UNSAFE · NO-GO</strong><p>ภาพวัตถุอันตรายสำหรับสัญญาณ NO-GO</p><span class="action">ไม่แตะภาพ</span></div>
+      <div class="rule go">
+          <img src="assets/day_05/go/day_05_go_01.png" 
+            alt="อาหาร GO"
+            onerror="this.replaceWith(document.createTextNode('🐸'))" />
+       <strong>SAFETY · GO</strong><p>ภาพอาหารสำหรับสัญญาณ GO ในเกม</p><span class="action">แตะภาพบนจอ</span></div>
+      <div class="rule stop"><img src="assets/day_05/nogo/day_05_nogo_01.png" alt="วัตถุอันตราย NO-GO" onerror="this.replaceWith(document.createTextNode('☠️'))" /><strong>UNSAFE · NO-GO</strong><p>ภาพวัตถุอันตรายสำหรับสัญญาณ NO-GO</p><span class="action">ไม่แตะภาพ</span></div>
     </div>
+
     <p class="remember">ของชวนเล่น ไม่ได้แปลว่าปลอดภัย · อยากแตะก็ต้องหยุดมือ!</p>
     <div class="safety"><strong>กติกาความปลอดภัยในชีวิตจริง</strong>
 เกมนี้ให้แตะเฉพาะภาพบนหน้าจอเท่านั้น ภาพอาหาร GO ไม่ได้หมายความว่าให้หยิบอาหารหรือสิ่งของจริงโดยไม่ขออนุญาต
