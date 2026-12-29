@@ -1,10 +1,9 @@
 /**
  * FILE    : mlq-create/contents/gonogo/js/gonogo_day1_config.js
  * SAVE IN : mlq-create/contents/gonogo/js/
- * VERSION : 1.0.0 · 2026-12-23
+ * VERSION : 1.1.0 · 2026-12-29 · ตัด field ที่ย้ายไป DB (level_key, level_name, skill)
  * PREVIOUS VERSION : None · New day-specific config
  * CHANGES : แยกข้อความ บทพูดเจด รูปภาพ และ Mission Spec ของ Day 1 ออกจาก Config กลาง
- *           · Day 1 = Slow is Smooth และใช้ Hub key stopsignal
  *           · เก็บ totalTrials: 30 ไว้ใน spec เพื่ออธิบายภารกิจเท่านั้น
  *           · ไม่เก็บ timing / trial count runtime / ratio / practice / Level runtime values
  *             ซึ่งเป็นค่าที่ Edge Function gonogo_config เป็นเจ้าของ
@@ -35,13 +34,8 @@
     day: 1,
     day_id: 'day_01',
     level: 1,
-    level_key: 'base_calm',
-    level_name: 'Base Calm',
     title: 'ภารกิจแมวจับปลา',
-    primary_skill: 'stopsignal',
-    primary_skill_name: 'Slow is Smooth',
-    secondary_skills: null,
-    task: 'แยกปลาสด (Go) ออกจากปลาเน่า (No-Go) โดยชะลอการตอบสนองและหยุดก่อนแตะ',
+    task: 'แยกปลาสด (Go) ออกจากปลาเน่า (No-Go) โดยชะลอการตอบสนองและหยุดก่อนแตะ'
   });
 
   var day = {
@@ -183,6 +177,5 @@
   w.DAY_CONFIG = Object.freeze(config);
   w.GONOGO_DAY_SPEC = Object.freeze({ day_01: spec });
   w.getDaySpec = function (dayId) { return dayId === 'day_01' ? spec : null; };
-  console.info('[Day 1 Config] พร้อม · day_01 · theme=' + config.theme +
-    ' · primary_skill=' + spec.primary_skill);
+  console.info('[Day 1 Config] พร้อม · day_01 · theme=' + config.theme);
 })(window);

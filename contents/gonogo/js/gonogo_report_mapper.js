@@ -5,7 +5,7 @@
  *
  * FILE    : mlq-create/contents/gonogo/js/gonogo_report_mapper.js
  * SAVE IN : mlq-create/contents/gonogo/js/
- * VERSION : 1.14.0 · 2026-12-23
+ * VERSION : 1.15.0 · 2026-12-29 · impulsive_taps คิดเป็นสัดส่วน FA/No-Go >= 1/3 (เดิมนับ >= 2)
  * PREVIOUS VERSION : 1.13.0
  * CHANGES : 1.14.0 — รับ config ของวันโดยตรงสำหรับข้อความรายงานและ Mission Spec · validate payload ก่อนคืนค่า
  *                   · ปฏิเสธ trialLog ว่าง และตรวจชนิดตัวเลขของ summary fields
@@ -158,8 +158,8 @@ function deriveBehaviorFlags(summary, expectedTrials) {
         // ติดตามกติกาได้ไหม (โดยรวม 60% ขึ้นไป)
         followed_rule: overall_accuracy >= 0.60,
 
-        // มีการรีบกดหรือไม่ (false alarm >= 2)
-        impulsive_taps: false_alarms >= 2,
+        // มีการรีบกดหรือไม่ (แตะ No-Go ตั้งแต่ 1 ใน 3)
+        impulsive_taps: summary.nogo_trials > 0 && false_alarms / summary.nogo_trials >= 1 / 3,
 
         // ต้องฝึกหยุดเพิ่มไหม (nogo accuracy < 50%)
         needs_stop_practice: nogo_accuracy < 0.50,
@@ -477,4 +477,4 @@ function buildSkillRaw(log, context) {
 }
 
 // ===== EXPORT =====
-console.log('[ReportMapper] พร้อมทำงาน v1.14.0');
+console.log('[ReportMapper] พร้อมทำงาน v1.15.0');

@@ -3,7 +3,7 @@
  *
  * FILE    : mlq-create/contents/gonogo/js/gonogo_session.js
  * SAVE IN : mlq-create/contents/gonogo/js/
- * VERSION : 1.3.0 · 2026-12-19   (ก่อนหน้า: 1.2.0)
+ * VERSION : 1.4.0 · 2026-12-29   (ก่อนหน้า: 1.3.0) · เพิ่ม RocChildPlay.sessionReady() ให้ runtime รอ token เด็กก่อนโหลด config
  * CHANGES : 1.3.0 — เพิ่มการรับ ChildSession จาก Parent ผ่าน postMessage สำหรับ Runtime ที่เปิดใน iframe ข้าม Origin · ตรวจ Parent Origin + event.source · เก็บเฉพาะ field ที่อนุญาตใน sessionStorage · เรียกอัปเดตโหมดเด็ก/ชื่อ/สถานะและ flush คิวหลังรับ session · ยังไม่ได้ทดสอบใน Browser/Supabase จริง
  *           1.2.0 — runPlayground: เพิ่ม ctx.mascot (เจดตัวจริง = MascotTalk.get('jade') หรือ null) ให้ไฟล์ playground ใช้ขยับ/พูดเองได้ · ไม่ได้ทดสอบในเบราว์เซอร์
  *                   · ใช้ร่วมกับ hook onMascotClick ของ js/gonogo_day1_play.js v1.0.0 (runtime เรียก runPlayground('onMascotClick') — ตัวรันเดิมรองรับชื่อ hook ใดก็ได้ จึงไม่ต้องแก้ตรรกะ)
@@ -304,6 +304,19 @@
   /* ChildSession handoff: Runtime อยู่บน GitHub Pages จึงอ่าน sessionStorage ของ Parent ไม่ได้.
      รับ session เฉพาะจาก Parent origin ที่กำหนด และเฉพาะ window.parent เท่านั้น. */
   var ROC_PARENT_ORIGIN = 'https://www.rainboworcakids.com';
+  var handoffDone = false, waiters = [];
+  function settle(session) {
+    handoffDone = true;
+    waiters.splice(0).forEach(function (f) { f(session); });
+  }
+  function sessionReady(ms) {
+    var s = getSession();
+    if (s || handoffDone || window.parent === window) return Promise.resolve(s);
+    return new Promise(function (resolve, reject) {
+      var timer = setTimeout(function () { reject(new Error('หน้าแม่ไม่ตอบเรื่อง Child session')); }, ms || 6000);
+      waiters.push(function (v) { clearTimeout(timer); resolve(v); });
+    });
+  }
   window.addEventListener('message', function (event) {
     if (event.source !== window.parent) return;
     if (event.origin !== ROC_PARENT_ORIGIN) return;
@@ -317,6 +330,7 @@
       dbg('handoff: Parent ไม่พบ session เด็กที่ใช้งานได้');
       setLine('roc-who', '⚠ ไม่พบ Child session ของเด็กที่ login · กลับไปเข้าใหม่จากหน้า Kids Pass', 'warn');
       renderVersionBadge();
+      settle(null);
       return;
     }
 
@@ -341,6 +355,7 @@
     }
 
     dbg('handoff: รับ ChildSession จาก Parent แล้ว · child=' + short(safeSession.child_id));
+    settle(safeSession);
     applyChildMode();
     renderVersionBadge();
     showWho();
@@ -357,7 +372,7 @@
     }
   }
 
-  window.RocChildPlay = { version: APP_VERSION, isChild: isChild, save: save, flush: flush, touch: touch };
+  window.RocChildPlay = { version: APP_VERSION, isChild: isChild, save: save, flush: flush, touch: touch, sessionReady: sessionReady };
   window.RocChildPlay.log = dbg;
   applyChildMode();
   renderVersionBadge();

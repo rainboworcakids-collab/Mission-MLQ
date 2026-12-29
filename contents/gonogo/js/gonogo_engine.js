@@ -1,7 +1,7 @@
 /**
  * FILE    : mlq-create/contents/gonogo/js/gonogo_engine.js  
  * SAVE IN : mlq-create/contents/gonogo/js/
- * VERSION : 1.4.4 · 2026-12-25
+ * VERSION : 1.5.0 · 2026-12-29 · แบ่ง main เป็น Block + พักระหว่าง Block · จัดลำดับไม่ได้ = error
  * CHANGES : 1.4.4 · 
  *           1.4.3 · bundle GONOGO_CONFIG_COMMON + GONOGO_SD ไว้้ไม่ใช้ goongo_config_common.js
  *           1.4.2 · HOTFIX syntax error — GONOGO_SD: '</span>' (เพิ่ม quote ปิดที่หายไป)
@@ -129,6 +129,25 @@
     }
 
     static buildTrials(config, pool, pace) {
+      /* runtime รุ่นเดิม (Day 2–5) ไม่ส่ง blocks = 1 Block · ลบเมื่อย้ายครบทุกวัน */
+      const b = pace && pace.blocks !== undefined ? pace.blocks : 1;
+      if (!Number.isInteger(b) || b < 1 || config.goCount % b || config.nogoCount % b) {
+        throw new Error('[PacedGoNoGo] pace.blocks ไม่ถูกต้อง หรือแบ่ง Go/No-Go ไม่ลงตัว');
+      }
+      const per = Object.assign({}, config, {
+        goCount: config.goCount / b, nogoCount: config.nogoCount / b,
+        totalTrials: (config.goCount + config.nogoCount) / b
+      });
+      let all = [];
+      for (let k = 0; k < b; k++) {
+        const list = PacedGoNoGo.buildBlock(per, pool, pace);
+        list.forEach(function (t) { t.block_index = k + 1; });
+        all = all.concat(list);
+      }
+      return all;
+    }
+
+    static buildBlock(config, pool, pace) {
       const goN = config && config.goCount;
       const nogoN = config && config.nogoCount;
       if (!Number.isInteger(goN) || goN < 1 || !Number.isInteger(nogoN) || nogoN < 1) {
@@ -194,7 +213,8 @@
       };
       const list = goList.concat(nogoList);
       let best = PacedGoNoGo.shuffle(list);
-      for (let k = 0; k < 300 && !ok(best); k++) best = PacedGoNoGo.shuffle(list);
+      for (let k = 0; k < 5000 && !ok(best); k++) best = PacedGoNoGo.shuffle(list);
+      if (!ok(best)) throw new Error('จัดลำดับ Go/No-Go ตามกติกาไม่ได้');
       return best;
     }
 
@@ -215,6 +235,14 @@
       this.blockType = blockType;
       this.list = blockType === 'practice' ? this.practiceTrials : this.trials;
       this.currentIndex = -1;
+      this._resumedAt = null;
+      this._next();
+    }
+
+    resumeBlock() {
+      if (!this.isRunning || this.state !== 'break') return;
+      this._resumedAt = this.currentIndex;
+      this.currentIndex--;
       this._next();
     }
 
@@ -240,6 +268,13 @@
         return;
       }
       const trial = this.list[this.currentIndex];
+      const prev = this.list[this.currentIndex - 1];
+      if (prev && prev.block_index !== trial.block_index && this._resumedAt !== this.currentIndex) {
+        this.state = 'break';
+        this._record_ = null;
+        this.onBlockBreak(prev.block_index, this.pace.blocks);
+        return;
+      }
       this.state = 'waiting';
       this._record_ = null;
       this._pendingExtra = 0;
@@ -334,6 +369,7 @@
       const rec = {
         trial: idx + 1, trial_index: idx, trial_number: idx + 1,
         block_type: this.blockType,
+        block_index: trial.block_index || null,
         stimulus: trial.stimulus,
         stimulus_type: trial.type, stimulusType: trial.type, type: trial.type,
         is_go: trial.type === 'go',
@@ -413,7 +449,7 @@
     }
     document.getElementById('screen-game').addEventListener('pointerdown', function (e) {
       const game = getGame();
-      if (!game || e.button !== 0 || e.target.closest('#btn-start-main')) return;
+      if (!game || e.button !== 0 || e.target.closest('#btn-start-main, #btn-next-block')) return;
       e.preventDefault();
       if (e.target.closest('#stimulus-container')) game.handleTap();
       else game.handleOffTarget();

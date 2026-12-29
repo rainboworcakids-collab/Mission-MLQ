@@ -3,7 +3,7 @@
  *
  * FILE    : mlq-create/contents/gonogo/js/gonogo_ui.js
  * SAVE IN : mlq-create/contents/gonogo/js/
- * VERSION : 1.5.0 · 2026-12-24
+ * VERSION : 1.6.0 · 2026-12-29 · รอบซ้อมอ่านจาก Edge (GONOGO_LEVEL.practice)
  * CHANGES : 1.5.0 — ยุบรวมโครงสร้าง gonogo_dna.js เข้ากับ gonogo_ui.js อย่างถาวร
  *                   · ควบแน่นการสร้างปุ่มเพลง #gg-music และตัวควบคุมเล่น/หยุดเพลง DNA ไว้ในไฟล์เดียว
  *                   · ขจัดปัญหาปุ่มเปิดเพลงซ้ำซ้อนและสัญญาณเสียงตีกัน 100%
@@ -66,7 +66,7 @@
   // ────────────────────────────────────────────────────────
   // 💻 UI, FULLSCREEN, AND MASCOT JADE LOGIC (จาก gonogo_ui.js)
   // ────────────────────────────────────────────────────────
-  var PRACTICE_DAYS = ['day_01', 'day_03'];   /* วันที่มีรอบซ้อม */
+  var PRACTICE_DAYS = ['day_01', 'day_03'];   /* เฉพาะ runtime รุ่นเดิม · ลบเมื่อย้ายครบทุกวัน */
   var day = (w.GONOGO_RUNTIME || {}).day_id;
   var bg = { day_01: '#CDEEFF', day_02: '#D9F5C9', day_03: '#E6DCFF' }[day] || '#CDEEFF';
   var JADE = 'https://rainboworcakids-collab.github.io/Mission-MLQ/images/RainbowOrcaKids-Team/jade_01-341x341.png';
@@ -218,7 +218,7 @@
     document.addEventListener('click', function (e) {
       if (!e.target.closest || !e.target.closest('#btn-start-game')) return;
       goFs();
-      if (PRACTICE_DAYS.indexOf(day) === -1 || ready) { ready = false; return; }
+      if (!(w.GONOGO_LEVEL ? w.GONOGO_LEVEL.practice : PRACTICE_DAYS.indexOf(day) !== -1) || ready) { ready = false; return; }
       e.stopPropagation();
       e.preventDefault();
       w.say('มาซ้อมกันก่อนนะ! รอบนี้ยังไม่นับคะแนน', 'มาซ้อมกัน', function () { ready = true; start.click(); });
