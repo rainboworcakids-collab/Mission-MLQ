@@ -5,8 +5,11 @@
   FILE    : mlq-create/contents/gonogo/gonogo_day1_runtime.html
             เรียกใช้โดย  mlq-create/contents/gonogo/gonogo_day1_BaseCalm.html
   SAVE IN : mlq-create/contents/gonogo/ 
-  VERSION : 3.0.0 · 2026-12-29 · config จาก ef_runtime_day_conf · 3 Block
-  CHANGES : 2.9.5 · ใช้ GONOGO_SD จาก gonogo_engine.js v1.4.1 (shared UI helper) แทน local sd
+  VERSION : 3.1.0 · 2026-12-29 · ฉากช่วงพัก + นับเวลาพัก
+  PREVIOUS VERSION : 3.0.0 · 2026-12-29 · config จาก ef_runtime_day_conf · 3 Block
+  CHANGES : 3.1.0 · โหลด js/gonogo_break.js v1.0.0 · ช่วงพักแสดงฉาก UFO + นับ 45 วินาที (กดเล่นต่อก่อนได้)
+                   · ถ้าโหลดไฟล์ฉากพักไม่ได้ เกมยังเล่นต่อได้ (ช่องว่างเหมือนเดิม)
+           2.9.5 · ใช้ GONOGO_SD จาก gonogo_engine.js v1.4.1 (shared UI helper) แทน local sd
                    · แก้บั๊ก ReferenceError: sd is not defined ที่ทำให้หน้าสรุปไม่ขึ้น (Day 1)
                    · ลบ window.ASSETS fallback ใน startGame — ใช้ DAY_CONFIG.assets เท่านั้น (fail-fast)
                    · image error handling: console.error (ไม่ silent fallback เป็น emoji)
@@ -22,7 +25,7 @@
     window.GONOGO_RUNTIME = {
         day_id: 'day_01',        // วันของ runtime นี้ → เลือกค่า/เจดใน gonogo_day1_config.js · ใช้เป็น mission_id ตอนบันทึกผล
         theme:  'cat_fish',      // ชุดรูปที่ใช้ → ต้องมีใน DAY_CONFIG.assets (ตั้งใน gonogo_day1_config.js)
-        version: '3.0.0',
+        version: '3.1.0',
         report_extra_in_summary: true,        // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์
         playground_for_child: true  // ให้เด็ก Kids Pass เห็นแมวหน้าสรุปจาก js/gonogo_day1_play.js
     };
@@ -519,6 +522,7 @@
     <!-- ============================================================ -->
     <!-- SessionStore & DNA System — แยกเป็นไฟล์ใช้ร่วมทุก runtime     -->
     <!-- ============================================================ -->
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_break.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_session.js?v=1.4.0" onerror="handleScriptError(this.src, this)"></script>
 
     <!-- แมวหน้าสรุป/ป้อน/ลูบ/มุกตอนท้าย (ตัวอย่างเต็มของ Student) -->
@@ -722,6 +726,7 @@
                         $('#game-status').textContent = 'พักสั้น ๆ พร้อมแล้วกดเล่นต่อ';
                         $('#stimulus-container').innerHTML = '';
                         $('#btn-next-block').style.display = '';
+                        if (window.GonogoBreak) window.GonogoBreak.show($('#stimulus-container'), { seconds: 45, button: $('#btn-next-block') });
                     };
 
                     game.onPracticeEnd = function() {
@@ -840,6 +845,7 @@
             $('#btn-breathing-summary').addEventListener('click', openBreathingTrainer);
 
             $('#btn-replay').addEventListener('click', () => {
+                if (window.GonogoBreak) window.GonogoBreak.hide();
                 if (game) { game.stop(); game = null; }
                 window.isGameRunning = false;
                 forceStopAllMusic();
@@ -860,6 +866,8 @@
 
             $('#btn-next-block').addEventListener('click', function() {
                 this.style.display = 'none';
+                if (window.GonogoBreak) window.GonogoBreak.hide();
+                $('#stimulus-container').innerHTML = '';
                 if (game) game.resumeBlock();
             });
 
