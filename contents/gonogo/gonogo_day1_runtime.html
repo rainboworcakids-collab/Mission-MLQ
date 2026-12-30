@@ -5,9 +5,11 @@
   FILE    : mlq-create/contents/gonogo/gonogo_day1_runtime.html
             เรียกใช้โดย  mlq-create/contents/gonogo/gonogo_day1_BaseCalm.html
   SAVE IN : mlq-create/contents/gonogo/ 
-  VERSION : 3.1.0 · 2026-12-29 · ฉากช่วงพัก + นับเวลาพัก
-  PREVIOUS VERSION : 3.0.0 · 2026-12-29 · config จาก ef_runtime_day_conf · 3 Block
-  CHANGES : 3.1.0 · โหลด js/gonogo_break.js v1.0.0 · ช่วงพักแสดงฉาก UFO + นับ 45 วินาที (กดเล่นต่อก่อนได้)
+  VERSION : 3.2.0 · 2026-12-29 · เวลาเริ่ม/จบแต่ละ Block + ตัวนับรอบ
+  PREVIOUS VERSION : 3.1.0 · 2026-12-29 · ฉากช่วงพัก + นับเวลาพัก
+  CHANGES : 3.2.0 · บันทึก summary.block_times (เวลาเริ่ม/จบ Block, เวลาเริ่ม/จบพัก) ไม่รวมรอบซ้อม
+                   · ตัวนับตอนเล่นจริงเป็น "รอบที่ 1/3 · 1/25" · break.js → v1.1.0
+           3.1.0 · โหลด js/gonogo_break.js v1.0.0 · ช่วงพักแสดงฉาก UFO + นับ 45 วินาที (กดเล่นต่อก่อนได้)
                    · ถ้าโหลดไฟล์ฉากพักไม่ได้ เกมยังเล่นต่อได้ (ช่องว่างเหมือนเดิม)
            2.9.5 · ใช้ GONOGO_SD จาก gonogo_engine.js v1.4.1 (shared UI helper) แทน local sd
                    · แก้บั๊ก ReferenceError: sd is not defined ที่ทำให้หน้าสรุปไม่ขึ้น (Day 1)
@@ -25,7 +27,7 @@
     window.GONOGO_RUNTIME = {
         day_id: 'day_01',        // วันของ runtime นี้ → เลือกค่า/เจดใน gonogo_day1_config.js · ใช้เป็น mission_id ตอนบันทึกผล
         theme:  'cat_fish',      // ชุดรูปที่ใช้ → ต้องมีใน DAY_CONFIG.assets (ตั้งใน gonogo_day1_config.js)
-        version: '3.1.0',
+        version: '3.2.0',
         report_extra_in_summary: true,        // เลขเวอร์ชันบนจอ + debug → ให้ตรง VERSION ในหัวไฟล์
         playground_for_child: true  // ให้เด็ก Kids Pass เห็นแมวหน้าสรุปจาก js/gonogo_day1_play.js
     };
@@ -522,7 +524,7 @@
     <!-- ============================================================ -->
     <!-- SessionStore & DNA System — แยกเป็นไฟล์ใช้ร่วมทุก runtime     -->
     <!-- ============================================================ -->
-    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_break.js?v=1.0.0" onerror="handleScriptError(this.src, this)"></script>
+    <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_break.js?v=1.1.0" onerror="handleScriptError(this.src, this)"></script>
     <script src="https://rainboworcakids-collab.github.io/Mission-MLQ/contents/gonogo/js/gonogo_session.js?v=1.4.0" onerror="handleScriptError(this.src, this)"></script>
 
     <!-- แมวหน้าสรุป/ป้อน/ลูบ/มุกตอนท้าย (ตัวอย่างเต็มของ Student) -->
@@ -547,6 +549,7 @@
             const screens = { instruction: $('#screen-instruction'), game: $('#screen-game'), summary: $('#screen-summary') };
             let game = null;
             let effectiveConfig = null;
+            let blockTimes = [];   /* เวลาของแต่ละ Block ในเกมจริง */
             let skipPractice = false;
 
             /* วันของ runtime นี้มาจาก DAY_CONFIG (gonogo_day1_config.js ← GONOGO_RUNTIME) */
@@ -675,9 +678,17 @@
                         practice: skipPractice ? null : PACE.practice
                     });
                     game = new PacedGoNoGo(config, assets, sessionPace);
+                    blockTimes = [];
 
                     game.onTrialStart = function(index, total) {
-                        $('#trial-counter').textContent = (game.blockType === 'practice' ? 'ซ้อมข้อที่ ' : 'ข้อที่ ') + (index + 1) + ' / ' + total;
+                        if (game.blockType === 'practice') {
+                            $('#trial-counter').textContent = 'ซ้อมข้อที่ ' + (index + 1) + ' / ' + total;
+                        } else {
+                            const no = game.list[index].block_index;
+                            const per = total / PACE.blocks;
+                            $('#trial-counter').textContent = 'รอบที่ ' + no + '/' + PACE.blocks + ' · ' + ((index % per) + 1) + '/' + per;
+                            if (!blockTimes[no - 1]) blockTimes[no - 1] = { block_index: no, trials: per, started_at: new Date().toISOString(), ended_at: null, break_started_at: null, break_ended_at: null };
+                        }
                         $('#game-status').textContent = '👀 สังเกตปลาให้ดี...';
                         window.isGameRunning = true;
                         const trial = game.list[index];
@@ -707,6 +718,7 @@
                     };
 
                     game.onTrialEnd = function(outcome) {
+                        if (game.blockType === 'main') blockTimes[game.list[game.currentIndex].block_index - 1].ended_at = new Date().toISOString();
                         const msg = {
                             hit: '😸 แมวจับปลาสดได้แล้ว!',
                             false_alarm: '🙀 โอ๊ะ! นั่นคือปลาเน่า',
@@ -722,6 +734,7 @@
                     };
 
                     game.onBlockBreak = function(done, total) {
+                        blockTimes[done - 1].break_started_at = new Date().toISOString();
                         $('#trial-counter').textContent = 'จบรอบที่ ' + done + ' / ' + total;
                         $('#game-status').textContent = 'พักสั้น ๆ พร้อมแล้วกดเล่นต่อ';
                         $('#stimulus-container').innerHTML = '';
@@ -759,7 +772,7 @@
                 /* สร้าง report ไม่ได้ = ไม่บันทึก และแจ้งให้เห็น (ไม่บันทึกข้อมูลครึ่ง ๆ) */
                 try {
                     const payload = mapToReportPayload(game.trialLog, effectiveConfig, { strict: true });
-                    Object.assign(payload.summary, game.extraSummary(), { config_source: LEVEL.source });
+                    Object.assign(payload.summary, game.extraSummary(), { config_source: LEVEL.source, block_times: blockTimes });
                     payload.practice_log = game.practiceLog;
                     const store = new SessionStore();
                     store.save(effectiveConfig.day_id, payload);
@@ -867,6 +880,8 @@
             $('#btn-next-block').addEventListener('click', function() {
                 this.style.display = 'none';
                 if (window.GonogoBreak) window.GonogoBreak.hide();
+                const resting = blockTimes.filter(b => b.break_started_at && !b.break_ended_at).pop();
+                if (resting) resting.break_ended_at = new Date().toISOString();
                 $('#stimulus-container').innerHTML = '';
                 if (game) game.resumeBlock();
             });
